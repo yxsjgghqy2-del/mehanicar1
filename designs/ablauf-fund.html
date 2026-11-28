@@ -1,0 +1,204 @@
+<title>Ablauf mit Fund</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work tool, calm
+   IDEA the order is a path (Diagnose, Reparatur, Fertig); a find is a short side step on that path, not a new form field
+   PICTURE three live phones with Samed's real order 260054, all driven by one step control above
+   COLOUR iOS greys, blue tint, orange = waiting for customer, green = approved
+   TYPE Apple system font
+   LAYOUT step control on top, three phones in a row on laptop, stacked on phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#F2F2F7,#000);--card:light-dark(#fff,#1C1C1E);--card2:light-dark(#F2F2F7,#2C2C2E);
+--ink:light-dark(#000,#fff);--ink2:light-dark(rgba(60,60,67,.62),rgba(235,235,245,.6));--ink3:light-dark(rgba(60,60,67,.3),rgba(235,235,245,.3));
+--sep:light-dark(rgba(60,60,67,.18),rgba(84,84,88,.55));--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.24));
+--tint:light-dark(#007AFF,#0A84FF);--green:light-dark(#248A3D,#30D158);--orange:light-dark(#C93400,#FF9F0A);--or:light-dark(#FF9500,#FF9F0A);
+--or-bg:light-dark(rgba(255,149,0,.13),rgba(255,159,10,.17));--gr-bg:light-dark(rgba(52,199,89,.13),rgba(48,209,88,.16));
+--page:light-dark(#E5E5EA,#0B0B0C);--bezel:light-dark(#1d1d1f,#3a3a3c);--spring:cubic-bezier(.32,.72,0,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--page);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;padding-block:28px 60px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+h1{font-size:clamp(30px,4vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.head p{color:var(--ink2);margin-top:6px;max-width:620px}
+.seg{display:inline-flex;background:var(--fill);border-radius:10px;padding:2px}
+.seg button{min-height:36px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:500}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.play{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:color-mix(in srgb,var(--page) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);padding:10px 0 12px;margin-bottom:18px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.steps button{min-height:58px;border-radius:14px;background:var(--card);text-align:left;padding:8px 12px;display:flex;flex-direction:column;justify-content:center;transition:background .2s}
+.steps b{font-size:13px;color:var(--ink2);font-weight:600}.steps span{font-size:15px;font-weight:600;line-height:1.2}
+.steps button.on{background:var(--ink);color:var(--bg)}.steps button.on b{color:inherit;opacity:.7}
+.steps button.f span{color:var(--orange)}.steps button.f.on span{color:var(--or)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(370px,100%),1fr));gap:36px 24px;justify-items:center}
+.col{width:min(380px,100%)}
+.lab{display:flex;align-items:center;gap:10px;margin:0 4px 10px}
+.lab b{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:15px;flex:none}
+.lab h2{font-size:21px;font-weight:700;letter-spacing:-.01em}
+.desc{font-size:15px;color:var(--ink2);margin:14px 4px 0;line-height:1.45}.desc strong{color:var(--ink);font-weight:600}
+.note{margin-top:40px;background:var(--card);border-radius:16px;padding:18px 20px;font-size:15px;color:var(--ink2)}
+.note h3{font-size:17px;color:var(--ink);margin-bottom:6px}
+@media(max-width:640px){.steps{grid-template-columns:repeat(5,minmax(64px,1fr));overflow-x:auto}.steps button{padding:6px 8px}.steps span{font-size:13px}}
+
+/* phone */
+.phone{position:relative;width:100%;height:800px;border-radius:52px;border:9px solid var(--bezel);background:var(--bg);overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.isl{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:112px;height:32px;border-radius:20px;background:#000;z-index:30;display:flex;align-items:center;gap:8px;padding:0 12px;color:#fff;font-size:13px;font-weight:600;overflow:hidden;white-space:nowrap;transition:width .5s var(--spring),height .5s var(--spring)}
+.isl span{opacity:0;transition:opacity .2s}.isl.big{width:min(290px,88%);height:42px}.isl.big span{opacity:1;transition-delay:.15s}
+.sb{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font-size:15px;font-weight:600}
+.scr{position:absolute;inset:48px 0 0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:120px;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+.nav{display:flex;align-items:center;padding:0 12px;min-height:44px;color:var(--tint);font-size:17px;gap:2px}
+.lt{padding:0 20px;font-size:30px;font-weight:700;letter-spacing:-.02em}
+.sub{padding:0 20px 12px;color:var(--ink2);font-size:15px}
+.card{background:var(--card);border-radius:16px;margin:0 12px 12px;overflow:hidden}
+.ch{padding:14px 16px 10px;display:flex;gap:10px;align-items:flex-start}
+.ch .t{font-size:17px;font-weight:600;line-height:1.25}.ch .m{font-size:14px;color:var(--ink2);margin-top:2px}
+.ch .r{margin-left:auto;font-size:17px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px;font-size:13px;color:var(--ink2);font-weight:600}
+.row{display:flex;gap:10px;padding:9px 16px;align-items:flex-start;position:relative}
+.row .t{font-size:16px}.row .m{font-size:14px;color:var(--ink2);margin-top:1px}
+.row .r{margin-left:auto;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:6px}
+.row.dim .t,.row.dim .r{color:var(--ink2)}
+.ck{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink3);flex:none;margin-top:1px;display:grid;place-items:center}
+.ck.on{background:var(--green);border-color:var(--green)}.ck.on::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.pill{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:0 10px;border-radius:13px;font-size:13px;font-weight:600;white-space:nowrap}
+.p-or{background:var(--or-bg);color:var(--orange)}.p-gr{background:var(--gr-bg);color:var(--green)}.p-gy{background:var(--fill);color:var(--ink2)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}.pulse{animation:pl 1.4s infinite}@keyframes pl{50%{opacity:.25}}
+.mark{position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 2px 2px 0;background:var(--or)}
+.mark.g{background:var(--green)}
+.inl{display:flex;justify-content:center;gap:8px;padding:6px 16px 14px}
+.inl button{min-height:44px;border-radius:12px;background:var(--fill);color:var(--tint);font-size:15px;font-weight:600;flex:1}
+.inl .or{background:var(--or);color:#fff}
+.grow{animation:gr .5s var(--spring) both}@keyframes gr{from{opacity:0;transform:translateY(-10px) scale(.97)}}
+.bar{position:absolute;left:0;right:0;bottom:0;z-index:20;padding:10px 12px 26px;display:flex;gap:8px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid var(--sep)}
+.bar button{min-height:52px;border-radius:14px;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.bar .main{flex:1;background:var(--tint);color:#fff}.bar .main.or{background:var(--or)}.bar .main.gr{background:var(--green)}
+.bar .fund{padding:0 16px;background:var(--or-bg);color:var(--orange)}
+.bar .wait{flex:1;background:var(--fill);color:var(--ink2);font-weight:500}
+
+/* V1 chapters */
+.path{position:relative;padding:4px 0 8px}
+.chap{position:relative;padding-left:44px}
+.chap::before{content:"";position:absolute;left:23px;top:0;bottom:0;width:2px;background:var(--sep)}
+.chap:last-child::before{bottom:auto;height:20px}
+.node{position:absolute;left:14px;top:12px;width:20px;height:20px;border-radius:50%;background:var(--card);border:2px solid var(--ink3);z-index:1}
+.node.done{background:var(--green);border-color:var(--green)}.node.now{border-color:var(--tint);box-shadow:0 0 0 4px color-mix(in srgb,var(--tint) 20%,transparent)}
+.node.or{border-color:var(--or);background:var(--or)}
+.chap .hd{display:flex;align-items:center;gap:8px;min-height:44px;padding-right:16px}
+.chap .hd .t{font-size:16px;font-weight:600}.chap .hd .r{margin-left:auto;font-size:15px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.chap .bd{padding:0 16px 8px 0}
+.chap .bd .row{padding-left:0;padding-right:0}
+.chap.side{margin-left:22px;padding-left:34px}
+.chap.side::after{content:"";position:absolute;left:-21px;top:-6px;width:30px;height:28px;border:2px solid var(--or);border-top:0;border-right:0;border-radius:0 0 0 14px}
+.chap.side::before{left:13px;background:transparent}
+.chap.side .node{left:4px}
+.chap.side.g::after{border-color:var(--green)}
+
+/* V3 own folder */
+.thread{position:relative;margin:-6px 12px 12px 34px}
+.thread::before{content:"";position:absolute;left:-20px;top:-10px;width:16px;height:34px;border:2px solid var(--or);border-top:0;border-right:0;border-radius:0 0 0 12px}
+.thread.g::before{border-color:var(--green)}
+.thread .card{margin:0}
+.via{font-size:13px;color:var(--ink2);padding:12px 16px 0}
+.phase{display:flex;gap:4px;margin:0 12px 12px;background:var(--card);border-radius:14px;padding:4px}
+.phase div{flex:1;text-align:center;font-size:13px;font-weight:600;color:var(--ink2);min-height:38px;display:grid;place-items:center;border-radius:10px;position:relative}
+.phase .on{background:var(--fill);color:var(--ink)}
+.phase .bdg{position:absolute;top:-6px;right:4px;background:var(--or);color:#fff;border-radius:9px;font-size:11px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+ <header class="head">
+  <div><h1>Was passiert, wenn in der Reparatur etwas auftaucht?</h1>
+  <p>Dein Auftrag 260054 in drei Ordnungen. Tippe oben die Schritte durch oder benutze die Knöpfe im Handy – alle drei Handys laufen mit.</p></div>
+  <div class="seg" id="theme"><button data-t="">Auto</button><button data-t="light">Hell</button><button data-t="dark">Dunkel</button></div>
+ </header>
+ <div class="play"><div class="steps" id="steps"></div></div>
+
+ <main class="grid">
+  <section class="col"><div class="lab"><b>1</b><h2>Kapitel mit Abzweig</h2></div><div class="phone" id="p1"></div>
+   <p class="desc">Das Anliegen ist ein <strong>Weg mit Punkten: Diagnose, Reparatur, Fertig</strong>. Erledigte Kapitel klappen zu einer Zeile zusammen, nur das aktuelle ist offen. Ein Fund ist ein <strong>orangener Abzweig</strong> von der Reparatur – nach der Zusage läuft er grün zurück in den Weg.</p></section>
+  <section class="col"><div class="lab"><b>2</b><h2>Einfach weiter­schreiben</h2></div><div class="phone" id="p2"></div>
+   <p class="desc">Es gibt <strong>keinen neuen Abschnitt</strong>. Der Fund ist einfach ein zweiter Befund, seine Arbeiten stehen unter Abhilfe – mit einem orangen Strich davor. Oben steht nur: „427 € frei · 208 € offen“. Am ruhigsten, aber am wenigsten auffällig.</p></section>
+  <section class="col"><div class="lab"><b>3</b><h2>Eigener kleiner Ordner</h2></div><div class="phone" id="p3"></div>
+   <p class="desc">Der Fund wird ein <strong>eigenes kleines Anliegen, eingehängt unter dem alten</strong> („gefunden bei Motorkontrolle“). Es durchläuft dieselben Schritte, nur kürzer. Oben zeigt eine Leiste, in welcher Phase der Auftrag ist und dass eine Antwort fehlt.</p></section>
+ </main>
+
+ <section class="note"><h3>In allen drei gleich: der Knopf unten richtet sich nach der Phase</h3>
+ Statt „+ Während der Arbeit festgestellt“ zweimal im Auftrag gibt es nur noch <b>einen kleinen Knopf „+ Fund“ unten links – und nur während der Reparatur</b>. Der große Knopf daneben zeigt immer den nächsten Schritt: Befund senden → Reparatur fertig → Kunde fragen → Rechnung erstellen. Die Rechnung kommt erst, wenn kein Fund mehr offen ist. Freigabe-Link, Telefon-Zusage, Verlauf, „Zusatz“ auf der Rechnung und „abgelehnt → nächster Besuch“ bleiben wie heute.
+ <br><small style="display:block;margin-top:8px">Beispiel: Fund „Ventildeckeldichtung undicht“ – Preise sind ausgedacht.</small></section>
+</div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const eur=n=>n.toLocaleString('de-DE')+' €';
+const STEPS=[['1','Diagnose'],['2','Reparatur läuft'],['2','Fund!',1],['2','Kunde sagt Ja'],['3','Fertig']];
+let st=0,prev=0;
+const D={name:'Motorkontrolle aktiv, Motor ruckelt',diag:[['Kurztest + Bordnetz­spannung halten','5 AW',100],['Motor prüfen','Kompression Ø 12 bar · Leitungssatz sichtgeprüft',340]],
+ bef:'Leitungssatz defekt, ölfeucht',abh:[['Leitungssatz erneuern','6 AW',120],['Leitungssatz Zündung','Teil',285],['Kleinmaterial & Entsorgung','5 % vom Lohn',22]],
+ fund:'Ventildeckeldichtung undicht',fundM:'Öl läuft auf den Leitungssatz – sonst gleich wieder defekt',erw:[['Ventildeckeldichtung erneuern','8 AW',160],['Dichtungssatz','Teil',48]]};
+const sum=a=>a.reduce((s,x)=>s+x[2],0);
+const DS=sum(D.diag),AS=sum(D.abh),ES=sum(D.erw);
+const isNew=n=>st===n&&prev<n?' grow':'';
+const fundOn=()=>st>=2, fundOk=()=>st>=3;
+function rows(a,{chk,mark,dim}={}){return a.map((x,i)=>`<div class="row${dim?' dim':''}">${mark?`<span class="mark${mark==='g'?' g':''}"></span>`:''}${chk!=null?`<span class="ck${chk>i?' on':''}"></span>`:''}<div><div class="t">${x[0]}</div><div class="m">${x[1]}</div></div><div class="r">${eur(x[2])}</div></div>`).join('')}
+function shell(body){return `<div class="isl"><span></span></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="scr"><div class="nav">‹ Aufträge</div><div class="lt">260054</div><div class="sub">BMW 320d · Herr Kaya</div>${body}</div>${bar()}`}
+function bar(){
+ const f=st>=1&&st<=3?`<button class="fund" data-go="2">+ Fund</button>`:'';
+ const m=[`<button class="main" data-go="1">Befund senden · ${eur(AS)}</button>`,`<button class="main gr" data-go="4">Reparatur fertig</button>`,`<button class="main or" data-go="3">Kunde fragen · ${eur(ES)}</button>`,`<button class="main gr" data-go="4">Reparatur fertig</button>`,`<button class="main">Rechnung erstellen</button>`][st];
+ return `<div class="bar">${st===2?'':f}${m}</div>`}
+const fundPill=()=>st===2?'<span class="pill p-or"><i class="dot pulse"></i>wartet</span>':'<span class="pill p-gr">Ja · Telefon</span>';
+
+/* ---- V1: chapters with side branch ---- */
+function v1(){
+ const diagDone=st>=1,repDone=st>=4;
+ const chap=(cls,node,t,r,body,extra='')=>`<div class="chap ${cls}${extra}"><span class="node ${node}"></span><div class="hd"><span class="t">${t}</span><span class="r">${r}</span></div>${body?`<div class="bd">${body}</div>`:''}</div>`;
+ let h='';
+ h+=chap('', diagDone?'done':'now','Diagnose',diagDone?`${eur(DS)} ✓`:'<span class="pill p-gr">500 € frei</span>',diagDone?'':rows(D.diag)+`<div class="row"><div><div class="m">Befund</div><div class="t">${D.bef}</div></div></div>`);
+ h+=chap('', repDone?'done':diagDone?'now':'','Reparatur',st===0?eur(AS):repDone?`${eur(AS)} ✓`:'<span class="pill p-gr">427 € frei</span>',
+   st>=1&&!repDone?rows(D.abh,{chk:st>=3?3:1}):'');
+ if(fundOn())h+=chap('side'+(fundOk()?' g':''),fundOk()?'done':'or',D.fund,st===2?eur(ES):st>=4?`${eur(ES)} ✓`:'',
+   st<4?`<div class="m" style="font-size:14px;color:var(--ink2);margin:-4px 0 4px">${D.fundM}</div>`+rows(D.erw,{chk:st===3?0:null})+(st===2?`<div class="inl" style="padding-left:0"><button class="or" data-go="3">Kunde fragen</button><button data-go="3">Telefon-Ja</button></div>`:''):'',isNew(2));
+ h+=chap('', st>=4?'now':'','Fertig',st>=4?eur(DS+AS+ES):'', st>=4?`<div class="row"><div><div class="t">Kunde zahlt inkl. MwSt</div><div class="m">Diagnose · Reparatur · Zusatz</div></div><div class="r"><b>${eur(Math.round((DS+AS+ES)*1.19))}</b></div></div>`:'');
+ return shell(`<div class="card"><div class="ch"><div><div class="t">${D.name}</div><div class="m">Techn. Beanstandung</div></div></div><div class="path">${h}</div></div>`)}
+
+/* ---- V2: just keep writing ---- */
+function v2(){
+ const fr=st===0?'<span class="pill p-gr">500 € frei</span>':'';
+ const abhPill=st===0?'':st===2?`<span class="pill p-or">${eur(AS)} frei · ${eur(ES)} offen</span>`:'<span class="pill p-gr">'+eur(st>=3?AS+ES:AS)+' frei</span>';
+ const befFund=fundOn()?`<div class="row${isNew(2)}"><span class="mark${fundOk()?' g':''}"></span><div><div class="t">${D.fund}</div><div class="m">${D.fundM}</div></div></div>`:'';
+ const erw=fundOn()?`<div class="${isNew(2).trim()}">${rows(D.erw,{mark:fundOk()?'g':'o'})}</div>`:'';
+ return shell(`<div class="card"><div class="ch"><div><div class="t">${D.name}</div><div class="m">Techn. Beanstandung</div></div><div class="r">${eur(DS+AS+(fundOn()?ES:0))}</div></div>
+  <div class="sec"><span>Diagnose</span>${fr}</div>${rows(D.diag,{dim:st>=1})}
+  <div class="sec"><span>Befund</span></div><div class="row"><div><div class="t">${D.bef}</div><div class="m">Abhilfe: Leitungssatz erneuern</div></div></div>${befFund}
+  <div class="sec"><span>Abhilfe</span>${abhPill}</div>${rows(D.abh,{chk:st>=1?(st>=4?3:st>=3?3:1):null})}${erw}
+  ${st===2?`<div class="inl"><button class="or" data-go="3">Kunde fragen · ${eur(ES)}</button></div>`:'<div style="height:8px"></div>'}</div>`)}
+
+/* ---- V3: own small folder ---- */
+function v3(){
+ const ph=st===0?0:st>=4?2:1;
+ const phase=`<div class="phase">${['Diagnose','Reparatur','Fertig'].map((n,i)=>`<div class="${ph===i?'on':''}">${n}${i===1&&st===2?'<span class="bdg">1</span>':''}</div>`).join('')}</div>`;
+ const main=`<div class="card"><div class="ch"><div><div class="t">${D.name}</div><div class="m">${st===0?'Diagnose · 500 € frei':st>=4?'Fertig':'In Reparatur · 427 € frei'}</div></div><div class="r">${eur(DS+AS)}</div></div>
+  ${st===0?`<div class="sec"><span>Diagnose</span></div>${rows(D.diag)}<div class="sec"><span>Befund</span></div><div class="row"><div class="t">${D.bef}</div></div>`:
+   st<4?`<div class="row dim"><div><div class="t">Diagnose</div></div><div class="r">${eur(DS)} ✓</div></div><div class="sec"><span>Abhilfe</span></div>${rows(D.abh,{chk:st>=3?3:1})}`:''}
+  <div style="height:8px"></div></div>`;
+ const sub=fundOn()?`<div class="thread${fundOk()?' g':''}${isNew(2)}"><div class="card"><div class="via">↳ gefunden bei Motorkontrolle</div>
+  <div class="ch" style="padding-top:4px"><div><div class="t">${D.fund}</div><div class="m">${st===2?D.fundM:'Zusatz'}</div></div><div class="r">${eur(ES)}</div></div>
+  ${st<4?rows(D.erw,{chk:st===3?0:null}):''}
+  ${st===2?`<div class="inl"><button class="or" data-go="3">Kunde fragen</button><button data-go="3">Telefon-Ja</button></div>`:`<div style="padding:0 16px 14px">${fundPill()}</div>`}</div></div>`:'';
+ return shell(phase+main+sub)}
+
+const V={p1:v1,p2:v2,p3:v3};
+function render(){Object.entries(V).forEach(([id,f])=>{const el=$('#'+id),sc=$('.scr',el)?.scrollTop||0;el.innerHTML=f();$('.scr',el).scrollTop=sc});
+ $('#steps').innerHTML=STEPS.map((s,i)=>`<button class="${i===st?'on':''}${s[2]?' f':''}" data-go="${i}"><b>Phase ${s[0]}</b><span>${s[1]}</span></button>`).join('')}
+function go(n){prev=st;st=n;render();
+ if(n===3&&prev===2)Object.keys(V).forEach(id=>{const i=$('#'+id+' .isl');$('span',i).textContent='Herr Kaya: Ja, bitte machen';i.classList.add('big');setTimeout(()=>i.classList.remove('big'),2400)});
+ if(n===2&&prev<2)Object.keys(V).forEach(id=>{const s=$('#'+id+' .scr');setTimeout(()=>s.scrollTo({top:240,behavior:'smooth'}),60)})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+render();
+const th=$('#theme');let cur='';try{cur=localStorage.getItem('fv-theme')||''}catch(e){}
+const setT=t=>{if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;th.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{localStorage.setItem('fv-theme',t)}catch(e){}};
+th.onclick=e=>{const b=e.target.closest('button');if(b)setT(b.dataset.t)};setT(cur);
+}
+</script>
