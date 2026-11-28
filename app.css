@@ -1392,3 +1392,14 @@ html.vt-menue::view-transition-new(root){animation:vtHoch .42s cubic-bezier(.32,
 .fd-b b{font-size:14px;font-weight:600}
 .fd-b span{font-size:12px;color:var(--ink3)}
 .fd-rot{color:var(--red)}
+/* Feed mit Abstand: jede Zeile eine eigene Karte, Tages-Überschriften deutlicher */
+.fd-g{background:none;border-radius:0;overflow:visible;display:flex;flex-direction:column;gap:8px}
+.fd{background:var(--card);border-radius:12px;padding:12px 16px 12px 30px;min-height:62px}
+.fd+.fd::before{display:none}
+.fd-st{left:13px}
+.fd-h{display:flex;align-items:baseline;gap:8px;text-transform:none;padding:0 4px;margin:24px 0 8px;color:var(--ink)}
+.fd-sort+.fd-h{margin-top:14px}
+.fd-h b{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.fd-hd{font-size:13px;color:var(--ink2)}
+.fd-hn{margin-left:auto;font-size:13px;color:var(--ink3)}
+.ak-mehr{margin-top:24px}

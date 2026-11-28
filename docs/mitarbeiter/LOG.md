@@ -2,6 +2,10 @@
 
 Neueste Einträge oben.
 
+## 28.11.2026 (Auftrag Inhaber) — 3.05 Feed mit Abstand, nach Terminen gegliedert
+- **Gebaut:** Jede Zeile eigene Karte (Abstand 8 px, Radius 12), Tages-Überschriften groß (20/700: Heute, Morgen, Wochentag) mit Datum klein daneben und Anzahl rechts; mehr Luft zwischen den Tagen. SW v107.
+- **Test:** Smoke-Test grün; Screenshot hell.
+
 ## 28.11.2026 (Auftrag Inhaber) — 3.04 Planung als kompakter Feed
 - **Inhaber:** „Planungsseite als kompakten Feed, verschiedene Sortierungen, Standard nach Termin, Betonung auf Übersichtlichkeit.“
 - **Gebaut:** Kacheln → Feed (eine Zeile je Auftrag): Statuspunkt, 6-stellige Nummer fett, darunter Kennzeichen · Kunde · FIN (gekürzt); rechts Termin (rot bei überfällig) und AW. Sortierung als Kapseln: Termin (Standard), Nummer, Kunde, Status, AW – gemerkt in `S.settings.planSort`. Zwischenüberschriften bei Termin (Überfällig/Abholbereit/Heute/Morgen/Wochentag/Später/Ohne Termin, in Tagesgruppen nur Uhrzeit) und bei Status. Rest weiterhin unter „Übersicht & Termine“. SW v106.
