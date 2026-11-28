@@ -818,6 +818,19 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       nav('planung'); return bad; });
     if (sw.length) errs.push('Seitlich verschiebbar: ' + sw.join(', '));
   }
+  // Kundenaussage vollständig mit Absätzen (auch alte Aufträge aus Anfragen), Ordnername ohne Wortabbruch
+  {
+    const ka2 = await page.evaluate(async () => {
+      const snap = JSON.stringify(S.auftraege), a = S.auftraege.find(o => o.pakete.length && !o.pakete[0].abger), pk = a.pakete[0], alt = pk.problem;
+      const txt = 'Motorkontrollleuchte leuchtet, stark ruckeln beim Anfahren.\nSeit gestern auch Geräusch vorne links.';
+      pk.problem = ''; pk.pos.unshift({ id: 'xkb', nr: 90, typ: 'befund', bez: 'Kundenbeanstandung (wörtlich): „' + txt + '"', vkCt: 0, ekCt: 0, aw: 0, menge: 1 });
+      migrate2(); const r = { uebernommen: pk.problem === txt && !pk.pos.some(x => x.id === 'xkb') };
+      calcMode[a.id] = 'liste'; pakOpen[a.id] = new Set([pk.id]); nav('kalk', a.id); await new Promise(x => setTimeout(x, 120));
+      const el = document.querySelector('[data-act="wb-text"][data-f="problem"]'); r.absatz = !!el && el.textContent.includes('Geräusch') && getComputedStyle(el).whiteSpace === 'pre-wrap';
+      r.titel = kurzTitel(txt) === 'Motorkontrollleuchte leuchtet …' || !kurzTitel(txt).includes('stark ruck');
+      S.auftraege = JSON.parse(snap); save(); nav('planung'); return r; });
+    if (Object.values(ka2).some(v => !v)) errs.push('Kundenaussage: ' + JSON.stringify(ka2));
+  }
   // Geräte-Abgleich: Vergleichslogik und Einschalt-Frage
   {
     const sy = await page.evaluate(async () => {

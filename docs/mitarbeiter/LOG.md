@@ -13,6 +13,12 @@ Neueste Einträge oben.
 - **Test:** Smoke-Test grün (390/1280), neuer Ablauf „Live-Pfad/Reiter“ (aufklappen, Filter, Reiter, Wunsch anlegen); Screenshots hell/dunkel/Desktop.
 - **Offen:** Ältere Verlaufseinträge haben noch keinen Namen („System“). Protokoll-Vorlagen (z. B. Bremsenprüfstand mit Feldern) wären ein nächster Schritt.
 
+## 28.11.2026 (Auftrag Inhaber) — 3.12 Kundenaussage vollständig
+- **Inhaber:** „Kundenbeanstandung natürlich mit Absatz – was soll ‚Motorkontrolle leuchtet, stark…‘ für den Mechaniker heißen.“
+- **Ursache:** Auftrag aus Anfrage nahm die ersten 40 Zeichen der Kundenaussage als Ordnernamen (Kopf abgeschnitten mit „…“), der volle Text stand nur als Befund-Zeile „Kundenbeanstandung (wörtlich)“.
+- **Behoben:** Neue Aufträge aus Anfragen: ganze Aussage in `pk.problem` (Kundenaussage, mit Absätzen), Ordnername `kurzTitel()` = erster Satz, an Wortgrenze gekürzt. Migration: bestehende Befund-Zeilen „Kundenbeanstandung (wörtlich)“ wandern in die Kundenaussage (wenn leer). Ordnernamen umbrechen statt „…“. SW v114.
+- **Test:** Smoke-Test „Kundenaussage“ (Migration, Absatz, Titel) grün.
+
 ## 28.11.2026 (Inhaber-Screenshot) — 3.11 Kein seitliches Verschieben
 - **Inhaber:** Auftragsseite ließ sich wie eine Website nach links schieben – „soll sich wie eine App anfühlen; Wischen nur, wo es eine Wischfunktion gibt“.
 - **Ursache:** Reiter-Leiste `.atabs` (aus 3.07) mit −18 px Rand bei 16 px Seitenabstand → Inhalt 2–4 px breiter als der Bildschirm; bei 375 px auch Auswahlfeld in den Einstellungen.
