@@ -893,7 +893,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
     await page.evaluate(() => ACT['kunde-edit']({ dataset: {} })); await page.waitForTimeout(100);
     await a11y(page, errs, 'kunden-maske'); await page.evaluate(() => closeSheet());
     // Kalk-Kopf: muss da sein und Brutto wie die Engine zeigen
-    const kk = await page.evaluate(id => { const el = document.querySelector('.hdr .kkopf'); const a = auftrag(id);
+    const kk = await page.evaluate(id => { const el = document.querySelector('.apane[data-pane="kalk"] .kkopf'); const a = auftrag(id);
       return el ? el.innerText.includes(fmt(ordBrutto(a))) : null; }, aid);
     if (kk !== true) errs.push('Kalk-Kopf fehlt oder Brutto falsch: ' + kk);
     if (shotDir) await page.screenshot({ path: `${shotDir}/auftrag-${w}.png` });
@@ -910,12 +910,26 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
     await page.click('[data-act="orab-q"][data-r="10"]', { timeout: 2000 }).catch(() => errs.push('Rabatt-Knopf 10 % fehlt'));
     await page.waitForTimeout(120);
     const rq = await page.evaluate(id => { const a = auftrag(id), K = ordKalk(a);
-      return K.rabOrd === Math.round(ordSub(a) * 10 / 100) && document.querySelector('.hdr .kkopf').innerText.includes(fmt(K.brutto)); }, aid);
+      return K.rabOrd === Math.round(ordSub(a) * 10 / 100) && document.querySelector('.apane[data-pane="kalk"] .kkopf').innerText.includes(fmt(K.brutto)); }, aid);
     if (!rq) errs.push('Rabatt 10 % rechnet falsch');
     if (shotDir && w === 390) { await page.evaluate(() => { applyTheme('light'); document.querySelector('.krab').scrollIntoView({ block: 'center' }); });
       await page.screenshot({ path: `${shotDir}/rabatt-hell-${w}.png` }); await page.evaluate(() => applyTheme(S.settings.theme)); }
     await page.evaluate(([id, r]) => { auftrag(id).rabatt = JSON.parse(r); save(); render(); }, [aid, rabVorher]);
     if (shotDir) { await page.evaluate(() => document.querySelector('.kdet').scrollIntoView()); await page.screenshot({ path: `${shotDir}/kalk-${w}.png` }); }
+    // 3.06: Live-Pfad klappt auf, Filter, Reiter wechseln, Wunsch an die Werkstatt
+    const neu = await page.evaluate(async id => { const w = ms => new Promise(r => setTimeout(r, ms || 120)); const r = {};
+      r.pfad = !!document.querySelector('.live .lpfad .ldot');
+      document.querySelector('[data-act="live-tog"]').click(); await w(); r.offen = document.querySelector('.live').classList.contains('open');
+      document.querySelector('[data-act="live-fil"][data-v="p"]').click(); r.filter = document.querySelector('.live').dataset.fil === 'p';
+      document.querySelector('[data-act="live-fil"][data-v="alle"]').click();
+      document.querySelector('[data-act="auf-tab"][data-t="werk"]').click(); await w();
+      r.reiter = !document.querySelector('.apane[data-pane="werk"]').hidden && document.querySelector('.apane[data-pane="kalk"]').hidden;
+      const n = (auftrag(id).wuensche || []).length;
+      document.querySelector('.apane[data-pane="werk"] [data-act="wu-add"]').click(); await w(220);
+      document.getElementById('wu-t').value = 'Testwunsch'; document.querySelector('[data-act="wu-save"]').click(); await w(220);
+      r.wunsch = auftrag(id).wuensche.length === n + 1 && document.querySelector('.apane[data-pane="werk"]').innerText.includes('Testwunsch');
+      auftrag(id).wuensche.pop(); liveOpen[id] = false; document.querySelector('[data-act="auf-tab"][data-t="kalk"]').click(); save(); render(); return r; }, aid);
+    if (Object.values(neu).some(v => !v)) errs.push('Live-Pfad/Reiter: ' + JSON.stringify(neu));
     await page.click('[data-act="calc-mode"][data-m="liste"]', { timeout: 2000 }).catch(() => {});
     await page.waitForTimeout(100);
     const n = await page.$$eval('button', b => b.length);
