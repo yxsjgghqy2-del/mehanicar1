@@ -1,0 +1,138 @@
+<title>Auftrag ruhig</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE calm work tool
+   IDEA a to-do list: only the current phase is open, everything done is one grey line, a find is one more line
+   PICTURE one phone, live, with order 260054
+   COLOUR iOS greys, blue tint, orange only while waiting for the customer
+   TYPE Apple system font
+   LAYOUT one phone centred, three short lines beside or under it */
+:root{color-scheme:light dark;
+--bg:light-dark(#F2F2F7,#000);--card:light-dark(#fff,#1C1C1E);
+--ink:light-dark(#000,#fff);--ink2:light-dark(rgba(60,60,67,.62),rgba(235,235,245,.6));--ink3:light-dark(rgba(60,60,67,.28),rgba(235,235,245,.28));
+--sep:light-dark(rgba(60,60,67,.16),rgba(84,84,88,.5));--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.24));
+--tint:light-dark(#007AFF,#0A84FF);--green:light-dark(#34C759,#30D158);--or:light-dark(#FF9500,#FF9F0A);--or-ink:light-dark(#C93400,#FF9F0A);
+--page:light-dark(#E5E5EA,#0B0B0C);--bezel:light-dark(#1d1d1f,#3a3a3c);--spring:cubic-bezier(.32,.72,0,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--page);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;padding-block:32px 60px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:820px;margin:0 auto;display:grid;grid-template-columns:380px minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);justify-items:center}}
+.side h1{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-bottom:18px}
+.side ol{list-style:none;display:grid;gap:14px;font-size:17px;color:var(--ink2)}
+.side ol b{color:var(--ink);font-weight:600}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.seg{display:inline-flex;background:var(--fill);border-radius:10px;padding:2px}
+.seg button{min-height:36px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:500}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.reset{min-height:40px;padding:0 14px;border-radius:10px;background:var(--fill);color:var(--tint);font-size:14px;font-weight:500}
+
+.phone{position:relative;width:min(380px,100%);height:800px;border-radius:52px;border:9px solid var(--bezel);background:var(--bg);overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.isl{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:112px;height:32px;border-radius:20px;background:#000;z-index:30;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;overflow:hidden;white-space:nowrap;transition:width .5s var(--spring),height .5s var(--spring)}
+.isl span{opacity:0;transition:opacity .2s}.isl.big{width:250px;height:42px}.isl.big span{opacity:1;transition-delay:.15s}
+.sb{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font-size:15px;font-weight:600}
+.scr{position:absolute;inset:48px 0 0;overflow-y:auto;padding-bottom:120px;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+.nav{padding:0 14px;min-height:44px;display:flex;align-items:center;color:var(--tint);font-size:17px}
+.lt{padding:0 20px;font-size:32px;font-weight:700;letter-spacing:-.02em}
+.sub{padding:2px 20px 18px;color:var(--ink2);font-size:15px}
+.prog{display:flex;gap:6px;padding:0 20px 8px}
+.prog i{flex:1;height:4px;border-radius:2px;background:var(--fill);transition:background .4s}
+.prog i.on{background:var(--tint)}
+.ph{padding:0 20px 18px;font-size:15px;color:var(--ink2)}.ph b{color:var(--ink);font-weight:600}
+.h{padding:0 20px 8px;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.grp{background:var(--card);border-radius:14px;margin:0 16px 22px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:52px;position:relative;width:100%;text-align:left}
+.row+.row::before{content:"";position:absolute;top:0;left:50px;right:0;border-top:.5px solid var(--sep)}
+.row .t{font-size:17px}.row .m{font-size:14px;color:var(--ink2)}
+.row .r{margin-left:auto;font-size:17px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ck{width:24px;height:24px;border-radius:50%;border:1.6px solid var(--ink3);flex:none;display:grid;place-items:center;transition:all .25s}
+.ck.on{background:var(--green);border-color:var(--green)}.ck.on::after{content:"";width:10px;height:5px;border:2.2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.ck.wait{border-color:var(--or);border-style:dashed}
+.row.done .t{color:var(--ink2)}
+.zus{font-size:12px;font-weight:600;color:var(--ink2);margin-left:6px}
+.wt{font-size:14px;color:var(--or-ink);font-weight:500}
+.fold{display:flex;align-items:center;gap:12px;padding:0 20px;min-height:44px;color:var(--ink2);font-size:15px;width:100%}
+.fold .r{margin-left:auto}
+.grow{animation:gr .5s var(--spring) both}@keyframes gr{from{opacity:0;transform:translateY(-8px)}}
+.bar{position:absolute;left:0;right:0;bottom:0;z-index:20;padding:10px 14px 28px;display:flex;gap:10px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.bar button{min-height:54px;border-radius:16px;font-size:17px;font-weight:600}
+.bar .main{flex:1;background:var(--tint);color:#fff}
+.bar .main:disabled{background:var(--fill);color:var(--ink2);font-weight:500;cursor:default}
+.bar .fund{width:54px;background:var(--fill);color:var(--or-ink);font-size:28px;font-weight:400;display:grid;place-items:center}
+.bd{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;transition:opacity .3s;z-index:24}.bd.on{opacity:1}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;z-index:25;background:var(--card);border-radius:30px;padding:10px 18px 18px;transform-origin:30px calc(100% - 30px);transform:scale(.1);opacity:0;transition:transform .45s var(--spring),opacity .2s}
+.sheet.on{transform:none;opacity:1}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--ink3);margin:0 auto 14px}
+.sheet h4{font-size:22px;font-weight:700;margin-bottom:12px}
+.opt{display:flex;width:100%;align-items:center;min-height:50px;padding:0 4px;font-size:17px;border-top:.5px solid var(--sep)}
+.opt .r{margin-left:auto;color:var(--ink2)}
+.big{width:100%;min-height:52px;border-radius:14px;font-size:17px;font-weight:600;margin-top:8px}
+.b-or{background:var(--or);color:#fff}.b-soft{background:var(--fill);color:var(--tint)}
+.sheet .pr{font-size:15px;color:var(--ink2);margin:-6px 0 14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+ <div class="phone" id="ph"></div>
+ <div class="side">
+  <h1>Ruhig: nur das, was jetzt dran ist</h1>
+  <ol>
+   <li><b>Erledigtes wird eine graue Zeile.</b> Diagnose, Befund – alles zugeklappt.</li>
+   <li><b>Ein Fund ist einfach eine Zeile mehr</b> in der Arbeitsliste. Unten links das „+“.</li>
+   <li><b>Der große Knopf zeigt immer den nächsten Schritt</b> – und wartet, solange der Kunde noch nicht Ja gesagt hat.</li>
+  </ol>
+  <div class="ctl"><div class="seg" id="theme"><button data-t="">Auto</button><button data-t="light">Hell</button><button data-t="dark">Dunkel</button></div><button class="reset" id="reset">Neu starten</button></div>
+ </div>
+</div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const eur=n=>n.toLocaleString('de-DE')+' €';
+const ph=$('#ph');
+const FUNDE=[['Ventildeckeldichtung undicht',208],['Bremsschlauch porös',39],['Keilrippenriemen rissig',87],['Wischblätter rissig',25]];
+let S;
+const init=()=>{S={phase:1,done:[true,false,false],funde:[],fresh:-1}};
+function render(){
+ const all=[['Leitungssatz erneuern',405],['Kleinmaterial & Entsorgung',22]];
+ const fertig=S.phase===2;
+ const wait=S.funde.some(f=>f.st==='wait');
+ const rows=all.map((x,i)=>`<button class="row${S.done[i]?' done':''}" data-ck="${i}"><span class="ck${S.done[i]?' on':''}"></span><span class="t">${x[0]}</span><span class="r">${eur(x[1])}</span></button>`).join('')
+  +S.funde.map((f,i)=>`<button class="row${f.ok?' done':''}${S.fresh===i?' grow':''}" data-f="${i}"><span class="ck${f.st==='wait'?' wait':f.ok?' on':''}"></span><span><span class="t">${f.t}</span>${f.st==='wait'?'<br><span class="wt">wartet auf Herrn Kaya</span>':'<span class="zus">Zusatz</span>'}</span><span class="r">${eur(f.ct)}</span></button>`).join('');
+ const total=440+427+S.funde.filter(f=>f.st!=='wait').reduce((s,f)=>s+f.ct,0);
+ const allDone=S.done.slice(0,2).every(Boolean)&&S.funde.every(f=>f.ok);
+ ph.innerHTML=`<div class="isl"><span></span></div><div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="scr"><div class="nav">‹ Aufträge</div><div class="lt">260054</div><div class="sub">BMW 320d · Herr Kaya</div>
+  <div class="prog"><i class="on"></i><i class="on"></i><i class="${fertig?'on':''}"></i></div>
+  <div class="ph">${fertig?'<b>Fertig</b> · bereit für die Rechnung':'<b>Reparatur</b> · Motorkontrolle aktiv, Motor ruckelt'}</div>
+  ${fertig?`<div class="grp"><div class="row"><span class="t">Kunde zahlt</span><span class="r" style="color:var(--ink);font-weight:600">${eur(Math.round(total*1.19))}</span></div></div>`:`<div class="h">Zu tun</div><div class="grp">${rows}</div>`}
+  <button class="fold"><span>Diagnose</span><span class="r">440 € ✓</span></button>
+  <button class="fold"><span>Befund · Leitungssatz defekt, ölfeucht</span><span class="r">›</span></button>
+  ${fertig?`<button class="fold"><span>Reparatur</span><span class="r">${eur(total-440)} ✓</span></button>`:''}
+ </div>
+ <div class="bar">${fertig?'':`<button class="fund" data-add aria-label="Fund hinzufügen">+</button>`}
+  ${fertig?'<button class="main">Rechnung erstellen</button>':wait?'<button class="main" disabled>Wartet auf Herrn Kaya</button>':`<button class="main" data-next${allDone?'':' disabled'}>${allDone?'Reparatur fertig':'Reparatur läuft'}</button>`}</div>`;
+ S.fresh=-1}
+function island(t){const i=$('.isl',ph);$('span',i).textContent=t;i.classList.add('big');setTimeout(()=>i.classList.remove('big'),2400)}
+function sheet(html,on){const bd=document.createElement('div');bd.className='bd';const s=document.createElement('div');s.className='sheet';s.innerHTML='<div class="grab"></div>'+html;ph.append(bd,s);
+ const close=()=>{bd.classList.remove('on');s.classList.remove('on');setTimeout(()=>{bd.remove();s.remove()},350)};bd.onclick=close;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{bd.classList.add('on');s.classList.add('on')}));s.onclick=e=>on(e,close)}
+ph.onclick=e=>{
+ const ck=e.target.closest('[data-ck]');if(ck){S.done[ck.dataset.ck]=!S.done[ck.dataset.ck];return render()}
+ const f=e.target.closest('[data-f]');if(f){const x=S.funde[f.dataset.f];if(x.st==='wait')return askSheet(x);x.ok=!x.ok;return render()}
+ if(e.target.closest('[data-next]')){S.phase=2;return render()}
+ if(e.target.closest('[data-add]'))sheet(`<h4>Was hast du gefunden?</h4>${FUNDE.map((x,i)=>`<button class="opt" data-o="${i}">${x[0]}<span class="r">${eur(x[1])}</span></button>`).join('')}`,(ev,close)=>{
+  const o=ev.target.closest('[data-o]');if(!o)return;const x=FUNDE[o.dataset.o];const nf={t:x[0],ct:x[1],st:'wait',ok:false};S.funde.push(nf);S.fresh=S.funde.length-1;close();setTimeout(()=>{render();askSheet(nf)},300)})};
+function askSheet(f){sheet(`<h4>${f.t}</h4><div class="pr">${eur(f.ct)} · Herr Kaya muss zustimmen</div>
+ <button class="big b-or" data-a="link">Per WhatsApp fragen</button><button class="big b-soft" data-a="tel">Hat am Telefon Ja gesagt</button><button class="big b-soft" data-a="x" style="color:var(--ink2)">Später</button>`,(ev,close)=>{
+ const a=ev.target.closest('[data-a]')?.dataset.a;if(!a)return;close();
+ if(a==='tel'){f.st='ok';setTimeout(()=>{render();island('Telefon-Zusage gespeichert')},300)}
+ if(a==='link'){setTimeout(()=>island('Link gesendet'),300);setTimeout(()=>{f.st='ok';render();island('Herr Kaya: Ja, bitte')},3300)}})}
+$('#reset').onclick=()=>{init();render()};
+init();render();
+const th=$('#theme');let cur='';try{cur=localStorage.getItem('fv-theme')||''}catch(e){}
+const setT=t=>{if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;th.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{localStorage.setItem('fv-theme',t)}catch(e){}};
+th.onclick=e=>{const b=e.target.closest('button');if(b)setT(b.dataset.t)};setT(cur);
+}
+</script>
