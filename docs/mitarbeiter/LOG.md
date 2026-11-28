@@ -2,6 +2,11 @@
 
 Neueste Einträge oben.
 
+## 28.11.2026 (Auftrag Inhaber) — 3.00 Apple-Schrift überall, weniger Text
+- **Inhaber:** „Bitte für alles die Apple-Schrift benutzen und nicht mehr schreiben als nötig. Eleganter: mehr Infos auf Knopfdruck.“
+- **Gebaut:** Systemschrift (SF Pro auf iPhone/Mac) überall, auch Kalkulation und Ausdruck; Manrope nicht mehr geladen/zwischengespeichert. `hilfeEinklappen(root)` nach jedem Zeichnen und in jedem Blatt: kleine graue Erklärtexte (Absätze ab 35 Zeichen, Erklärungen in Beschriftungen ab 20/25) werden eingeklappt, ein ⓘ-Knopf zeigt sie. Nicht betroffen: Listen-/Kartenzeilen, Werte, farbige Warnungen, Knöpfe, Druck. Kopf-Unterzeile („mehanicar“, „5 gesamt“) auf Hauptseiten entfernt, Wisch-Hinweis entfernt. SW v102.
+- **Test:** Smoke-Test grün, Screenshots Einstellungen/Position/Anfragen geprüft.
+
 ## 28.11.2026 (Auftrag Inhaber) — 2.99 Mehr Kundenfelder
 - **Inhaber (per Auswahl):** Anrede/Titel, Kunde seit/Herkunft, Kundennummer, Zahlungsart & Rabatt, Werbe-Einwilligung.
 - **Gebaut:** Kundenblatt: Anrede (Herr/Frau/Firma/Divers) + Titel; Zahlungsart; Kunden-Rabatt % (wird bei neuen Aufträgen dieses Kunden automatisch als Auftragsrabatt eingetragen); Kunde seit (Standard: Anlegedatum); „Wie gekommen?“; Einwilligung Erinnerungen/Angebote mit Datum (Nachweis, beim Widerruf gelöscht). Kundennummer `KD-0001` fortlaufend in `kunNorm()` (auch für alle bestehenden Kunden, nie geändert), steht in der Kundenakte und auf Rechnung/Kostenvoranschlag mit Anrede/Titel. SW v101.
