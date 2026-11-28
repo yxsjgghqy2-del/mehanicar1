@@ -382,9 +382,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.02';
+const APP_VER='3.03';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.03',d:'2026-11-28',p:['Gesamt-AW des Auftrags als kleine Info in jeder Kachel und oben im Auftrag']},
  {v:'3.02',d:'2026-11-28',p:['Menü: Der angetippte Eintrag gleitet weich in die Überschrift der neuen Seite – bei jedem Menüpunkt']},
  {v:'3.01',d:'2026-11-28',p:['Startseite: nur noch Kacheln der aktuellen Aufträge – Auftragsnummer groß, darunter Kennzeichen, Fahrgestellnummer und Kunde','Kennzahlen und Termine eingeklappt unter „Übersicht & Termine“']},
  {v:'3.00',d:'2026-11-28',p:['Überall die Apple-Schrift','Weniger Text: Erklärungen sind eingeklappt – auf ⓘ tippen zeigt sie']},
@@ -971,7 +972,7 @@ function vPlanung(){
  const kacheln=act.slice().sort((a,b)=>(a.abgabe||'9999').localeCompare(b.abgabe||'9999')||(a.abgabeZeit||'99').localeCompare(b.abgabeZeit||'99'));
  const inner=`${warnTop}${kacheln.length?`<div class="akg">${kacheln.map(a=>{const f=fzg(a.fzgId)||{},k=kunde(a.kundeId)||{},ueb=a.abgabe&&a.abgabe<t&&!['fertig'].includes(a.status);
    return`<button class="ak" data-act="open" data-v="auftrag" data-id="${a.id}" aria-label="Auftrag ${ordNr6(a)}"><span class="ak-st" style="background:${statusDot(a)}" title="${esc(statL(a.status)[1])}"></span>
-    <b class="ak-nr num">${ordNr6(a)}</b><span>${esc(f.kennz||'—')}</span><span class="num">${esc(f.vin||'—')}</span><span>${esc(k.name||'—')}</span>${ueb?'<i class="ak-ueb">überfällig</i>':''}</button>`}).join('')}</div>`
+    <b class="ak-nr num">${ordNr6(a)}</b>${totalAW(a)>0?`<span class="ak-aw num">${pct1(totalAW(a))} AW</span>`:''}<span>${esc(f.kennz||'—')}</span><span class="num">${esc(f.vin||'—')}</span><span>${esc(k.name||'—')}</span>${ueb?'<i class="ak-ueb">überfällig</i>':''}</button>`}).join('')}</div>`
   :`<div class="card" style="padding:22px;text-align:center"><b>Keine offenen Aufträge</b></div>`}
   <details class="msec ak-mehr"><summary><span class="mt">Übersicht &amp; Termine</span><span class="mm">${erinnN?erinnN+' fällig':''}</span><span class="chev"></span></summary><div class="msec-b">${detail}</div></details>`;
  return shell(inner,{title:'Planung',eyebrow:'mehanicar',side:`<span class="tag t-gray num">KW ${kw} · ${WD[now.getDay()]} <span id="clock">${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}</span></span>`});
@@ -1537,7 +1538,7 @@ function vAuftrag(id){
   <div class="kk-grid"><div>Netto<b class="num">${fmt(K.netto)}</b></div><div>MwSt ${S.settings.mwst} %<b class="num">${fmt(K.mwst)}</b></div>
    <div>Brutto<b class="num">${fmt(K.brutto)}</b></div><div class="gw${K.gewinn<0?' neg':''}">Gewinn<b class="num">${fmt(K.gewinn)}</b></div></div>
   <div class="kk-sub">${K.restAnz?`<span>Anzahlung <b class="num">− ${fmt(K.restAnz)}</b></span>`:''}<span>Noch offen <b class="num">${fmt(K.zuZahlen)}</b></span><span>Marge <b class="num">${K.marge} %</b></span></div></div>`;
- return shell(inner,{title:ordNr6(a),eyebrow:'Auftrag · '+esc(f.kennz||''),back:1,side,bar,hideNav:true,ctx:'auftrag',kopf})+
+ return shell(inner,{title:ordNr6(a),eyebrow:'Auftrag · '+esc(f.kennz||'')+(totalAW(a)>0?' · '+pct1(totalAW(a))+' AW':''),back:1,side,bar,hideNav:true,ctx:'auftrag',kopf})+
   `<div class="calcbar">
    <div class="bbtns"><button class="bb bb-2nd" data-act="print-kv" data-oid="${a.id}">PDF</button>
    <button class="bb bb-main" data-act="bill-all" data-oid="${a.id}">${offen>0?'Rechnung erstellen':'Alles abgerechnet'}</button></div></div>`;

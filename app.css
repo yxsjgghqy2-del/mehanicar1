@@ -1373,3 +1373,5 @@ span.hilfe-txt:not([hidden]){display:block;margin-top:2px}
 html.vt-menue::view-transition-old(root){animation:vtAus .28s ease both}
 html.vt-menue::view-transition-new(root){animation:vtHoch .42s cubic-bezier(.32,.72,0,1) .06s both}
 @keyframes vtHoch{from{opacity:0;transform:translateY(18px)}}
+.ak-aw{position:absolute;bottom:13px;right:14px;font-size:11px!important;font-weight:600;color:var(--ink3)!important}
+.ak span:last-of-type:not(.ak-aw){padding-right:44px}
