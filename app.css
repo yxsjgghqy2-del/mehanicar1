@@ -1564,3 +1564,16 @@ body.ios .atabs{margin:0 -16px 6px;padding:8px 16px 10px}
 .km-x{width:44px;height:44px;display:grid;place-items:center;color:var(--ink3)}
 .km-leer{padding:14px;font-size:13px;color:var(--ink3)}
 .km-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+/* Unterpakete „Während der Reparatur festgestellt“ im Ordner der ursprünglichen Beanstandung */
+.wb-kinder{margin:10px 0 2px;padding-left:10px;border-left:3px solid var(--amber)}
+.wb-kinder .wb-pk{margin-bottom:8px;background:var(--bg)}
+/* Befundaufstellung */
+.bfa{background:var(--card);border-radius:12px;padding:6px 16px 4px;margin:16px 0 12px}
+.bfa-h{font-size:17px;font-weight:700;padding:8px 0 6px}
+.bfa-z{display:flex;align-items:flex-start;gap:10px;padding:10px 0}
+.bfa-z+.bfa-z{box-shadow:inset 0 .5px 0 var(--line)}
+.bfa-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bfa-t b{font-size:15px;font-weight:500;white-space:pre-wrap}
+.bfa-t span{font-size:13px;color:var(--ink2)}
+.bfa-t small{font-size:12px;color:var(--ink3)}
+.bfa-z .tag{flex-shrink:0;margin-top:2px}
