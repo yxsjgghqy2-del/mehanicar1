@@ -389,9 +389,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.13';
+const APP_VER='3.14';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.14',d:'2026-11-28',p:['Kleinmaterial: Reiniger, Schmierstoff & Co. eintragen (auf die Zeile tippen)','Liegt das Material über der Pauschale, kommt eine kurze Meldung – nach Bestätigung wird die Position erweitert']},
  {v:'3.13',d:'2026-11-28',p:['Kundenanliegen bearbeiten: Stift-Knopf direkt oben am Ordner (statt ganz unten)','Kundenaussage erscheint nur, wenn sie ausgefüllt ist – eintragen über den Stift','Positionen: kleine Tabelle für Messwerte in der Beschreibung (Spalten, Zeilen, Werte)']},
  {v:'3.12',d:'2026-11-28',p:['Kundenaussage steht immer vollständig mit Absätzen unter „Kundenaussage“ – auch bei Aufträgen aus Anfragen','Ordnernamen werden nicht mehr mitten im Wort abgeschnitten']},
  {v:'3.11',d:'2026-11-28',p:['Fühlt sich jetzt wie eine App an: Seiten lassen sich nicht mehr seitlich verschieben – nur dort, wo es eine echte Wischfunktion gibt']},
@@ -569,13 +570,17 @@ const ARTEN_STD=[{id:'mech',n:'Mechanik',stdCt:null},{id:'elek',n:'Elektrik',lan
 const arten=()=>S.settings.arten||ARTEN_STD;
 const artName=id=>(arten().find(x=>x.id===id)||{}).n||'';
 function artSatz(a,id){const r=arten().find(x=>x.id===id);if(!r||!r.stdCt)return null;return Math.round(r.stdCt/((a&&a.awTeiler)||S.settings.awTeiler||1))}
+/* Kleinmaterial-Teile je Auftrag (Inhaber 28.11.2026): Reiniger, Schmierstoff … eintragen. Liegt das Material über der Pauschale,
+   kommt eine kurze Meldung – nach Bestätigung wird die Position auf den Materialwert erweitert (a.kmErw). */
+const KM_VORSCHL=['Bremsenreiniger','Reiniger','Schmierstoff','Kupferpaste','Kontaktspray','Kabelbinder','Montagepaste','Fett'];
+const kmSumme=a=>(a.kmTeile||[]).reduce((s,t)=>s+Math.round((t.vkCt||0)*(t.menge||1)),0);
 function kmBetrag(a){const c=S.settings.kleinmat||{};if(!c.aktiv||a.kmAus)return 0;
  const lohn=a.pakete.filter(pk=>!pk.abger).flatMap(pk=>pk.pos).filter(p=>p.typ==='arbeit').reduce((s,p)=>s+posNetto(p),0);
  if(lohn<=0)return 0;return Math.min(c.maxCt||Infinity,Math.max(c.minCt||0,Math.round(lohn*(c.pct||0)/100)))}
 function kmSync(a){if(!a||!a.pakete||a.status==='abgeholt'||a.freigabe||a.sig)return; // vom Kunden bestätigte Preise nie nachträglich ändern
  const offen=a.pakete.filter(pk=>!pk.abger);let hit=null,hitPk=null;
  offen.forEach(pk=>pk.pos.forEach(p=>{if(p.auto==='km'){if(hit){pk.pos=pk.pos.filter(q=>q!==p)}else{hit=p;hitPk=pk}}}));
- const soll=kmBetrag(a);
+ const pausch=kmBetrag(a),verbr=kmSumme(a),soll=a.kmErw&&verbr>pausch?verbr:pausch;
  if(!soll){if(hit)hitPk.pos=hitPk.pos.filter(p=>p!==hit);return}
  if(!hit){if(!offen.length)return;hit={id:'x'+uid(),nr:nextPosNr(a),created:Date.now(),typ:'teil',auto:'km',bez:(S.settings.kleinmat||{}).bez||'Kleinmaterial & Entsorgung',menge:1,aw:0,ekCt:0,vkCt:0,best:null,eta:null,lagerId:null,ext:false,vkAuto:false};offen[0].pos.push(hit)}
  hit.vkCt=soll;hit.menge=1;hit.bez=(S.settings.kleinmat||{}).bez||hit.bez}
@@ -1753,11 +1758,12 @@ function lsHtml(a){
  if(!pakOpen[a.id]){pakOpen[a.id]=new Set();const f=a.pakete.find(p=>!p.abger);if(f)pakOpen[a.id].add(f.id)}
  const K=ordKalk(a);
  const sel=wbSelOn(a);
- const act=(pk,x,lk)=>lk||x.auto?'':` data-act="${sel?'wb-pick':'pos-edit'}" data-oid="${a.id}" data-pid="${pk.id}" data-xid="${x.id}" role="button" tabindex="0"${sel?` aria-pressed="${wbSel.ids.has(x.id)}"`:''}`;
+ const act=(pk,x,lk)=>x.auto==='km'&&!sel?` data-act="km-teile" data-oid="${a.id}" role="button" tabindex="0"`:lk||x.auto?'':` data-act="${sel?'wb-pick':'pos-edit'}" data-oid="${a.id}" data-pid="${pk.id}" data-xid="${x.id}" role="button" tabindex="0"${sel?` aria-pressed="${wbSel.ids.has(x.id)}"`:''}`;
  const hak=(x,lk)=>sel&&!lk&&!x.auto?`<span class="wb-hak${wbSel.ids.has(x.id)?' on':''}" aria-hidden="true"></span>`:'';
  const selCls=x=>sel&&wbSel.ids.has(x.id)?' wb-on':'';
  const zeile=(pk,x,lk)=>{const A=x.typ==='arbeit',m=[];
-  if(x.auto==='km')m.push('automatisch · '+((S.settings.kleinmat||{}).pct||0)+' % vom Lohn');
+  if(x.auto==='km'){const tl=a.kmTeile||[];m.push(a.kmErw&&kmSumme(a)>kmBetrag(a)?'<span class="wb-erw">erweitert</span> · Material '+fmt(kmSumme(a)):'automatisch · '+((S.settings.kleinmat||{}).pct||0)+' % vom Lohn');
+   if(tl.length)m.push(tl.map(t=>esc(t.bez)+((t.menge||1)!==1?' '+pct1(t.menge)+'×':'')).join(', '));else m.push('<span style="color:var(--blue)">+ Material eintragen</span>')}
   else if(A){if(x.aw)m.push(pct1(x.aw)+' AW');if(x.art&&x.art!=='mech')m.push(esc(artName(x.art)))}
   else m.push((x.menge||1)!==1?x.menge+' Stk':'Teil');
   {const n=a.fotos.filter(fo=>fo.posId===x.id).length;if(n)m.push(n+' Anhang'+(n>1?'e':''))}
@@ -2640,6 +2646,27 @@ ACT['add-kombi']=el=>{const a=auftrag(el.dataset.oid),pk=a.pakete.find(p=>p.id==
  setTimeout(()=>{const bez=$('#ps-b'),aw=$('#ps-aw');
   const hit=(S.apDb||[]).find(e=>e.bez.toLowerCase()===el.dataset.bez.toLowerCase());
   if(hit&&aw){aw.value=String(hit.aw).replace('.',',');aw.dispatchEvent(new Event('input'))}},120)};
+function kmSheet(a){const c=S.settings.kleinmat||{},pausch=kmBetrag(a),verbr=kmSumme(a),art=c.artikel||{};
+ const namen=[...new Set([...Object.keys(art),...KM_VORSCHL])];
+ sheet(esc(c.bez||'Kleinmaterial & Entsorgung'),`<div class="km-kopf"><div><span>Pauschale</span><b class="num">${fmt(pausch)}</b><small>${c.pct||0} % vom Lohn</small></div><div><span>Material</span><b class="num${verbr>pausch?' km-ueber':''}">${fmt(verbr)}</b><small>${verbr>pausch?(a.kmErw?'Position erweitert':'über Pauschale'):'im Rahmen'}</small></div></div>
+  <div class="km-liste">${(a.kmTeile||[]).map(t=>`<div class="km-z"><span>${esc(t.bez)}<small class="num">${pct1(t.menge||1)} × ${fmt(t.vkCt)}</small></span><b class="num">${fmt(Math.round(t.vkCt*(t.menge||1)))}</b><button class="km-x" data-act="km-teil-weg" data-oid="${a.id}" data-tid="${t.id}" aria-label="${esc(t.bez)} entfernen">${xIco(12)}</button></div>`).join('')||'<div class="km-leer">Noch kein Material eingetragen.</div>'}</div>
+  <div class="km-chips">${namen.slice(0,10).map(n=>`<button type="button" class="pill" data-act="km-wahl" data-bez="${esc(n)}" data-ct="${art[n]||''}">${esc(n)}</button>`).join('')}</div>
+  <div class="row3" style="grid-template-columns:1fr 64px 92px"><div class="fld"><label>Material</label><input id="km-b" placeholder="z. B. Reiniger" autocomplete="off"></div>
+   <div class="fld"><label>Menge</label><input id="km-m" inputmode="decimal" value="1"></div><div class="fld"><label>Preis €</label><input id="km-p" inputmode="decimal" placeholder="0,00"></div></div>
+  <div class="row2"><button class="btn btn-2nd" data-act="km-teil-neu" data-oid="${a.id}">Hinzufügen</button><button class="btn btn-main" data-act="sheet-close">Fertig</button></div>`)}
+ACT['km-teile']=el=>{const a=auftrag(el.dataset.oid);if(a)kmSheet(a)};
+ACT['km-wahl']=el=>{const b=$('#km-b'),p=$('#km-p');if(b)b.value=el.dataset.bez;if(p&&el.dataset.ct)p.value=fmtIn(+el.dataset.ct);const m=$('#km-m');(el.dataset.ct?m:p).focus()};
+ACT['km-teil-neu']=el=>{const a=auftrag(el.dataset.oid),bez=($('#km-b').value||'').trim(),menge=Math.max(.1,parseFloat(($('#km-m').value||'1').replace(',','.'))||1),vkCt=Math.max(0,parseEuro($('#km-p').value)||0);
+ if(!bez)return toast('Material eintragen',true);if(!vkCt)return toast('Preis eintragen',true);
+ const c=S.settings.kleinmat=S.settings.kleinmat||{};c.artikel=c.artikel||{};c.artikel[bez]=vkCt;
+ const t={id:'t'+uid(),bez,menge,vkCt},pausch=kmBetrag(a),neu=kmSumme(a)+Math.round(vkCt*menge);
+ const fertig=()=>{(a.kmTeile=a.kmTeile||[]).push(t);kmSync(a);kmLocked(a);save();render();kmSheet(a);toast(bez+' eingetragen')};
+ if(neu>pausch&&!a.kmErw)return confirmBox('Kleinmaterial wird erweitert',`Das Material (${fmt(neu)}) liegt über der Pauschale von ${fmt(pausch)}. Die Position „${esc(c.bez||'Kleinmaterial')}“ wird kostentechnisch auf ${fmt(neu)} erweitert.`,'Erweitern',()=>{
+  a.kmErw=true;a.komm.push({id:'m'+uid(),kanal:'sys',ts:Date.now(),txt:'Kleinmaterial erweitert: Material '+fmt(neu)+' statt Pauschale '+fmt(pausch)+'.',preisCt:null,vorherCt:null,nachherCt:null,bezug:null,status:'best',orig:null});fertig()});
+ fertig()};
+ACT['km-teil-weg']=el=>{const a=auftrag(el.dataset.oid);a.kmTeile=(a.kmTeile||[]).filter(t=>t.id!==el.dataset.tid);if(kmSumme(a)<=kmBetrag(a))a.kmErw=false;kmSync(a);kmLocked(a);save();render();kmSheet(a)};
+/* Nach Freigabe rechnet kmSync nicht mehr nach – dann die Position hier direkt nachziehen (gilt als vom Inhaber bestätigt) */
+function kmLocked(a){if(!(a.freigabe||a.sig))return;const x=a.pakete.flatMap(pk=>pk.pos).find(p=>p.auto==='km');if(!x)return;const p=kmBetrag(a),v=kmSumme(a);x.vkCt=a.kmErw&&v>p?v:p}
 ACT['km-tog']=el=>{const a=auftrag(el.dataset.oid);a.kmAus=!a.kmAus;save();render();toast(a.kmAus?'Pauschale für diesen Auftrag aus':'Pauschale wieder an')};
 ACT['pos-del']=el=>{const a=auftrag(el.dataset.oid),pk=a.pakete.find(p=>p.id===el.dataset.pid),x=pk.pos.find(p=>p.id===el.dataset.xid);
  mitRueckgaengig('„'+x.bez+'“ gelöscht',()=>{
@@ -2930,7 +2957,7 @@ function buildInvoiceHtml(a,pakIds,reNr,kva){
   (pk.pruefung?`<tr><td colspan="4" style="font-size:10px;color:#444;white-space:pre-wrap"><b>Prüfung:</b> ${esc(pk.pruefung)}</td></tr>`:'')+
   (()=>{const zr=p=>(p.typ==='text'||p.typ==='befund')?
    `<tr><td colspan="4" style="font-size:10px;color:#444">${p.typ==='befund'?'<b>Befund:</b> ':'<b>Hinweis:</b> '}${esc(p.bez)}${p.abhilfe?' — Abhilfe: '+esc(p.abhilfe):''}</td></tr>`
-  :`<tr><td>${p.code?'<span style="font-size:9px;color:#555">'+esc(p.code)+'</span> ':''}${esc(p.bez)}${p.ext&&p.phase!=='erw'?' (Erweiterung)':''}${p.zahler&&p.zahler!==(pk.zahler||'kunde')?' <span style="font-size:9px;color:#555">· zahlt: '+(p.zahler==='son'&&p.zahlerTxt?esc(p.zahlerTxt):ZAHLER[p.zahler]||'')+'</span>':''}${p.notizKunde?'<br><span style="font-size:9px;color:#555;white-space:pre-wrap">'+esc(p.notizKunde)+'</span>':''}${p.tabelle?mtZeig(p.tabelle,true):''}</td>
+  :`<tr><td>${p.code?'<span style="font-size:9px;color:#555">'+esc(p.code)+'</span> ':''}${esc(p.bez)}${p.ext&&p.phase!=='erw'?' (Erweiterung)':''}${p.zahler&&p.zahler!==(pk.zahler||'kunde')?' <span style="font-size:9px;color:#555">· zahlt: '+(p.zahler==='son'&&p.zahlerTxt?esc(p.zahlerTxt):ZAHLER[p.zahler]||'')+'</span>':''}${p.notizKunde?'<br><span style="font-size:9px;color:#555;white-space:pre-wrap">'+esc(p.notizKunde)+'</span>':''}${p.tabelle?mtZeig(p.tabelle,true):''}${p.auto==='km'&&(a.kmTeile||[]).length?'<br><span style="font-size:9px;color:#555">'+a.kmTeile.map(t=>esc(t.bez)+((t.menge||1)!==1?' '+pct1(t.menge)+'×':'')).join(', ')+'</span>':''}</td>
    <td class="tr">${p.typ==='teil'?(p.menge||1)+' ×':(p.aw?String(p.aw).replace('.',',')+' AW':'')}</td>
    <td class="tr">${fmt(p.vkCt)}</td><td class="tr">${fmt(posNetto(p))}</td></tr>${!reNr&&p.typ==='teil'&&p.alt?`<tr><td colspan="2" style="font-size:10px;color:#444;padding-left:14px">oder alternativ: ${esc(p.alt.bez)}</td><td class="tr" style="font-size:10px;color:#444">${fmt(p.alt.vkCt)}</td><td class="tr" style="font-size:10px;color:#444">${fmt(Math.round(p.alt.vkCt*(p.menge||1)))}</td></tr>`:''}`;const er=pk.pos.filter(p=>p.phase==='erw');
    return pk.pos.filter(p=>p.phase!=='erw').map(zr).join('')+(er.length?`<tr><td colspan="4" style="font-size:11px;font-weight:700;padding-top:8px">Während der Arbeit festgestellt – Erweiterung zum Auftrag</td></tr>`+er.map(zr).join(''):'')})()+

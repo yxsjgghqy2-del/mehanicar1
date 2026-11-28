@@ -849,6 +849,25 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       S.auftraege = JSON.parse(snap); save(); nav('planung'); return r; });
     if (Object.values(mt).some(v => !v)) errs.push('Mini-Tabelle: ' + JSON.stringify(mt));
   }
+  // Kleinmaterial: Material eintragen, über Pauschale → Meldung, nach Bestätigung erweitert
+  {
+    const km = await page.evaluate(async () => {
+      const w = () => new Promise(x => setTimeout(x, 100)), snap = JSON.stringify(S.auftraege), c = S.settings.kleinmat, alt = JSON.stringify(c);
+      c.aktiv = true; c.pct = 5; c.minCt = 500; c.maxCt = 2500;
+      const a = S.auftraege.find(o => o.pakete.some(pk => !pk.abger && pk.pos.some(p => p.typ === 'arbeit')) && !o.freigabe && !o.sig);
+      if (!a) return { auftrag: false }; a.kmAus = false; a.kmTeile = []; a.kmErw = false; kmSync(a);
+      const pausch = kmBetrag(a), pos = () => a.pakete.flatMap(pk => pk.pos).find(p => p.auto === 'km');
+      ACT['km-teile']({ dataset: { oid: a.id } }); await w();
+      document.getElementById('km-b').value = 'Reiniger'; document.getElementById('km-m').value = '1'; document.getElementById('km-p').value = '3,00';
+      document.querySelector('[data-act="km-teil-neu"]').click(); await w();
+      const r = { imRahmen: a.kmTeile.length === 1 && !a.kmErw && pos().vkCt === pausch };
+      document.getElementById('km-b').value = 'Schmierstoff'; document.getElementById('km-m').value = '2'; document.getElementById('km-p').value = fmtIn(pausch);
+      document.querySelector('[data-act="km-teil-neu"]').click(); await w();
+      r.meldung = !!document.querySelector('.confirm-bg'); const ok = document.querySelector('.confirm-bg [data-c="1"]'); if (ok) ok.click(); await w();
+      r.erweitert = a.kmErw === true && pos().vkCt === kmSumme(a) && kmSumme(a) > pausch;
+      closeSheet(); S.auftraege = JSON.parse(snap); S.settings.kleinmat = JSON.parse(alt); save(); nav('planung'); return r; });
+    if (Object.values(km).some(v => !v)) errs.push('Kleinmaterial: ' + JSON.stringify(km));
+  }
   // Geräte-Abgleich: Vergleichslogik und Einschalt-Frage
   {
     const sy = await page.evaluate(async () => {

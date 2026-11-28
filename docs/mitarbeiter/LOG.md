@@ -13,6 +13,11 @@ Neueste Einträge oben.
 - **Test:** Smoke-Test grün (390/1280), neuer Ablauf „Live-Pfad/Reiter“ (aufklappen, Filter, Reiter, Wunsch anlegen); Screenshots hell/dunkel/Desktop.
 - **Offen:** Ältere Verlaufseinträge haben noch keinen Namen („System“). Protokoll-Vorlagen (z. B. Bremsenprüfstand mit Feldern) wären ein nächster Schritt.
 
+## 28.11.2026 (Auftrag Inhaber) — 3.14 Kleinmaterial mit Material-Liste
+- **Inhaber:** Unter Kleinmaterial Reiniger, Schmierstoff usw. eintragen; über dem 5-%-Rahmen eine Meldung, dass die Position kostentechnisch erweitert wird; nach kurzer Bestätigung normal weiter.
+- **Gebaut:** Kleinmaterial-Zeile im Bericht antippbar → Blatt mit Pauschale vs. Material, Liste (Menge × Preis, löschen), Vorschlag-Kapseln (merken zuletzt benutzten Preis in `settings.kleinmat.artikel`), Eingabe Material/Menge/Preis. `a.kmTeile`, `kmSumme()`. Überschreitet das Material die Pauschale erstmals → `confirmBox` „Kleinmaterial wird erweitert“; nach Bestätigung `a.kmErw=true`, Position = Materialwert, Eintrag im Verlauf. Fällt Material wieder unter die Pauschale → zurück auf Pauschale. Nach Kundenfreigabe zieht `kmLocked()` die Position direkt nach. Material steht klein unter der Position im Bericht und auf Rechnung/KVA. SW v116.
+- **Test:** Smoke-Test „Kleinmaterial“ (im Rahmen, Meldung, erweitert) grün.
+
 ## 28.11.2026 (Auftrag Inhaber) — 3.13 Ordner bearbeiten oben, Kundenaussage nur gefüllt, Mini-Tabelle
 - **Gebaut:** Stift-Knopf (44 px) im Kopf jedes Kundenanliegen-Ordners öffnet „Kundenanliegen“ (Name, Kundenaussage, Art, wer zahlt, eigene Art); unterer Knopf „Name, Art, wer zahlt“ entfernt. Kundenaussage-Abschnitt nur noch sichtbar, wenn ausgefüllt (Eingabe im Stift-Blatt). Positionsblatt: „+ Tabelle (z. B. Messwerte)“ – Spalten-/Zeilenüberschriften + Werte, + / − Spalte/Zeile, Entfernen (`x.tabelle`, `mtEditor/mtLesen/mtZeig`); Anzeige unter der Position und auf Rechnung/KVA. SW v115.
 - **Test:** Smoke-Test angepasst (Kundenaussage über Stift) + neuer Ablauf „Mini-Tabelle“ – grün.
