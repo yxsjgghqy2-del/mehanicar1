@@ -1363,3 +1363,13 @@ span.hilfe-txt:not([hidden]){display:block;margin-top:2px}
 .ak-st{position:absolute;top:14px;right:14px;width:8px;height:8px;border-radius:50%}
 .ak-ueb{font-style:normal;font-size:11px;font-weight:600;color:var(--red);margin-top:4px}
 .ak-mehr{margin-top:4px}
+/* Menü → Seite: Eintrag morpht in die Seitenüberschrift, Seite gleitet weich hoch */
+.am-a,.am-b{align-self:flex-start}
+.hdr h1{width:fit-content}
+::view-transition-group(mtitel){animation-duration:.46s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+::view-transition-old(mtitel),::view-transition-new(mtitel){height:100%;width:auto;object-fit:none;object-position:left center}
+::view-transition-old(mtitel){animation:vtAus .22s ease both}
+::view-transition-new(mtitel){animation:vtEin .3s ease .08s both}
+html.vt-menue::view-transition-old(root){animation:vtAus .28s ease both}
+html.vt-menue::view-transition-new(root){animation:vtHoch .42s cubic-bezier(.32,.72,0,1) .06s both}
+@keyframes vtHoch{from{opacity:0;transform:translateY(18px)}}
