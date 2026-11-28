@@ -490,7 +490,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       const pk = a.pakete[0], alt = JSON.parse(JSON.stringify(pk)); pk.entsperrt = true; pk.klass = 'tb'; pk.problem = '';
       const w = () => new Promise(r => setTimeout(r, 120));
       delete calcMode[a.id]; pakOpen[a.id] = new Set([pk.id]); nav('kalk', a.id); await w();
-      const r = { bericht: !!document.querySelector('.kalk-voll .wb-pk.open'), reihenfolge: [...document.querySelectorAll('.wb-pk.open .wb-h > span:first-child')].map(e => e.textContent).join() === 'Diagnose,Befund,Abhilfe,Hinweise',
+      const r = { bericht: !!document.querySelector('.kalk-voll .wb-pk.open'), reihenfolge: [...document.querySelectorAll('.wb-pk.open .wb-h > span:first-child')].map(e => e.textContent).join() === 'Diagnose,Befund,Abhilfe / Reparatur,Hinweise',
         keinPruefFeld: !document.querySelector('[data-act="wb-text"][data-f="pruefung"]'), keineFsKachel: !document.querySelector('.fs-box'),
         keinWischen: document.documentElement.scrollWidth <= innerWidth + 1 };
       document.querySelector('.wb-pk.open .wb-pk-edit').click(); await w();
@@ -743,17 +743,23 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       const pk = a.pakete[0], nPak = a.pakete.length;
       ACT['fund-neu']({ dataset: { oid: a.id, pid: pk.id } }); await w(60);
       document.getElementById('fu-t').value = 'Bremsschlauch porös'; document.querySelector('[data-act="fund-ok"]').click(); await w(80);
-      r.keinNeuerOrdner = a.pakete.length === nPak && pk.pos.some(x => x.typ === 'befund' && x.phase === 'erw');
-      r.abschnitt = !!document.querySelector('.wb-h-erw');
-      lsPhase = 'erw'; ACT['ls-kat-add']({ dataset: { oid: a.id, pid: pk.id, bez: 'Bremsschlauch erneuern' }, classList: { add() {} }, querySelector: () => null }); await w(60);
-      const ex = pk.pos.find(x => x.bez === 'Bremsschlauch erneuern'); if (ex) { ex.vkCt = 4500; ex.aw = 0.5; }
-      r.erwPos = !!ex && ex.phase === 'erw' && ex.ext === true;
-      pk.frei = { abh: { ct: 999999, wie: 'tel', ts: Date.now() } }; r.freigabeFehlt = pkFrei(a, pk).ok === false;
-      { const z = frZiel(a, pk); r.linkErweiterung = z.ph === 'erw' && z.pos.some(x => x.bez === 'Bremsschlauch erneuern') && !z.pos.some(x => x.phase !== 'erw') && /Bremsschlauch porös/.test(z.bef); }
-      a.statusLink = a.statusLink || { id: 'sltest' }; pk.freiAnfrage = { id: 'frtest', ts: Date.now(), ct: 4500, ph: 'erw', status: 'offen', daten: { name: 'Erweiterung' } };
-      freigabeAntwort({ sl: a.statusLink.id, fid: 'frtest', antwort: 'ja' }); r.antwortErw = (pk.frei.erw || {}).ct === 4500 && pkFrei(a, pk).ok === true;
+      const kind = a.pakete.find(p => p.parentId === pk.id);
+      r.eigenesPaket = a.pakete.length === nPak + 1 && !!kind && kind.ext && kind.pos.some(x => x.typ === 'befund' && x.bez === 'Bremsschlauch porös');
+      r.imOrdner = !!document.querySelector('.wb-pk .wb-kinder .wb-pk') && !document.querySelector('.ls > .wb-pk ~ .wb-pk [data-pid="' + kind.id + '"].wb-pk-h, .ls > div > .wb-pk-h[data-pid="' + kind.id + '"]');
+      r.abschnitte = [...document.querySelectorAll('.wb-kinder .wb-pk.open .wb-h > span:first-child')].map(e => e.textContent).join().startsWith('Diagnose,Befund,Abhilfe / Reparatur');
+      lsPhase = null; ACT['ls-kat-add']({ dataset: { oid: a.id, pid: kind.id, bez: 'Bremsschlauch erneuern' }, classList: { add() {} }, querySelector: () => null }); await w(60);
+      const ex = kind.pos.find(x => x.bez === 'Bremsschlauch erneuern'); if (ex) { ex.vkCt = 4500; ex.aw = 0.5; }
+      pk.frei = { abh: { ct: 999999, wie: 'tel', ts: Date.now() } }; r.freigabeFehlt = pkFrei(a, kind).ok === false && pkFrei(a, pk).ok === true;
+      { const z = frZiel(a, kind); r.link = z.pos.some(x => x.bez === 'Bremsschlauch erneuern') && /Bremsschlauch porös/.test(z.bef); }
+      a.statusLink = a.statusLink || { id: 'sltest' }; kind.freiAnfrage = { id: 'frtest', ts: Date.now(), ct: 4500, ph: 'abh', status: 'offen', daten: { name: 'x' } };
+      freigabeAntwort({ sl: a.statusLink.id, fid: 'frtest', antwort: 'ja' }); r.antwort = (kind.frei.abh || {}).ct === 4500 && pkFrei(a, kind).ok === true;
+      kind.pos.find(x => x.typ === 'befund').nein = Date.now(); nav('kalk', a.id); await w(80);
+      r.aufstellung = /Befundaufstellung/.test(document.querySelector('.bfa')?.textContent || '') && /vom Kunden abgelehnt/.test(document.querySelector('.bfa').textContent);
       $('#printarea').innerHTML = buildInvoiceHtml(a, a.pakete.map(p => p.id), null).html;
-      r.druck = /Während der Arbeit festgestellt – Erweiterung/.test($('#printarea').innerHTML);
+      r.druck = /Befundaufstellung/.test($('#printarea').innerHTML) && /Bremsschlauch porös/.test($('#printarea').innerHTML);
+      /* Altdaten: Abschnitt in Phase erw wird beim Laden zum Unterpaket */
+      const p2 = a.pakete[0]; p2.pos.push({ id: 'xalt', nr: 88, typ: 'befund', phase: 'erw', bez: 'Altfund', vkCt: 0 }); migrate2();
+      r.migration = !p2.pos.some(x => x.phase === 'erw') && a.pakete.some(p => p.parentId === p2.id && p.pos.some(x => x.bez === 'Altfund'));
       window.print = wp; S.auftraege = JSON.parse(snap); save(); nav('planung'); return r; });
     if (Object.values(ka).some(v => !v)) errs.push('Kundenanliegen: ' + JSON.stringify(ka));
   }
