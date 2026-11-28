@@ -807,6 +807,17 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       S.settings.planSort = alt; save(); nav('planung'); return r; });
     if (Object.values(fd).some(v => !v)) errs.push('Planung-Feed: ' + JSON.stringify(fd));
   }
+  // Wie eine App: kein seitliches Verschieben im Inhalt (auch nicht um 2 px)
+  {
+    const sw = await page.evaluate(async () => {
+      const w = () => new Promise(x => setTimeout(x, 120)), bad = [];
+      const chk = l => { const m = document.getElementById('main'); if (m && m.scrollWidth > m.clientWidth + 1 && getComputedStyle(m).overflowX !== 'hidden') bad.push(l + ':' + m.scrollWidth + '/' + m.clientWidth);
+        const el = [...document.querySelectorAll('#main > *')].find(e => e.getBoundingClientRect().right > innerWidth + 1); if (el) bad.push(l + ' zu breit: ' + (el.className || el.tagName)); };
+      for (const v of ['planung', 'auftraege', 'kunden', 'einstellungen']) { nav(v); await w(); chk(v); }
+      nav('auftrag', S.auftraege[0].id); await w(); chk('auftrag');
+      nav('planung'); return bad; });
+    if (sw.length) errs.push('Seitlich verschiebbar: ' + sw.join(', '));
+  }
   // Geräte-Abgleich: Vergleichslogik und Einschalt-Frage
   {
     const sy = await page.evaluate(async () => {

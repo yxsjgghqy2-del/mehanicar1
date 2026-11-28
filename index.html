@@ -386,9 +386,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.10';
+const APP_VER='3.11';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.11',d:'2026-11-28',p:['Fühlt sich jetzt wie eine App an: Seiten lassen sich nicht mehr seitlich verschieben – nur dort, wo es eine echte Wischfunktion gibt']},
  {v:'3.10',d:'2026-11-28',p:['Kalkulation: „Kundenaussage“ statt „Was sagt der Kunde?“; kein Prüfbericht-Feld mehr – Prüfungen als Positionen mit Notiz darunter (z. B. Batteriespannung: 12 V)','Gesamtpreis schwebt nicht mehr mit, er steht am Ende','Fehlerspeicher keine eigene Kachel mehr – als Arbeitsposition im Problem-Ordner']},
  {v:'3.09',d:'2026-11-28',p:['Auftrag → Kalkulation: Netto, MwSt, Brutto, Anzahlung und „Noch offen“ stehen jetzt am Ende, unter den Paketen']},
  {v:'3.08',d:'2026-11-28',p:['Ganze App typografisch auf die Apple-Schrift abgestimmt: Apple-Schriftstärken und -größen, keine Mini-Schrift mehr, Fahrgestellnummern in derselben Schrift']},
