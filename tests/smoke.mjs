@@ -781,6 +781,22 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       S.settings.layout = 'apple'; nav('planung'); return r; });
     if (Object.values(am).some(v => !v)) errs.push('Menü oben: ' + JSON.stringify(am));
   }
+  // Kundenfelder: Anrede, Kundennummer, Zahlungsart, Rabatt, Herkunft, Einwilligung
+  {
+    const kf = await page.evaluate(async () => {
+      const w = ms => new Promise(x => setTimeout(x, ms)); const snapK = JSON.stringify(S.kunden), nk = S.settings.nextKd;
+      const r = { alleNr: S.kunden.every(k => k.kdNr > 0) && new Set(S.kunden.map(k => k.kdNr)).size === S.kunden.length };
+      ACT['kunde-edit']({ dataset: {} }); await w(80);
+      const set = (id, v) => { const e = document.getElementById(id); e.value = v; };
+      set('ku-an', 'Frau'); set('ku-ti', 'Dr.'); set('ku-nn', 'Testkundin'); set('ku-za', 'Überweisung'); set('ku-ra', '5'); set('ku-hk', 'Empfehlung');
+      document.getElementById('ku-wb').checked = true; document.querySelector('[data-act="kunde-save"]').click(); await w(80);
+      const k = S.kunden.find(x => x.nachname === 'Testkundin');
+      r.gespeichert = !!k && k.anrede === 'Frau' && k.titel === 'Dr.' && k.zahlart === 'Überweisung' && k.rabattPct === 5 && k.herkunft === 'Empfehlung' && k.werbung && k.werbungTs > 0 && k.kdNr > 0;
+      nav('kunde', k.id); await w(80); const t = document.getElementById('main').textContent;
+      r.anzeige = t.includes(kdNrTxt(k)) && t.includes('Überweisung') && t.includes('Empfehlung') && t.includes('erlaubt');
+      S.kunden = JSON.parse(snapK); S.settings.nextKd = nk; save(); nav('planung'); return r; });
+    if (Object.values(kf).some(v => !v)) errs.push('Kundenfelder: ' + JSON.stringify(kf));
+  }
   // Geräte-Abgleich: Vergleichslogik und Einschalt-Frage
   {
     const sy = await page.evaluate(async () => {

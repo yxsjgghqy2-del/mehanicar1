@@ -2,6 +2,11 @@
 
 Neueste Einträge oben.
 
+## 28.11.2026 (Auftrag Inhaber) — 2.99 Mehr Kundenfelder
+- **Inhaber (per Auswahl):** Anrede/Titel, Kunde seit/Herkunft, Kundennummer, Zahlungsart & Rabatt, Werbe-Einwilligung.
+- **Gebaut:** Kundenblatt: Anrede (Herr/Frau/Firma/Divers) + Titel; Zahlungsart; Kunden-Rabatt % (wird bei neuen Aufträgen dieses Kunden automatisch als Auftragsrabatt eingetragen); Kunde seit (Standard: Anlegedatum); „Wie gekommen?“; Einwilligung Erinnerungen/Angebote mit Datum (Nachweis, beim Widerruf gelöscht). Kundennummer `KD-0001` fortlaufend in `kunNorm()` (auch für alle bestehenden Kunden, nie geändert), steht in der Kundenakte und auf Rechnung/Kostenvoranschlag mit Anrede/Titel. SW v101.
+- **Test:** Smoke-Test grün, neuer Ablauf „Kundenfelder“.
+
 ## 28.11.2026 (Auftrag Inhaber) — 2.98 Aufteilung wie apple.com
 - **Inhaber:** Screenshots apple.com (Handy) – „Versuche mal dieses Design bzw. die Anordnung wie bei Apple.com“.
 - **Gebaut:** Schmale Leiste oben (Schraubenschlüssel-Logo → Planung, Lupe, Menü ☰ mit rotem Punkt bei neuen Anfragen); Tab-Leiste unten entfällt. Menü über den ganzen Bildschirm: Hauptbereiche groß und fett (28 px), Nebenpunkte (aus „Mehr“) kleiner darunter, Einträge gleiten nacheinander herein, Menü wächst aus seinem Knopf, Esc/✕ schließt. Unterseiten mit Zurück unverändert. Umschalter in Einstellungen → Navigation („Menü oben“ / „Leiste unten“). SW v100.
