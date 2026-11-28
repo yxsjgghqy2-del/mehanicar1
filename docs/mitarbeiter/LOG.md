@@ -2,6 +2,11 @@
 
 Neueste Einträge oben.
 
+## 28.11.2026 (Auftrag Inhaber) — 3.07 Auftragsseite wie Vorlage
+- **Inhaber:** „Das hast du aber nicht so umgesetzt wie in der Vorlage?“ – stimmt, 3.06 hatte die Funktionen, aber nicht das Aussehen von `designs/auftrag-live.html`.
+- **Gebaut:** Große Nummer mittig (Kennzeichen darüber, Fahrzeug · Kunde darunter, ⓘ klappt FIN/AW/Annahme/Abgabe/Zuständig/Offen auf); Kopfleiste ohne Farbe, Nummer klein erst beim Scrollen. Live-Karte rund ohne Rahmen, zugeklappt nur Pfad + eine Zeile (+ orange „Freigabe fehlt“), Status-Auswahl im aufgeklappten Verlauf. Reiter als graue Kapseln wie im Entwurf. Bereiche in den Reitern als iPhone-Listen (graue Überschrift über weißer Karte; zugeklappt als weiße Zeile). Kalk-Kopf → helle Summenliste (`.ksum`). Hinweis-Karten in ihre Reiter: Annahme/Gewährleistung/abgelehnt → Annahme, „Teile bestellen“ → Lager. SW v109.
+- **Test:** Smoke-Test grün (390/1280); Test klickt Annahme-Karte jetzt über den Reiter „Annahme“.
+
 ## 28.11.2026 (Auftrag Inhaber) — 3.06 Auftrag: Live-Pfad mit Verlauf + vier Reiter
 - **Inhaber:** Entwurf `designs/auftrag-live.html` freigegeben („Passt so, bau das in die App ein“). Pfad mit pulsierendem Punkt, beim Antippen die Historie (Preis, Kommunikation, wer was geändert hat, Freigaben). Reiter Kalkulation · Werkstatt · Annahme · Lager, „damit der SB nicht sagen kann: guck doch unter Annahme“. Wünsche an die Werkstatt im Reiter Werkstatt oder als AW-Position.
 - **Gebaut:** `aufLive()` (5 Stufen Annahme/Freigabe/In Arbeit/Fertig/Abgeholt aus Status + Freigabe; aktueller Punkt pulsiert, fehlende Freigabe orange gestrichelt); Verlauf aus `a.komm`, nach Stufen gruppiert (Grenzen aus Freigabe und „Status geändert“-Einträgen), Filter Alles/Preis/Kunde/Freigaben/Team, Preisverlauf aus vorher→nachher. Status-Auswahl und Freigabe-Knopf jetzt in der Pfad-Karte (statt Kopfleiste). Vier Reiter (`aufTab`, gemerkt pro Gerät in `mc-auftab`), alle Bereiche bleiben im DOM (nur `hidden`). Kalk-Kopf nur noch im Reiter Kalkulation. Neu: `a.wuensche` (Wünsche an die Werkstatt, optional als AW-Position in Paket „Kundenwünsche“ Klasse kw), `a.wnotiz` (Notizen & Protokolle), Lager-Reiter aus Teile-Positionen. „Wer“: neue Verlaufseinträge bekommen `mid` (gewählter Mitarbeiter) in `save()`. Migration ergänzt. SW v108.

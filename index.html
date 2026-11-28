@@ -384,9 +384,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.06';
+const APP_VER='3.07';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.07',d:'2026-11-28',p:['Auftrag sieht jetzt aus wie der freigegebene Entwurf: große Nummer oben, Infos auf Knopfdruck (ⓘ), ruhige iPhone-Listen','Hinweis-Karten (Annahme, abgelehnt, Teile bestellen) stehen im passenden Reiter, Status-Auswahl im aufgeklappten Verlauf']},
  {v:'3.06',d:'2026-11-28',p:['Auftrag: Live-Pfad von Annahme bis Abholung – der Punkt, an dem gerade gearbeitet wird, pulsiert','Pfad antippen: ganze Auftragsgeschichte mit Preisen, Freigaben, Kunde und wer was gemacht hat','Vier Reiter: Kalkulation, Werkstatt, Annahme, Lager – Wünsche an die Werkstatt stehen immer bei der Werkstatt']},
  {v:'3.05',d:'2026-11-28',p:['Planung: Aufträge mit Abstand als einzelne Karten, klare Überschriften je Termin-Tag mit Datum']},
  {v:'3.04',d:'2026-11-28',p:['Planung als kompakter Feed: eine Zeile je Auftrag – Nummer, Kennzeichen, Kunde, Termin, AW','Sortieren nach Termin (Standard), Nummer, Kunde, Status oder AW – mit Zwischenüberschriften wie „Überfällig“, „Heute“, „Morgen“']},
@@ -1585,17 +1586,24 @@ function vAuftrag(id){
  const side=a.notiz?`<button class="hd-note" data-act="goto-orga" data-oid="${a.id}"><span class="nb">!</span>Notiz</button>`:'';
  /* Kalk-Kopf (Entwurf 14): Summen, Anzahlung, offener Betrag und Marge – seit 3.06 nur im Reiter Kalkulation */
  const K=ordKalk(a);
- const kopf=`<div class="kkopf" aria-label="Kalkulation" style="margin:0 0 10px">
-  <div class="kk-grid"><div>Netto<b class="num">${fmt(K.netto)}</b></div><div>MwSt ${S.settings.mwst} %<b class="num">${fmt(K.mwst)}</b></div>
-   <div>Brutto<b class="num">${fmt(K.brutto)}</b></div><div class="gw${K.gewinn<0?' neg':''}">Gewinn<b class="num">${fmt(K.gewinn)}</b></div></div>
-  <div class="kk-sub">${K.restAnz?`<span>Anzahlung <b class="num">− ${fmt(K.restAnz)}</b></span>`:''}<span>Noch offen <b class="num">${fmt(K.zuZahlen)}</b></span><span>Marge <b class="num">${K.marge} %</b></span></div></div>`;
+ const kr2=(l,v,cls='')=>`<div class="ks-r${cls}"><span>${l}</span><b class="num">${v}</b></div>`;
+ const kopf=`<div class="ksum" aria-label="Summe">${kr2('Netto',fmt(K.netto))}${kr2('MwSt '+S.settings.mwst+' %',fmt(K.mwst))}${kr2('Brutto',fmt(K.brutto))}
+  ${K.restAnz?kr2('Anzahlung','− '+fmt(K.restAnz)):''}${kr2('Noch offen',fmt(K.zuZahlen),' ks-pay')}
+  <div class="ks-r ks-int"><span>Gewinn · intern</span><b class="num${K.gewinn<0?' neg':''}">${fmt(K.gewinn)} · ${K.marge} %</b></div></div>`;
  /* Vier Reiter (Inhaber 28.11.): jeder schaut nur in seinen – Kalkulation, Werkstatt, Annahme, Lager */
- const badge={werk:wuOffen,ann:kiCount+(ordFreigegeben(a)?0:1),lager:lgOffen};
- const panes={kalk:kopf+secPak,werk:secWunsch+secCheck+secFoto+secWNotiz+secOrga,
-  ann:secVereinb+secSig+secKunde+secFzg+secKomm+secDocs+secErinn+`<button class="btn btn-danger" style="width:100%;margin-top:4px" data-act="ord-del" data-oid="${a.id}">Auftrag löschen</button>`,
-  lager:secLager};
+ const hinwAnn=gewHinweis(a)+abgelehntKarte(a)+dlgKarte(a),hinwLager=tlKarte(a);
+ const badge={werk:wuOffen,ann:kiCount+(ordFreigegeben(a)?0:1),lager:lgOffen+(hinwLager?1:0)};
+ const panes={kalk:`<div class="ahdr">Summe</div>`+kopf+secPak,werk:secWunsch+secCheck+secFoto+secWNotiz+secOrga,
+  ann:hinwAnn+secVereinb+secSig+secKunde+secFzg+secKomm+secDocs+secErinn+`<button class="btn btn-danger" style="width:100%;margin-top:4px" data-act="ord-del" data-oid="${a.id}">Auftrag löschen</button>`,
+  lager:hinwLager+secLager};
  const tabs=`<div class="atabs" role="tablist">${AUF_TABS.map(([t,l])=>`<button role="tab" data-act="auf-tab" data-t="${t}" aria-selected="${aufTab===t}">${l}${badge[t]?`<i class="adot" aria-label="${badge[t]} offen"></i>`:''}</button>`).join('')}</div>`;
- const inner=`${gewHinweis(a)}${abgelehntKarte(a)}${dlgKarte(a)}${tlKarte(a)}${aufLive(a)}${tabs}
+ const hero=`<div class="ahero"><div class="ah-k">${esc(f.kennz||'ohne Kennzeichen')}</div><div class="ah-nr num">${ordNr6(a)}</div>
+  <div class="ah-s">${esc([((f.marke||'')+' '+(f.modell||'')).trim(),k.name].filter(Boolean).join(' · '))}<button class="ah-i" data-act="ah-info" aria-expanded="false" aria-label="Mehr zum Auftrag">i</button></div>
+  <div class="ah-more"><div><div class="ah-g">
+   <div><small>Fahrgestellnr.</small><span class="num">${esc(f.vin||'—')}</span></div><div><small>Gesamt</small><span class="num">${pct1(totalAW(a))} AW</span></div>
+   <div><small>Annahme</small><span>${a.annahme?dLabel(a.annahme):'—'}</span></div><div><small>Abgabe</small><span>${a.abgabe?dLabel(a.abgabe)+(a.abgabeZeit?' · '+esc(a.abgabeZeit):''):'—'}</span></div>
+   <div><small>Zuständig</small><span>${esc(maName(a.mitarbeiterId)||'—')}</span></div><div><small>Noch offen</small><span class="num">${fmt(K.zuZahlen)}</span></div></div></div></div></div>`;
+ const inner=`${hero}${aufLive(a)}${tabs}
   ${AUF_TABS.map(([t])=>`<div class="apane stag" data-pane="${t}" role="tabpanel"${aufTab===t?'':' hidden'}>${panes[t]}</div>`).join('')}
   <div style="height:96px"></div>
   <input type="file" accept="image/*,video/*,.pdf,application/pdf,.heic,.heif" multiple id="photoinp" style="display:none">`;
@@ -1646,11 +1654,12 @@ function aufLive(a){
   <button class="ltrack" data-act="live-tog" data-oid="${a.id}" aria-expanded="${offen}" aria-label="Verlauf des Auftrags ${offen?'zuklappen':'aufklappen'}">
    <span class="lpfad">${LIVE_ST.map((n,i)=>`<span class="${kl(i)}"><span class="ldot"></span>${n}</span>`).join('')}<b style="width:${Math.min(cur,4)*20}%"></b></span>
    <span class="lsub">${esc(statT)} seit ${dtLabel(seit)}${ma?' · '+esc(ma):''} · <em>${offen?'Weniger':'Verlauf ›'}</em></span></button>
-  <div class="lctl"><div class="selwrap"><select data-f="ord-status-sel" data-oid="${a.id}" aria-label="Status ändern">${STATI.map(([v,l])=>`<option value="${v}" ${a.status===v?'selected':''}>${l}</option>`).join('')}</select></div>
+  ${!ordFreigegeben(a)&&a.status!=='abgeholt'?`<button class="lwarn" data-act="freigabe-sheet" data-oid="${a.id}">Freigabe des Kunden fehlt – jetzt eintragen</button>`:''}
+  <div class="live-b"><div>
+  <div class="lctl"><span class="lctl-l">Status</span><div class="selwrap"><select data-f="ord-status-sel" data-oid="${a.id}" aria-label="Status ändern">${STATI.map(([v,l])=>`<option value="${v}" ${a.status===v?'selected':''}>${l}</option>`).join('')}</select></div>
    ${a.status==='sonst'?`<input class="priceinp" style="flex:1;min-width:0;padding:8px 11px" placeholder="Eigener Status, z. B. Gutachter kommt" value="${esc(a.statusTxt||'')}" data-f="ord-status-txt" data-oid="${a.id}">`
     :ordFreigegeben(a)?`<span class="tag t-green">Freigegeben${a.freigabe&&a.freigabe.art!=='sig'?' · '+({tel:'telefonisch',mail:'per E-Mail',wa:'per WhatsApp',ig:'per Instagram',pers:'persönlich'}[a.freigabe.art]||''):' · Unterschrift'}</span>`
     :`<button class="tag t-amber" style="border:none;cursor:pointer;font-family:inherit" data-act="freigabe-sheet" data-oid="${a.id}">Noch nicht freigegeben</button>`}</div>
-  <div class="live-b"><div>
    <div class="lfil" role="group" aria-label="Verlauf filtern">${[['alle','Alles'],['p','Preis'],['k','Kunde'],['f','Freigaben'],['t','Team']].map(([v,l])=>`<button data-act="live-fil" data-oid="${a.id}" data-v="${v}" aria-pressed="${fil===v}">${l}</button>`).join('')}</div>
    ${preise.length?`<div class="lpv">${preise.map(m=>`<div class="lpr"><span>${dtLabel(m.ts)}</span><i style="width:${Math.round(m.nachherCt/pMax*100)}%"></i><b class="num">${fmt(m.nachherCt)}</b></div>`).join('')}</div>`:''}
    <div class="lvt">${stufen}</div>
@@ -1661,6 +1670,7 @@ ACT['live-tog']=el=>{const id=el.dataset.oid,c=$('#live-'+id);if(!c)return;const
 ACT['live-fil']=el=>{const id=el.dataset.oid,c=$('#live-'+id);liveFil[id]=el.dataset.v;c.dataset.fil=el.dataset.v;
  c.querySelectorAll('.lfil button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===el.dataset.v))};
 ACT['lev-tog']=el=>el.classList.toggle('x');
+ACT['ah-info']=el=>{const h=el.closest('.ahero'),o=!h.classList.contains('open');h.classList.toggle('open',o);el.setAttribute('aria-expanded',o);hap()};
 ACT['auf-tab']=el=>{aufTab=el.dataset.t;try{localStorage.setItem('mc-auftab',aufTab)}catch(e){}
  document.querySelectorAll('.atabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===aufTab));
  document.querySelectorAll('.apane').forEach(p=>{const on=p.dataset.pane===aufTab;p.hidden=!on;if(on){p.classList.remove('ain');void p.offsetWidth;p.classList.add('ain')}});
@@ -5431,7 +5441,7 @@ function renderInner(){
  const V={planung:vPlanung,auftraege:vAuftraege,auftrag:()=>vAuftrag(route.id),kalk:()=>vKalk(route.id),annahme:()=>vAnnahme(route.id),kunden:vKunden,kunde:()=>vKunde(route.id),
   fahrzeuge:vFahrzeuge,fahrzeug:()=>vFahrzeug(route.id),lager:vLager,anfragen:vAnfragen,anfrage:()=>vAnfrage(route.id),kalender:vKalender,status:vStatus,bestellungen:vBestellungen,kampagnen:vKampagnen,team:vTeam,personal:vPersonal,mehr:vMehr,finanzen:vFinanzen,einstellungen:vEinstellungen,termine:vTermine,buchen:vBuchen,impressum:vImpressum,datenschutz:vDatenschutz,apdb:vApDb,pakvorlagen:vPakVorlagen};
  if(!S.settings.onboarded&&!['buchen','impressum','datenschutz','status'].includes(route.v)){app.innerHTML=vOnboarding();return}
- document.body.classList.add('ios');document.body.classList.toggle('r-kalk',route.v==='kalk');
+ document.body.classList.add('ios');document.body.classList.toggle('r-kalk',route.v==='kalk');document.body.classList.toggle('r-auftrag',route.v==='auftrag');
  app.innerHTML=(V[route.v]||vPlanung)();
  if(route.v==='buchen')setTimeout(()=>{try{bkSlotsZeigen()}catch(e){}},0);
  linkLabels(app);hilfeEinklappen(app);
