@@ -382,9 +382,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='2.99';
+const APP_VER='3.00';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.00',d:'2026-11-28',p:['Überall die Apple-Schrift','Weniger Text: Erklärungen sind eingeklappt – auf ⓘ tippen zeigt sie']},
  {v:'2.99',d:'2026-11-28',p:['Kunden: neue Felder Anrede/Titel, Kundennummer (automatisch, steht auf der Rechnung), Zahlungsart, Kunden-Rabatt (wird bei neuen Aufträgen automatisch eingetragen), Kunde seit, Wie gekommen?, Einwilligung für Erinnerungen mit Datum']},
  {v:'2.98',d:'2026-11-28',p:['Aufteilung wie apple.com: oben Logo, Suche und Menü – das Menü öffnet sich über den ganzen Bildschirm mit großer Schrift','Die alte Leiste unten lässt sich in den Einstellungen wieder einschalten (Navigation: Leiste unten)']},
  {v:'2.97',d:'2026-11-15',p:['Bewegung statt Schnitt: Die angetippte Karte wird zur Seite, „Zurück“ bringt sie an ihren Platz zurück','Die Suche öffnet sich aus der Lupe heraus']},
@@ -598,12 +599,26 @@ function abar(){const neu=(S.anfragen||[]).filter(q=>q.status==='neu').length;
 const AMENU=[['planung','Planung'],['auftraege','Aufträge'],['kunden','Kunden'],['termine','Termine'],['anfragen','Anfragen']];
 const AMENU2=[['fahrzeuge','Fahrzeuge'],['kalender','Kapazität'],['lager','Lager'],['bestellungen','Bestellungen'],['finanzen','Finanzen'],['kampagnen','Kampagnen'],['apdb','Arbeitspositionen'],['pakvorlagen','Paket-Vorlagen'],['team','Team'],['personal','Personalwesen'],['einstellungen','Einstellungen']];
 function amenuZu(){const m=$('#amenu');if(!m)return;if(uebergangAn()){m.classList.add('zu');m.style.pointerEvents='none';setTimeout(()=>m.remove(),260)}else m.remove()}
+/* Weniger Text (Inhaber 28.11.2026: „nicht mehr schreiben als nötig – mehr Infos auf Knopfdruck“):
+   Erklärtexte (kleine graue Absätze ab ~35 Zeichen) werden eingeklappt; ein ⓘ-Knopf zeigt sie bei Bedarf.
+   Warnungen (farbig), Werte, Beschriftungen von Feldern und Druckansichten bleiben unberührt. */
+function hilfeEinklappen(root){if(!root||!root.querySelectorAll)return;
+ root.querySelectorAll('div[style*="color:var(--ink3)"],div[style*="color:var(--ink2)"],p[style*="color:var(--ink3)"],.k span[style*="color:var(--ink3)"],label span[style*="color:var(--ink3)"]').forEach(el=>{
+  if(el.dataset.hilfe||el.closest('#printarea,button,.kv .v,.hilfe-txt,.am-list,.amenu,.mkopf,.lrow,.anf-card,[data-act]'))return;
+  const st=el.getAttribute('style')||'',fs=parseFloat((st.match(/font-size:\s*([\d.]+)px/)||[])[1]||'0');
+  const t=(el.textContent||'').trim(),span=el.tagName==='SPAN';
+  if(fs>12.5||t.length<(span?20:35)||el.querySelector('button,input,select,textarea,a,[data-act]'))return;
+  el.dataset.hilfe='1';el.classList.add('hilfe-txt');el.hidden=true;
+  const br=el.previousSibling&&el.previousSibling.nodeName==='BR'?el.previousSibling:null;if(br)br.remove();
+  const b=document.createElement('button');b.type='button';b.className='hilfe-i';b.setAttribute('aria-label','Mehr Info');b.setAttribute('aria-expanded','false');b.textContent='i';
+  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const auf=el.hidden;el.hidden=!auf;b.setAttribute('aria-expanded',String(auf));b.classList.toggle('auf',auf)});
+  el.parentNode.insertBefore(b,el)})}
 function shell(inner,{title,eyebrow,back,side='',hideNav=false,bar='',ctx='',kopf=''}={}){
  const ap=appleLayout()&&!back&&!hideNav;
  return `${ap?abar():''}
  <div class="hdr${ctx?' ctx-'+ctx:''}${ap?' hdr-ap':''}"><div class="hdr-row">
   ${back?`<button class="back-btn" data-act="back" aria-label="Zurück"></button>`:''}
-  <div>${eyebrow?`<div class="eyebrow">${eyebrow}</div>`:''}<h1>${title}</h1></div>
+  <div>${eyebrow&&!ap?`<div class="eyebrow">${eyebrow}</div>`:''}<h1>${title}</h1></div>
   <div class="hdr-side">${side}${back||ap?'':`<button class="hd-search" data-act="gsuche" aria-label="Alles durchsuchen">${IC.search}</button>`}</div>
  </div>${bar?`<div class="hdr-bar-wrap">${bar}</div>`:''}${kopf}</div>
  <div class="main" id="main">${inner}</div>
@@ -620,7 +635,7 @@ function sheet(title,body,foot=''){
  w.addEventListener('click',e=>{if(e.target===w)closeSheet()});
  document.body.appendChild(w);
  /* Barrierefreiheit: Labels mit Feldern verbinden, Fokus ins Blatt (Titel, damit auf dem iPhone keine Tastatur aufspringt), beim Schließen zurück */
- linkLabels(w);w._opener=opener;setTimeout(()=>{const h=w.querySelector('#sheet-ttl');if(h&&w.isConnected&&!w.contains(document.activeElement))h.focus({preventScroll:true})},60);
+ linkLabels(w);hilfeEinklappen(w);w._opener=opener;setTimeout(()=>{const h=w.querySelector('#sheet-ttl');if(h&&w.isConnected&&!w.contains(document.activeElement))h.focus({preventScroll:true})},60);
  const sh=w.querySelector('.sheet'),grab=w.querySelector('.grab');
  let sy=0,dragging=false;
  function onStart(y){sy=y;dragging=true;sh.classList.add('dragging')}
@@ -936,7 +951,7 @@ function vPlanung(){
   </div>
   ${Object.keys(days).sort().map(d=>`<div class="day-h"><span>${dLabel(d)}</span><span>${days[d].length} Fahrzeug${days[d].length>1?'e':''}</span></div>${days[d].map(a=>planRow(a,false)).join('')}`).join('')}
   ${later.length?`<div class="day-h"><span>Später / ohne Termin</span><span>${later.length}</span></div>${later.map(a=>planRow(a,false)).join('')}`:''}
-  <div style="text-align:center;font-size:11px;color:var(--ink3);margin-top:16px">Zeile nach links wischen für Aktionen</div>`;
+`;
  return shell(inner,{title:'Planung',eyebrow:'mehanicar',side:`<span class="tag t-gray num">KW ${kw} · ${WD[now.getDay()]} <span id="clock">${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}</span></span>`});
 }
 ACT['row-call']=el=>{const a=auftrag(el.dataset.id);if(!a)return;const k=kunde(a.kundeId);
@@ -2207,7 +2222,7 @@ function posSheet(a,pk,x,prefillBez){
   ${mSec(isT?'Teil & Preis':'Arbeit & Preis','',true,`
   <div class="fld"><label>Bezeichnung *</label><input id="ps-b" list="ap-dl" value="${x?esc(x.bez):esc(prefillBez||'')}" placeholder="z. B. Bremsscheiben wechseln" autocomplete="off">
    <datalist id="ap-dl">${(S.apDb||[]).map(e=>`<option value="${esc(e.bez)}">`).join('')}</datalist></div>
-  <div class="fld"><label>Beschreibung – was geprüft oder gemacht, Messwerte <span style="text-transform:none;font-weight:400;color:var(--ink3)">(steht auf der Rechnung unter der Position)</span></label><textarea id="ps-nk" rows="4" placeholder="z. B. Kompression gemessen: Zyl. 1–4 je 12 bar, Zündkerzen geprüft, Fehlerspeicher gelöscht">${x?esc(x.notizKunde||''):''}</textarea></div>
+  <div class="fld"><label>Beschreibung <span style="text-transform:none;font-weight:400;color:var(--ink3)">Was geprüft oder gemacht wurde, Messwerte – steht auf der Rechnung unter der Position.</span></label><textarea id="ps-nk" rows="4" placeholder="z. B. Kompression gemessen: Zyl. 1–4 je 12 bar, Zündkerzen geprüft, Fehlerspeicher gelöscht">${x?esc(x.notizKunde||''):''}</textarea></div>
   ${x?spezHtml(a,pk,x):''}
   <div class="row2"><div class="fld"><label>Positionscode <span style="text-transform:none;font-weight:400;color:var(--ink3)">(freiwillig)</span></label><input id="ps-code" value="${x?esc(x.code||''):''}" placeholder="z. B. 42 10 0001" autocomplete="off"></div>
   <div class="fld"><label>Gehört zu</label><div class="selwrap"><select id="ps-ph"><option value="">Abhilfe / Arbeiten</option><option value="diag"${x&&x.phase==='diag'?' selected':''}>Diagnose</option><option value="erw"${x&&x.phase==='erw'?' selected':''}>Während der Arbeit festgestellt</option></select></div></div></div>
@@ -5017,7 +5032,7 @@ function vBuchen(){
  if(route.id&&buchInfo.id!==route.id){buchInfo={id:route.id,d:null};const id=route.id;
   sbRpc('buchung_info',{p_buch_id:id},pubCfg()).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.ws!==undefined&&buchInfo.id===id){buchInfo.d=d;if(route.v==='buchen'){render();setTimeout(bkSlotsZeigen,0)}}}).catch(()=>{})}
  if(route.id&&buchInfo.d){const d=buchInfo.d;fi={...fi,name:d.ws,tel:d.tel,adresse:d.adr,email:d.email,web:d.web}}
- return`<div style="min-height:100%;background:var(--bg);padding:calc(var(--sat,0px) + 20px) 16px calc(40px + var(--sab,0px));font-family:Manrope,-apple-system,BlinkMacSystemFont,sans-serif">
+ return`<div style="min-height:100%;background:var(--bg);padding:calc(var(--sat,0px) + 20px) 16px calc(40px + var(--sab,0px));font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif">
   <div style="max-width:480px;margin:0 auto">
    <div style="text-align:center;margin-bottom:22px;padding-top:8px">
     <div style="font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:3px">${esc(fi.name||'Werkstatt')}</div>
@@ -5174,7 +5189,7 @@ ACT['buchen-send']=async el=>{
  if(S.settings.pushAnfragen&&'Notification'in window&&Notification.permission==='granted'){
   new Notification('mehanicar — Neue Terminanfrage',{body:name+' · '+anl.slice(0,80),icon:'./icon.svg',tag:'anfrage-'+Date.now()})}
  const app=$('#app');if(app)app.innerHTML=`
-  <div style="height:100%;display:grid;place-items:center;background:var(--bg);padding:20px;font-family:Manrope,-apple-system,sans-serif;text-align:center">
+  <div style="height:100%;display:grid;place-items:center;background:var(--bg);padding:20px;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;text-align:center">
    <div style="max-width:340px">
     <div style="width:70px;height:70px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center;margin:0 auto 18px;border:2px solid rgba(14,143,78,.25)">
      <svg viewBox="0 0 24 24" style="width:34px;height:34px;stroke:var(--green);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><polyline points="20 6 9 17 4 12"/></svg></div>
@@ -5207,7 +5222,7 @@ ACT['datev-export']=()=>{
 /* ============ 8. RENDER, EVENTS, INIT ============ */
 function renderErrScreen(err){
  const app=$('#app');if(!app)return;
- app.innerHTML=`<div style="min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:24px;background:#F2F2F7;font-family:Manrope,-apple-system,sans-serif;text-align:center">
+ app.innerHTML=`<div style="min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:24px;background:#F2F2F7;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;text-align:center">
   <div style="font-size:17px;font-weight:800;margin-bottom:8px;color:#16161A">Etwas ist schiefgelaufen</div>
   <div style="font-size:12.5px;color:#6B6B73;line-height:1.6;margin-bottom:16px">Bitte mache einen Screenshot dieser Meldung und schicke ihn — damit lässt sich der Fehler gezielt beheben.</div>
   <div style="font-size:10.5px;font-family:ui-monospace,monospace;color:#B53A3A;background:#fff;border:1px solid rgba(224,53,59,.3);border-radius:10px;padding:11px;text-align:left;word-break:break-word;max-height:180px;overflow-y:auto">${String((err&&(err.stack||err.message))||err).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</div>
@@ -5239,7 +5254,7 @@ function renderInner(){
  document.body.classList.add('ios');document.body.classList.toggle('r-kalk',route.v==='kalk');
  app.innerHTML=(V[route.v]||vPlanung)();
  if(route.v==='buchen')setTimeout(()=>{try{bkSlotsZeigen()}catch(e){}},0);
- linkLabels(app);
+ linkLabels(app);hilfeEinklappen(app);
  setTimeout(()=>{try{rahmenCheck()}catch(e){}},0);
  syncWakeLock();
  syncBadge();
@@ -5458,7 +5473,7 @@ try{
  render();
 }catch(err){
  console.error('START-FEHLER:',err);
- document.body.innerHTML='<div style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px;background:#F2F2F7;font-family:Manrope,-apple-system,sans-serif;text-align:center">'
+ document.body.innerHTML='<div style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px;background:#F2F2F7;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;text-align:center">'
   +'<div style="font-size:17px;font-weight:800;margin-bottom:8px;color:#16161A">App konnte nicht starten</div>'
   +'<div style="font-size:12.5px;color:#6B6B73;line-height:1.6;margin-bottom:16px">Bitte Screenshot senden, damit der Fehler behoben werden kann.</div>'
   +'<div style="font-size:10.5px;font-family:ui-monospace,monospace;color:#B53A3A;background:#fff;border:1px solid rgba(224,53,59,.3);border-radius:10px;padding:11px;text-align:left;word-break:break-word">'

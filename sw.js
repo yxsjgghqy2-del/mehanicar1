@@ -1,5 +1,5 @@
-const CACHE='mehanicar-v101';
-const SHELL=['./','./index.html','./app.css','./fonts/manrope-latin-wght-normal.woff2','./fonts/manrope-latin-ext-wght-normal.woff2','./icon.svg?v=2','./manifest.json','./apple-touch-icon.png?v=2','./icon-192.png?v=2','./icon-512.png?v=2'];
+const CACHE='mehanicar-v102';
+const SHELL=['./','./index.html','./app.css','./icon.svg?v=2','./manifest.json','./apple-touch-icon.png?v=2','./icon-192.png?v=2','./icon-512.png?v=2'];
 
 self.addEventListener('install',e=>{
  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
