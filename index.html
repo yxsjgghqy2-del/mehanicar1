@@ -275,6 +275,9 @@ const PAK_VORLAGEN_SEED=[
   {bez:'Achsvermessung',aw:1.0,typ:'arbeit'}]},
 ];
 function migrate2(){
+ /* Kundenbeanstandung aus Anfragen (früher als Befund-Zeile „Kundenbeanstandung (wörtlich): …“) vollständig in die Kundenaussage übernehmen */
+ (S.auftraege||[]).forEach(o=>(o.pakete||[]).forEach(pk=>{const i=(pk.pos||[]).findIndex(x=>x.typ==='befund'&&/^Kundenbeanstandung \(wörtlich\):/.test(x.bez||''));if(i<0||pk.problem)return;
+  pk.problem=pk.pos[i].bez.replace(/^Kundenbeanstandung \(wörtlich\):\s*/,'').replace(/^[„"]|["“]$/g,'').trim();pk.pos.splice(i,1)}));
  /* Öffnungszeiten auch bei frischem Start, Demo, Reset, Import und Geräte-Abgleich (vorher nur beim Laden gespeicherter Daten) */
  if(!S.settings.oeffnung||!Array.isArray(S.settings.oeffnung.tage))S.settings.oeffnung={tage:[1,2,3,4,5],von:'08:00',bis:'17:00',slot:60,...(S.settings.oeffnung||{}),...(S.settings.oeffnung&&!Array.isArray(S.settings.oeffnung.tage)?{tage:[1,2,3,4,5]}:{})};
  S.krankmeldungen=S.krankmeldungen||[];S.urlaub=S.urlaub||[];S.termine=S.termine||[];
@@ -386,9 +389,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.11';
+const APP_VER='3.12';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.12',d:'2026-11-28',p:['Kundenaussage steht immer vollständig mit Absätzen unter „Kundenaussage“ – auch bei Aufträgen aus Anfragen','Ordnernamen werden nicht mehr mitten im Wort abgeschnitten']},
  {v:'3.11',d:'2026-11-28',p:['Fühlt sich jetzt wie eine App an: Seiten lassen sich nicht mehr seitlich verschieben – nur dort, wo es eine echte Wischfunktion gibt']},
  {v:'3.10',d:'2026-11-28',p:['Kalkulation: „Kundenaussage“ statt „Was sagt der Kunde?“; kein Prüfbericht-Feld mehr – Prüfungen als Positionen mit Notiz darunter (z. B. Batteriespannung: 12 V)','Gesamtpreis schwebt nicht mehr mit, er steht am Ende','Fehlerspeicher keine eigene Kachel mehr – als Arbeitsposition im Problem-Ordner']},
  {v:'3.09',d:'2026-11-28',p:['Auftrag → Kalkulation: Netto, MwSt, Brutto, Anzahlung und „Noch offen“ stehen jetzt am Ende, unter den Paketen']},
@@ -1956,6 +1960,8 @@ const DLG_ZUS=[['batt','Batterietest'],['klima','Klimaservice'],['hu','HU-Vorber
 const DL_CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const DLG_SEITEN=[['vorne','Vorne'],['hinten','Hinten'],['links','Links'],['rechts','Rechts']];
 const dlgItems=()=>DLG_CHK.flatMap(([g,l])=>l.map(([id,t,b])=>({id,t,g,b:b||t+' nicht in Ordnung'})));
+/* Kurzer Ordnername aus der Kundenaussage: erster Satz, an Wortgrenze gekürzt (die ganze Aussage steht vollständig unter „Kundenaussage“) */
+function kurzTitel(t){t=String(t||'').trim().split(/[\n.!?]/)[0].trim()||'Anfrage';if(t.length<=36)return t;const c=t.slice(0,36);return c.slice(0,Math.max(c.lastIndexOf(' '),20)).replace(/[,;:–-]\s*$/,'')+' …'}
 function dlgVorschlagTxt(a){const p=a.pakete.map(pk=>pk.problem).filter(Boolean);if(p.length)return p.join('\n');
  const b=a.pakete.flatMap(pk=>pk.pos).find(x=>x.typ==='befund'&&/^Kundenbeanstandung/.test(x.bez));if(b)return b.bez.replace(/^Kundenbeanstandung \(wörtlich\):\s*/,'').replace(/^„|"$|“$/g,'');
  const q=(S.anfragen||[]).find(q=>q.auftragId===a.id);return q&&q.original||''}
@@ -4212,9 +4218,8 @@ ACT['anfrage-convert']=el=>{const v=readQSheet();
  const a={id:'a'+uid(),nr:'AU-'+y+'-'+String(S.settings.nextAu++).padStart(4,'0'),kundeId:k.id,fzgId:anfFzgId(x,k),
   status:'offen',annahme:todayISO(),abgabe:addDays(todayISO(),2),abgabeZeit:'',kmAn:x.km||null,kmAb:null,tank:'50',
   anzahlungCt:0,rabatt:{typ:'eur',wert:0},buehne:null,
-  pakete:[{id:'p'+uid(),name:x.betreff||((x.original||'Anfrage').slice(0,40)),klass:'tb',zahler:'kunde',
-   status:'offen',rabatt:{typ:'eur',wert:0},abger:false,ext:false,
-   pos:x.original?[{id:'x'+uid(),nr:1,created:Date.now(),typ:'befund',bez:'Kundenbeanstandung (wörtlich): „'+x.original+'"',abhilfe:'',vkCt:0,ekCt:0,aw:0,menge:1,rab:null,ext:false,best:null,eta:null,lagerId:null}]:[]}],
+  pakete:[{id:'p'+uid(),name:kurzTitel(x.betreff||x.original||'Anfrage'),klass:'tb',zahler:'kunde',
+   status:'offen',rabatt:{typ:'eur',wert:0},abger:false,ext:false,problem:x.original||'',pos:[]}],
   komm:[{id:'m'+uid(),kanal:'sys',ts:Date.now(),txt:'Auftrag angelegt aus Kundenanfrage.',preisCt:null,vorherCt:null,nachherCt:null,bezug:null,status:'best',orig:null},
    {id:'m'+uid(),kanal:kMap[v.kanal]||'man',ts:x.ts,
    txt:'Erstanfrage ('+(QKANAL[v.kanal]||'')+'), Original wortgetreu: „'+(x.original||'—')+'"',
@@ -4238,9 +4243,8 @@ ACT['anfr-convert-quick']=el=>{const x=anfrage(el.dataset.id);if(!x)return;
  const a={id:'a'+uid(),nr:'AU-'+y+'-'+String(S.settings.nextAu++).padStart(4,'0'),kundeId:k.id,fzgId:anfFzgId(x,k),
   status:'offen',annahme:todayISO(),abgabe:addDays(todayISO(),2),abgabeZeit:'',kmAn:x.km||null,kmAb:null,tank:'50',
   anzahlungCt:0,rabatt:{typ:'eur',wert:0},buehne:null,
-  pakete:[{id:'p'+uid(),name:x.betreff||((x.original||'Anfrage').slice(0,40)),klass:'tb',zahler:'kunde',
-   status:'offen',rabatt:{typ:'eur',wert:0},abger:false,ext:false,
-   pos:x.original?[{id:'x'+uid(),nr:1,created:Date.now(),typ:'befund',bez:'Kundenbeanstandung (wörtlich): „'+x.original+'"',abhilfe:'',vkCt:0,ekCt:0,aw:0,menge:1,rab:null,ext:false,best:null,eta:null,lagerId:null}]:[]}],
+  pakete:[{id:'p'+uid(),name:kurzTitel(x.betreff||x.original||'Anfrage'),klass:'tb',zahler:'kunde',
+   status:'offen',rabatt:{typ:'eur',wert:0},abger:false,ext:false,problem:x.original||'',pos:[]}],
   komm:[{id:'m'+uid(),kanal:'sys',ts:Date.now(),txt:'Auftrag angelegt aus Kundenanfrage.',preisCt:null,vorherCt:null,nachherCt:null,bezug:null,status:'best',orig:null},
    {id:'m'+uid(),kanal:kMap[x.kanal]||'man',ts:x.ts,
    txt:'Erstanfrage ('+(QKANAL[x.kanal]||'')+'), Original: „'+(x.original||'—')+'"',

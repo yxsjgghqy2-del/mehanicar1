@@ -1524,3 +1524,5 @@ html,body{overflow-x:hidden;overscroll-behavior-x:none}
 .main{overflow-x:hidden;overscroll-behavior-x:none}
 body.ios .atabs{margin:0 -16px 6px;padding:8px 16px 10px}
 .kv .v{min-width:0}.kv .v select,.kv .v .selwrap{max-width:100%}
+/* Ordnername darf zweizeilig sein statt mit „…“ abzubrechen */
+.wb-pk-n b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
