@@ -13,6 +13,10 @@ Neueste Einträge oben.
 - **Test:** Smoke-Test grün (390/1280), neuer Ablauf „Live-Pfad/Reiter“ (aufklappen, Filter, Reiter, Wunsch anlegen); Screenshots hell/dunkel/Desktop.
 - **Offen:** Ältere Verlaufseinträge haben noch keinen Namen („System“). Protokoll-Vorlagen (z. B. Bremsenprüfstand mit Feldern) wären ein nächster Schritt.
 
+## 28.11.2026 (Auftrag Inhaber) — 3.13 Ordner bearbeiten oben, Kundenaussage nur gefüllt, Mini-Tabelle
+- **Gebaut:** Stift-Knopf (44 px) im Kopf jedes Kundenanliegen-Ordners öffnet „Kundenanliegen“ (Name, Kundenaussage, Art, wer zahlt, eigene Art); unterer Knopf „Name, Art, wer zahlt“ entfernt. Kundenaussage-Abschnitt nur noch sichtbar, wenn ausgefüllt (Eingabe im Stift-Blatt). Positionsblatt: „+ Tabelle (z. B. Messwerte)“ – Spalten-/Zeilenüberschriften + Werte, + / − Spalte/Zeile, Entfernen (`x.tabelle`, `mtEditor/mtLesen/mtZeig`); Anzeige unter der Position und auf Rechnung/KVA. SW v115.
+- **Test:** Smoke-Test angepasst (Kundenaussage über Stift) + neuer Ablauf „Mini-Tabelle“ – grün.
+
 ## 28.11.2026 (Auftrag Inhaber) — 3.12 Kundenaussage vollständig
 - **Inhaber:** „Kundenbeanstandung natürlich mit Absatz – was soll ‚Motorkontrolle leuchtet, stark…‘ für den Mechaniker heißen.“
 - **Ursache:** Auftrag aus Anfrage nahm die ersten 40 Zeichen der Kundenaussage als Ordnernamen (Kopf abgeschnitten mit „…“), der volle Text stand nur als Befund-Zeile „Kundenbeanstandung (wörtlich)“.

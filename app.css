@@ -1526,3 +1526,26 @@ body.ios .atabs{margin:0 -16px 6px;padding:8px 16px 10px}
 .kv .v{min-width:0}.kv .v select,.kv .v .selwrap{max-width:100%}
 /* Ordnername darf zweizeilig sein statt mit „…“ abzubrechen */
 .wb-pk-n b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+/* Ordner bearbeiten: Stift oben im Kopf */
+.wb-pk-edit{width:44px;height:44px;display:grid;place-items:center;flex-shrink:0;margin:-8px -6px -8px 0;border-radius:10px;color:var(--ink2)}
+.wb-pk-edit svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wb-pk-edit:active{opacity:.5}
+/* Mini-Tabelle (Messwerte) */
+.mt-wrap{margin:-4px 0 12px}
+.mt-neu{min-height:44px;padding:0 4px;color:var(--blue);font-size:15px;font-weight:500}
+.mt-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;background:var(--card)}
+.mt-ed{border-collapse:collapse;min-width:100%}
+.mt-ed th,.mt-ed td{border:.5px solid var(--line);padding:0;min-width:78px}
+.mt-ed thead th:first-child{min-width:70px}
+.mt-ed input{width:100%;min-height:40px;border:0;background:transparent;padding:8px;font-size:15px;color:var(--ink)}
+.mt-ed thead input,.mt-ed tbody th input{font-weight:600}
+.mt-ed input:focus{outline:2px solid var(--blue);outline-offset:-2px}
+.mt-knoepfe{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mt-knoepfe button{min-height:36px;padding:0 12px;border-radius:999px;background:var(--gray-bg);font-size:13px;color:var(--ink)}
+.mt-knoepfe button:disabled{opacity:.4}
+.mt-knoepfe .mt-weg{color:var(--red);margin-left:auto}
+.mt-box{overflow-x:auto}
+.mt-v{border-collapse:collapse;font-size:13px;margin-top:4px}
+.mt-v th,.mt-v td{border:.5px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}
+.mt-v th{font-weight:600;color:var(--ink2)}
+.mt-ed thead th:first-child,.mt-ed tbody th{min-width:120px}
