@@ -1519,3 +1519,8 @@ body.r-auftrag .apane .cb{border-radius:50%}
 body.r-auftrag .apane .dl-card{margin:12px 0 0}
 body.r-auftrag .apane .sec:not(.open)>.sec-h{background:var(--card);border-radius:12px;padding:0 14px;align-items:center;margin-top:8px;min-height:50px}
 body.r-auftrag .apane .sec:not(.open)>.sec-h .t{font-size:15px;color:var(--ink)}
+/* Wie eine App: nichts lässt sich seitlich verschieben (Inhaber 28.11.2026). Nur echte Wischfunktionen (Filterleisten, Zeilen-Wischen) bleiben. */
+html,body{overflow-x:hidden;overscroll-behavior-x:none}
+.main{overflow-x:hidden;overscroll-behavior-x:none}
+body.ios .atabs{margin:0 -16px 6px;padding:8px 16px 10px}
+.kv .v{min-width:0}.kv .v select,.kv .v .selwrap{max-width:100%}
