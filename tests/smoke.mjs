@@ -487,15 +487,15 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
   {
     const wb = await page.evaluate(async () => {
       const a = S.auftraege.find(o => o.pakete.length && !o.pakete[0].abger && o.status !== 'abgeholt'); if (!a) return { auftrag: false };
-      const pk = a.pakete[0], alt = JSON.parse(JSON.stringify(pk)); pk.entsperrt = true; pk.klass = 'tb';
+      const pk = a.pakete[0], alt = JSON.parse(JSON.stringify(pk)); pk.entsperrt = true; pk.klass = 'tb'; pk.problem = '';
       const w = () => new Promise(r => setTimeout(r, 120));
       delete calcMode[a.id]; pakOpen[a.id] = new Set([pk.id]); nav('kalk', a.id); await w();
-      const r = { bericht: !!document.querySelector('.kalk-voll .wb-pk.open'), reihenfolge: [...document.querySelectorAll('.wb-pk.open .wb-h > span:first-child')].map(e => e.textContent).join() === 'Kundenaussage,Diagnose,Befund,Abhilfe,Hinweise',
+      const r = { bericht: !!document.querySelector('.kalk-voll .wb-pk.open'), reihenfolge: [...document.querySelectorAll('.wb-pk.open .wb-h > span:first-child')].map(e => e.textContent).join() === 'Diagnose,Befund,Abhilfe,Hinweise',
         keinPruefFeld: !document.querySelector('[data-act="wb-text"][data-f="pruefung"]'), keineFsKachel: !document.querySelector('.fs-box'),
         keinWischen: document.documentElement.scrollWidth <= innerWidth + 1 };
-      document.querySelector('[data-act="wb-text"][data-f="problem"]').click(); await w();
-      document.getElementById('wb-t').value = 'MKL leuchtet'; document.querySelector('[data-act="wb-text-ok"]').click(); await w();
-      r.texte = pk.problem === 'MKL leuchtet';
+      document.querySelector('.wb-pk.open .wb-pk-edit').click(); await w();
+      document.getElementById('po-ka').value = 'MKL leuchtet'; document.querySelector('[data-act="pak-opts-ok"]').click(); await w();
+      r.texte = pk.problem === 'MKL leuchtet' && [...document.querySelectorAll('.wb-pk.open .wb-h > span:first-child')][0].textContent === 'Kundenaussage';
       document.querySelector('[data-act="ls-kat"][data-ph="diag"]').click(); await w();
       const q = document.getElementById('ls-q'); q.value = 'Zzz Diagnose'; q.dispatchEvent(new Event('input'));
       r.eigen = document.querySelector('[data-act="ls-eigen"]').dataset.bez === 'Zzz Diagnose';
@@ -830,6 +830,24 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       r.titel = kurzTitel(txt) === 'Motorkontrollleuchte leuchtet …' || !kurzTitel(txt).includes('stark ruck');
       S.auftraege = JSON.parse(snap); save(); nav('planung'); return r; });
     if (Object.values(ka2).some(v => !v)) errs.push('Kundenaussage: ' + JSON.stringify(ka2));
+  }
+  // Mini-Tabelle in der Positionsbeschreibung
+  {
+    const mt = await page.evaluate(async () => {
+      const w = () => new Promise(x => setTimeout(x, 100)), snap = JSON.stringify(S.auftraege);
+      const a = S.auftraege.find(o => o.pakete.length && !o.pakete[0].abger && !o.sig && !o.freigabe) || S.auftraege[0], pk = a.pakete[0], x = pk.pos.find(p => p.typ === 'arbeit');
+      ACT['pos-edit']({ dataset: { oid: a.id, pid: pk.id, xid: x.id } }); await w();
+      document.querySelector('[data-act="mt-neu"]').click(); await w(); document.querySelector('[data-act="mt-plus"][data-was="z"]').click(); await w();
+      const k = document.querySelectorAll('#ps-tab .mt-k'), h = document.querySelectorAll('#ps-tab .mt-h'), v = document.querySelectorAll('#ps-tab .mt-w');
+      k[0].value = 'Soll'; k[1].value = 'Ist'; h[0].value = 'Batterie'; v[0].value = '12,6 V'; v[1].value = '12,1 V';
+      const r = { zeilen: h.length === 3 };
+      document.querySelector('[data-act="pos-save"]').click(); await w();
+      r.gespeichert = !!x.tabelle && x.tabelle.k.join() === 'Soll,Ist' && x.tabelle.z[0].w[1] === '12,1 V';
+      calcMode[a.id] = 'liste'; pakOpen[a.id] = new Set([pk.id]); nav('kalk', a.id); await w();
+      r.anzeige = /12,1 V/.test((document.querySelector('.mt-v') || {}).textContent || '');
+      r.druck = /12,1 V/.test(buildInvoiceHtml(a, a.pakete.map(p => p.id), null).html);
+      S.auftraege = JSON.parse(snap); save(); nav('planung'); return r; });
+    if (Object.values(mt).some(v => !v)) errs.push('Mini-Tabelle: ' + JSON.stringify(mt));
   }
   // Geräte-Abgleich: Vergleichslogik und Einschalt-Frage
   {

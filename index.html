@@ -389,9 +389,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.12';
+const APP_VER='3.13';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.13',d:'2026-11-28',p:['Kundenanliegen bearbeiten: Stift-Knopf direkt oben am Ordner (statt ganz unten)','Kundenaussage erscheint nur, wenn sie ausgefüllt ist – eintragen über den Stift','Positionen: kleine Tabelle für Messwerte in der Beschreibung (Spalten, Zeilen, Werte)']},
  {v:'3.12',d:'2026-11-28',p:['Kundenaussage steht immer vollständig mit Absätzen unter „Kundenaussage“ – auch bei Aufträgen aus Anfragen','Ordnernamen werden nicht mehr mitten im Wort abgeschnitten']},
  {v:'3.11',d:'2026-11-28',p:['Fühlt sich jetzt wie eine App an: Seiten lassen sich nicht mehr seitlich verschieben – nur dort, wo es eine echte Wischfunktion gibt']},
  {v:'3.10',d:'2026-11-28',p:['Kalkulation: „Kundenaussage“ statt „Was sagt der Kunde?“; kein Prüfbericht-Feld mehr – Prüfungen als Positionen mit Notiz darunter (z. B. Batteriespannung: 12 V)','Gesamtpreis schwebt nicht mehr mit, er steht am Ende','Fehlerspeicher keine eigene Kachel mehr – als Arbeitsposition im Problem-Ordner']},
@@ -1765,7 +1766,7 @@ function lsHtml(a){
   if(x.ext&&x.phase!=='erw')m.push('<span class="wb-erw">Erweiterung</span>');
   if(x.typ==='teil'&&x.alt)m.push('Alternative: '+esc(x.alt.bez)+' '+fmt(Math.round(x.alt.vkCt*(x.menge||1))));
   return`<div class="wb-pos${x.auto?' wb-auto':''}${selCls(x)}"${act(pk,x,lk)}><div class="wb-z">${hak(x,lk)}<span class="wb-b">${esc(x.bez)}</span><span class="wb-dots"></span><b class="num">${fmt(posNetto(x))}</b></div>
-   ${m.length?`<div class="wb-m">${m.join(' · ')}</div>`:''}${x.notizKunde?`<div class="wb-d">${esc(x.notizKunde)}</div>`:''}</div>`};
+   ${m.length?`<div class="wb-m">${m.join(' · ')}</div>`:''}${x.notizKunde?`<div class="wb-d">${esc(x.notizKunde)}</div>`:''}${x.tabelle?`<div class="wb-d mt-box">${mtZeig(x.tabelle)}</div>`:''}</div>`};
  const txtFeld=(pk,f,ph,lk,leer)=>{const v=pk[f]||'';const at=lk?'':` data-act="wb-text" data-oid="${a.id}" data-pid="${pk.id}" data-f="${f}" role="button" tabindex="0"`;
   return v?`<div class="wb-txt"${at}>${esc(v)}</div>`:(lk?'':`<div class="wb-leer"${at}>${leer}</div>`)};
  const add=(lk,html)=>lk||wbSelOn(a)?'':`<div class="wb-add">${html}</div>`;
@@ -1775,9 +1776,9 @@ function lsHtml(a){
   const b=(o)=>`data-oid="${a.id}" data-pid="${pk.id}"${o||''}`;
   return`<div class="wb-pk${open?' open':''}"><div class="wb-pk-h" data-act="pak-tog" ${b()} role="button" tabindex="0" aria-expanded="${open}">
    <span class="wb-pk-n"><b>${esc(pk.name)}</b><small>${esc(klassName(pk))}${lk?' · abgerechnet':''}${lk?'':pkFreiTxt(a,pk)}${(()=>{const u=['diag','abh','erw'].map(ph=>wbRahmen(pk,ph)).filter(r=>r&&r.ueber);return u.length?' · <span class="wb-erw">Freigabe überschritten</span>':''})()}</small></span>
-   <b class="num">${fmt(pakNetto(pk))}</b><span class="ls-chev" aria-hidden="true"></span></div>
+   <b class="num">${fmt(pakNetto(pk))}</b>${lk||sel?'':`<button class="wb-pk-edit" data-act="pak-opts" ${b()} aria-label="„${esc(pk.name)}“ bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>`}<span class="ls-chev" aria-hidden="true"></span></div>
    ${open?`<div class="wb-b-in">
-    ${voll?`<div class="wb-h"><span>Kundenaussage</span></div>${txtFeld(pk,'problem','',lk,'+ Kundenaussage')}
+    ${voll?`${pk.problem?`<div class="wb-h"><span>Kundenaussage</span></div>${txtFeld(pk,'problem','',lk,'')}`:''}
     <div class="wb-h"><span>Diagnose</span>${wbChip(a,pk,'diag',lk)}</div>
     ${diag.map(x=>zeile(pk,x,lk)).join('')}
     ${diag.length?`<div class="wb-z wb-zs"><span>Summe Diagnose</span><span class="wb-dots"></span><b class="num">${fmt(wbSum(diag))}</b></div>`:''}
@@ -1801,7 +1802,7 @@ function lsHtml(a){
     ${hin.length||!lk?`<div class="wb-h"><span>Hinweise</span></div>`:''}
     ${hin.map(x=>`<div class="wb-pos${selCls(x)}"${act(pk,x,lk)}><div class="wb-txt0">${hak(x,lk)}${esc(x.bez)}</div></div>`).join('')}
     ${add(lk,`<button data-act="add-text" ${b()}>+ Hinweis</button>`)}
-    ${lk?`<div class="wb-m" style="padding-top:10px">Abgerechnet – zum Ändern in der Ansicht „Kalkulation“ entsperren.</div>`:`<div class="wb-fuss">${voll?'':`<button class="ls-opt" data-act="wb-voll" ${b()}>+ Beanstandung, Diagnose und Befund</button>`}${erw.length||erwBef.length||pk.erwOffen?'':`<button class="ls-opt" data-act="fund-neu" ${b()}>+ Während der Arbeit festgestellt</button>`}<button class="ls-opt" data-act="pak-opts" ${b()}>Name, Art, wer zahlt</button></div>`}
+    ${lk?`<div class="wb-m" style="padding-top:10px">Abgerechnet – zum Ändern in der Ansicht „Kalkulation“ entsperren.</div>`:`<div class="wb-fuss">${voll?'':`<button class="ls-opt" data-act="wb-voll" ${b()}>+ Diagnose und Befund</button>`}${erw.length||erwBef.length||pk.erwOffen?'':`<button class="ls-opt" data-act="fund-neu" ${b()}>+ Während der Arbeit festgestellt</button>`}</div>`}
    </div>`:''}</div>`};
  const nSel=sel?wbSel.ids.size:0;
  const leiste=sel?`<div class="wb-selbar" role="toolbar" aria-label="Auswahl"><div class="wb-selbar-k"><b>${nSel} ausgewählt</b><button data-act="wb-sel" data-oid="${a.id}">Auswahl beenden</button></div>
@@ -1934,6 +1935,7 @@ ACT['ls-eigen']=el=>{const a=auftrag(el.dataset.oid),pk=a.pakete.find(p=>p.id===
 /* Paket-Einstellungen als Blatt (Name, Klassifizierung, wer zahlt, löschen) */
 ACT['pak-opts']=el=>{const a=auftrag(el.dataset.oid),pk=a.pakete.find(p=>p.id===el.dataset.pid);if(!a||!pk)return;const lk=ktLocked(pk);
  sheet('Kundenanliegen',`<div class="fld"><label>Name</label><input id="po-n" value="${esc(pk.name)}" ${lk?'disabled':''}></div>
+  <div class="fld"><label>Kundenaussage</label><textarea id="po-ka" rows="3" ${lk?'disabled':''} placeholder="Möglichst wörtlich">${esc(pk.problem||'')}</textarea></div>
   <div class="row2"><div class="fld"><label>Art</label><div class="selwrap"><select data-f="p-klass" data-oid="${a.id}" data-pid="${pk.id}" ${lk?'disabled':''}>
    ${Object.entries(KLASS).map(([v,[l]])=>`<option value="${v}" ${pk.klass===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
   <div class="fld"><label>Wer zahlt</label><div class="selwrap"><select data-f="p-zahler" data-oid="${a.id}" data-pid="${pk.id}" ${lk?'disabled':''}>
@@ -1942,7 +1944,8 @@ ACT['pak-opts']=el=>{const a=auftrag(el.dataset.oid),pk=a.pakete.find(p=>p.id===
   <div class="row2"><button class="btn btn-danger" data-act="pak-del" data-oid="${a.id}" data-pid="${pk.id}">Paket löschen</button>
   <button class="btn btn-main" data-act="pak-opts-ok" data-oid="${a.id}" data-pid="${pk.id}">Fertig</button></div>`)};
 ACT['pak-opts-ok']=el=>{const a=auftrag(el.dataset.oid),pk=a.pakete.find(p=>p.id===el.dataset.pid);const n=$('#po-n');
- if(pk&&n&&!n.disabled&&n.value.trim())pk.name=n.value.trim();const kt=$('#po-kt');if(pk&&kt&&!kt.disabled)pk.klassTxt=kt.value.trim();save();closeSheet();render()};
+ if(pk&&n&&!n.disabled&&n.value.trim())pk.name=n.value.trim();const kt=$('#po-kt');if(pk&&kt&&!kt.disabled)pk.klassTxt=kt.value.trim();
+ const ka=$('#po-ka');if(pk&&ka&&!ka.disabled)pk.problem=ka.value.trim();save();closeSheet();render()};
 /* ============ DIALOGANNAHME / FAHRZEUGANNAHME (Prozesskonzept KP2, Inhaber 19.10.) ============
    Nur ✓ (i.O.) oder ✗ (n.i.O.) – keine Ampel. Jedes ✗ wird beim Abschluss automatisch technische Beanstandung (Befund, keine Positionen).
    Pflicht: 4 Seitenfotos + Unterschrift. Überspringen erlaubt, dann roter Hinweis im Auftrag. Daten in a.dlg. */
@@ -2412,6 +2415,17 @@ ACT['pak-del']=el=>{const a=auftrag(el.dataset.oid),pk=a.pakete.find(p=>p.id===e
   a.pakete=a.pakete.filter(p=>p.id!==pk.id);save();render();toast('Paket gelöscht')})};
 
 /* Positionen */
+/* Kleine Tabelle in der Positionsbeschreibung (Inhaber 28.11.2026): Spalten- und Zeilenüberschriften + Werte, z. B. Messwerte.
+   Gespeichert als x.tabelle={k:[Spaltenköpfe],z:[{h:Zeilenkopf,w:[Werte]}]}; erscheint unter der Position und auf Rechnung/KVA. */
+function mtEditor(t){if(!t)return`<button type="button" class="mt-neu" data-act="mt-neu">+ Tabelle (z. B. Messwerte)</button>`;
+ return`<div class="mt-scroll"><table class="mt-ed"><thead><tr><th></th>${t.k.map((k,i)=>`<th><input class="mt-k" value="${esc(k)}" placeholder="Spalte ${i+1}" aria-label="Spaltenüberschrift ${i+1}"></th>`).join('')}</tr></thead>
+  <tbody>${t.z.map((z,r)=>`<tr><th><input class="mt-h" value="${esc(z.h)}" placeholder="Zeile ${r+1}" aria-label="Zeilenüberschrift ${r+1}"></th>${t.k.map((_,c)=>`<td><input class="mt-w" value="${esc(z.w[c]||'')}" aria-label="Wert Zeile ${r+1} Spalte ${c+1}"></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="mt-knoepfe"><button type="button" data-act="mt-plus" data-was="k">+ Spalte</button><button type="button" data-act="mt-plus" data-was="z">+ Zeile</button><button type="button" data-act="mt-minus" data-was="k"${t.k.length<2?' disabled':''}>− Spalte</button><button type="button" data-act="mt-minus" data-was="z"${t.z.length<2?' disabled':''}>− Zeile</button><button type="button" class="mt-weg" data-act="mt-weg">Entfernen</button></div>`}
+function mtLesen(roh){const b=$('#ps-tab');if(!b||!b.querySelector('table'))return null;
+ const k=[...b.querySelectorAll('.mt-k')].map(e=>e.value.trim()),z=[...b.querySelectorAll('tbody tr')].map(tr=>({h:tr.querySelector('.mt-h').value.trim(),w:[...tr.querySelectorAll('.mt-w')].map(e=>e.value.trim())}));
+ const t={k,z};if(roh)return t;return k.some(Boolean)||z.some(r=>r.h||r.w.some(Boolean))?t:null}
+function mtZeig(t,druck){if(!t||!t.k)return'';const st=druck?' style="border-collapse:collapse;font-size:9.5px;margin-top:3px"':'';const c=druck?' style="border:1px solid #ccc;padding:1px 5px;text-align:left"':'';
+ return`<table class="mt-v"${st}>${t.k.some(Boolean)?`<tr><th${c}></th>${t.k.map(k=>`<th${c}>${esc(k)}</th>`).join('')}</tr>`:''}${t.z.map(z=>`<tr><th${c}>${esc(z.h)}</th>${t.k.map((_,i)=>`<td${c}>${esc(z.w[i]||'')}</td>`).join('')}</tr>`).join('')}</table>`}
 function posSheet(a,pk,x,prefillBez){
  const isT=x?x.typ==='teil':false;
  const isExtNew=!x&&ordFreigegeben(a);
@@ -2425,6 +2439,7 @@ function posSheet(a,pk,x,prefillBez){
   <div class="fld"><label>Bezeichnung *</label><input id="ps-b" list="ap-dl" value="${x?esc(x.bez):esc(prefillBez||'')}" placeholder="z. B. Bremsscheiben wechseln" autocomplete="off">
    <datalist id="ap-dl">${(S.apDb||[]).map(e=>`<option value="${esc(e.bez)}">`).join('')}</datalist></div>
   <div class="fld"><label>Beschreibung <span style="text-transform:none;font-weight:400;color:var(--ink3)">Was geprüft oder gemacht wurde, Messwerte – steht auf der Rechnung unter der Position.</span></label><textarea id="ps-nk" rows="4" placeholder="z. B. Kompression gemessen: Zyl. 1–4 je 12 bar, Zündkerzen geprüft, Fehlerspeicher gelöscht">${x?esc(x.notizKunde||''):''}</textarea></div>
+  <div class="mt-wrap" id="ps-tab">${mtEditor(x&&x.tabelle)}</div>
   ${x?spezHtml(a,pk,x):''}
   <div class="row2"><div class="fld"><label>Positionscode <span style="text-transform:none;font-weight:400;color:var(--ink3)">(freiwillig)</span></label><input id="ps-code" value="${x?esc(x.code||''):''}" placeholder="z. B. 42 10 0001" autocomplete="off"></div>
   <div class="fld"><label>Gehört zu</label><div class="selwrap"><select id="ps-ph"><option value="">Abhilfe / Arbeiten</option><option value="diag"${x&&x.phase==='diag'?' selected':''}>Diagnose</option><option value="erw"${x&&x.phase==='erw'?' selected':''}>Während der Arbeit festgestellt</option></select></div></div></div>
@@ -2565,6 +2580,10 @@ ACT['pos-edit']=el=>{const a=auftrag(el.dataset.oid),pk=a.pakete.find(p=>p.id===
    <button class="btn btn-main" data-act="text-upd" data-oid="${a.id}" data-pid="${pk.id}" data-xid="${x.id}">Speichern</button></div>`);
   return}
  posSheet(a,pk,x)};
+ACT['mt-neu']=()=>{const b=$('#ps-tab');if(b){b.innerHTML=mtEditor({k:['',''],z:[{h:'',w:['','']},{h:'',w:['','']}]});const i=b.querySelector('.mt-k');if(i)i.focus()}};
+ACT['mt-plus']=el=>{const b=$('#ps-tab'),t=mtLesen(true);if(!b||!t)return;if(el.dataset.was==='k'){t.k.push('');t.z.forEach(z=>z.w.push(''))}else t.z.push({h:'',w:t.k.map(()=>'')});b.innerHTML=mtEditor(t)};
+ACT['mt-minus']=el=>{const b=$('#ps-tab'),t=mtLesen(true);if(!b||!t)return;if(el.dataset.was==='k'&&t.k.length>1){t.k.pop();t.z.forEach(z=>z.w.pop())}else if(el.dataset.was==='z'&&t.z.length>1)t.z.pop();b.innerHTML=mtEditor(t)};
+ACT['mt-weg']=()=>{const b=$('#ps-tab');if(b)b.innerHTML=mtEditor(null)};
 ACT['pos-save']=el=>{const a=auftrag(el.dataset.oid),pk=a.pakete.find(p=>p.id===el.dataset.pid);
  const bez=$('#ps-b').value.trim();if(!bez)return toast('Bezeichnung fehlt',true);
  let x=el.dataset.xid?pk.pos.find(p=>p.id===el.dataset.xid):null;
@@ -2587,7 +2606,8 @@ ACT['pos-save']=el=>{const a=auftrag(el.dataset.oid),pk=a.pakete.find(p=>p.id===
   notizIntern:$('#ps-ni')?$('#ps-ni').value.trim():(x?x.notizIntern||'':''),
   notizKunde:$('#ps-nk')?$('#ps-nk').value.trim():(x?x.notizKunde||'':''),
   code:$('#ps-code')?$('#ps-code').value.trim():(x?x.code||'':''),
-  phase:$('#ps-ph')?($('#ps-ph').value||null):(x?x.phase||null:null)};
+  phase:$('#ps-ph')?($('#ps-ph').value||null):(x?x.phase||null:null),
+  tabelle:$('#ps-tab')?mtLesen():(x?x.tabelle||null:null)};
  if($('#ps-alt-b')){const ab=$('#ps-alt-b').value.trim();vals.alt=ab?{bez:ab,artnr:x&&x.alt?x.alt.artnr||'':'',ekCt:Math.max(0,parseEuro($('#ps-alt-ek').value)||0),vkCt:Math.max(0,parseEuro($('#ps-alt-vk').value)||0)}:null}
  /* Nach Freigabe: jede NEUE Position ist automatisch eine Erweiterung */
  vals.ext=(x?x.ext:ordFreigegeben(a))||vals.phase==='erw';
@@ -2910,7 +2930,7 @@ function buildInvoiceHtml(a,pakIds,reNr,kva){
   (pk.pruefung?`<tr><td colspan="4" style="font-size:10px;color:#444;white-space:pre-wrap"><b>Prüfung:</b> ${esc(pk.pruefung)}</td></tr>`:'')+
   (()=>{const zr=p=>(p.typ==='text'||p.typ==='befund')?
    `<tr><td colspan="4" style="font-size:10px;color:#444">${p.typ==='befund'?'<b>Befund:</b> ':'<b>Hinweis:</b> '}${esc(p.bez)}${p.abhilfe?' — Abhilfe: '+esc(p.abhilfe):''}</td></tr>`
-  :`<tr><td>${p.code?'<span style="font-size:9px;color:#555">'+esc(p.code)+'</span> ':''}${esc(p.bez)}${p.ext&&p.phase!=='erw'?' (Erweiterung)':''}${p.zahler&&p.zahler!==(pk.zahler||'kunde')?' <span style="font-size:9px;color:#555">· zahlt: '+(p.zahler==='son'&&p.zahlerTxt?esc(p.zahlerTxt):ZAHLER[p.zahler]||'')+'</span>':''}${p.notizKunde?'<br><span style="font-size:9px;color:#555;white-space:pre-wrap">'+esc(p.notizKunde)+'</span>':''}</td>
+  :`<tr><td>${p.code?'<span style="font-size:9px;color:#555">'+esc(p.code)+'</span> ':''}${esc(p.bez)}${p.ext&&p.phase!=='erw'?' (Erweiterung)':''}${p.zahler&&p.zahler!==(pk.zahler||'kunde')?' <span style="font-size:9px;color:#555">· zahlt: '+(p.zahler==='son'&&p.zahlerTxt?esc(p.zahlerTxt):ZAHLER[p.zahler]||'')+'</span>':''}${p.notizKunde?'<br><span style="font-size:9px;color:#555;white-space:pre-wrap">'+esc(p.notizKunde)+'</span>':''}${p.tabelle?mtZeig(p.tabelle,true):''}</td>
    <td class="tr">${p.typ==='teil'?(p.menge||1)+' ×':(p.aw?String(p.aw).replace('.',',')+' AW':'')}</td>
    <td class="tr">${fmt(p.vkCt)}</td><td class="tr">${fmt(posNetto(p))}</td></tr>${!reNr&&p.typ==='teil'&&p.alt?`<tr><td colspan="2" style="font-size:10px;color:#444;padding-left:14px">oder alternativ: ${esc(p.alt.bez)}</td><td class="tr" style="font-size:10px;color:#444">${fmt(p.alt.vkCt)}</td><td class="tr" style="font-size:10px;color:#444">${fmt(Math.round(p.alt.vkCt*(p.menge||1)))}</td></tr>`:''}`;const er=pk.pos.filter(p=>p.phase==='erw');
    return pk.pos.filter(p=>p.phase!=='erw').map(zr).join('')+(er.length?`<tr><td colspan="4" style="font-size:11px;font-weight:700;padding-top:8px">Während der Arbeit festgestellt – Erweiterung zum Auftrag</td></tr>`+er.map(zr).join(''):'')})()+
