@@ -2,6 +2,12 @@
 
 Neueste Einträge oben.
 
+## 28.11.2026 (Auftrag Inhaber) — 3.06 Auftrag: Live-Pfad mit Verlauf + vier Reiter
+- **Inhaber:** Entwurf `designs/auftrag-live.html` freigegeben („Passt so, bau das in die App ein“). Pfad mit pulsierendem Punkt, beim Antippen die Historie (Preis, Kommunikation, wer was geändert hat, Freigaben). Reiter Kalkulation · Werkstatt · Annahme · Lager, „damit der SB nicht sagen kann: guck doch unter Annahme“. Wünsche an die Werkstatt im Reiter Werkstatt oder als AW-Position.
+- **Gebaut:** `aufLive()` (5 Stufen Annahme/Freigabe/In Arbeit/Fertig/Abgeholt aus Status + Freigabe; aktueller Punkt pulsiert, fehlende Freigabe orange gestrichelt); Verlauf aus `a.komm`, nach Stufen gruppiert (Grenzen aus Freigabe und „Status geändert“-Einträgen), Filter Alles/Preis/Kunde/Freigaben/Team, Preisverlauf aus vorher→nachher. Status-Auswahl und Freigabe-Knopf jetzt in der Pfad-Karte (statt Kopfleiste). Vier Reiter (`aufTab`, gemerkt pro Gerät in `mc-auftab`), alle Bereiche bleiben im DOM (nur `hidden`). Kalk-Kopf nur noch im Reiter Kalkulation. Neu: `a.wuensche` (Wünsche an die Werkstatt, optional als AW-Position in Paket „Kundenwünsche“ Klasse kw), `a.wnotiz` (Notizen & Protokolle), Lager-Reiter aus Teile-Positionen. „Wer“: neue Verlaufseinträge bekommen `mid` (gewählter Mitarbeiter) in `save()`. Migration ergänzt. SW v108.
+- **Test:** Smoke-Test grün (390/1280), neuer Ablauf „Live-Pfad/Reiter“ (aufklappen, Filter, Reiter, Wunsch anlegen); Screenshots hell/dunkel/Desktop.
+- **Offen:** Ältere Verlaufseinträge haben noch keinen Namen („System“). Protokoll-Vorlagen (z. B. Bremsenprüfstand mit Feldern) wären ein nächster Schritt.
+
 ## 28.11.2026 (Auftrag Inhaber) — 3.05 Feed mit Abstand, nach Terminen gegliedert
 - **Gebaut:** Jede Zeile eigene Karte (Abstand 8 px, Radius 12), Tages-Überschriften groß (20/700: Heute, Morgen, Wochentag) mit Datum klein daneben und Anzahl rechts; mehr Luft zwischen den Tagen. SW v107.
 - **Test:** Smoke-Test grün; Screenshot hell.

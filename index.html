@@ -298,6 +298,7 @@ function migrate2(){
  (S.kunden||[]).forEach(k=>{if(k.ansprechpartner===undefined)k.ansprechpartner=''});
  (S.fahrzeuge||[]).forEach(f=>{if(f.kraftstoff===undefined)f.kraftstoff='';if(f.farbe===undefined)f.farbe='';if(f.wartung===undefined)f.wartung=''});
  (S.auftraege||[]).forEach(a=>{
+  if(!Array.isArray(a.wuensche))a.wuensche=[];if(!Array.isArray(a.wnotiz))a.wnotiz=[];
   if(a.freigabe===undefined)a.freigabe=a.sig?{ts:a.created||Date.now(),art:'sig',notiz:'Unterschrift',origUrl:''}:null;
   if(a.statusTxt===undefined)a.statusTxt='';
   if(a.awCt===undefined)a.awCt=null;
@@ -345,6 +346,7 @@ let saveT=null;
 let saveN=0;
 function save(){
  try{kmSyncAlle()}catch(e){}
+ try{verlaufWer()}catch(e){}
  saveN++;
  if(saveT)clearTimeout(saveT);
  saveT=setTimeout(()=>{S.meta=S.meta||{changes:0,lastBackup:null};S.meta.changes=(S.meta.changes||0)+1;S.meta.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));scheduleSync()}catch(e){memOnly=true;console.warn('Speicher voll oder blockiert — Daten nur im Arbeitsspeicher',e)}},120);
@@ -382,9 +384,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.05';
+const APP_VER='3.06';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.06',d:'2026-11-28',p:['Auftrag: Live-Pfad von Annahme bis Abholung – der Punkt, an dem gerade gearbeitet wird, pulsiert','Pfad antippen: ganze Auftragsgeschichte mit Preisen, Freigaben, Kunde und wer was gemacht hat','Vier Reiter: Kalkulation, Werkstatt, Annahme, Lager – Wünsche an die Werkstatt stehen immer bei der Werkstatt']},
  {v:'3.05',d:'2026-11-28',p:['Planung: Aufträge mit Abstand als einzelne Karten, klare Überschriften je Termin-Tag mit Datum']},
  {v:'3.04',d:'2026-11-28',p:['Planung als kompakter Feed: eine Zeile je Auftrag – Nummer, Kennzeichen, Kunde, Termin, AW','Sortieren nach Termin (Standard), Nummer, Kunde, Status oder AW – mit Zwischenüberschriften wie „Überfällig“, „Heute“, „Morgen“']},
  {v:'3.03',d:'2026-11-28',p:['Gesamt-AW des Auftrags als kleine Info in jeder Kachel und oben im Auftrag']},
@@ -1239,7 +1242,7 @@ let lastConf=null;
 const isOpen=(oid,s,def)=>{const set=secOpen[oid]||(secOpen[oid]=new Set(def));return set.has(s)};
 function vAuftrag(id){
  const a=auftrag(id);if(!a)return shell('<div class="empty"><b>Auftrag nicht gefunden</b></div>',{title:'Auftrag',back:1});
- if(!secOpen[a.id])secOpen[a.id]=new Set(['kunde','fzg','pak']);
+ if(!secOpen[a.id])secOpen[a.id]=new Set(['pak','wunsch','check','wnotiz','vereinb','sig','lager']);
  if(!pakOpen[a.id]){pakOpen[a.id]=new Set();const f=a.pakete.find(p=>!p.abger);if(f)pakOpen[a.id].add(f.id)}
  const k=kunde(a.kundeId)||{},f=fzg(a.fzgId)||{};
  const so=s=>secOpen[a.id].has(s)?'open':'';
@@ -1465,37 +1468,68 @@ function vAuftrag(id){
  /* --- Fotos --- */
  const globalF=a.fotos.filter(x=>!x.paketId);
  const pakWithF=a.pakete.filter(p=>a.fotos.some(x=>x.paketId===p.id));
- const secFoto=sec('foto','Service',a.fotos.length+' Foto'+(a.fotos.length!==1?'s':''),`
+ const secFoto=sec('foto','Bilder',a.fotos.length+' Foto'+(a.fotos.length!==1?'s':''),`
   <div class="lbl" style="margin-top:2px">Annahme / Allgemein</div>
   <div class="fgrid">${globalF.map(fo=>fotoTile(a,fo)).join('')}${camTile(a,'')}</div>
   ${pakWithF.map(p=>`<div class="lbl">Paket „${esc(p.name)}"</div>
    <div class="fgrid">${a.fotos.filter(x=>x.paketId===p.id).map(fo=>fotoTile(a,fo)).join('')}${camTile(a,p.id)}</div>`).join('')}
   <div style="font-size:11px;color:var(--ink3);margin-top:10px">Jedes Foto trägt seinen Speicherort — Annahme, Allgemein oder das jeweilige Paket.</div>`);
 
- /* --- Stechuhr & Dokumente --- */
- const ms=istMs(a),eff=effizienz(a);
+ /* --- Werkstatt: Checkliste --- */
  const clDone=(a.check||[]).filter(c=>c.done).length;
- const secZeit=sec('zeit','Checkliste & Dokumente','',`
-  <div class="lbl">Checkliste · ${clDone} von ${(a.check||[]).length}</div>
+ const secCheck=sec('check','Checkliste',(a.check||[]).length?clDone+' von '+a.check.length:'',`
   ${(a.check||[]).map((c,i)=>`<div class="cl ${c.done?'done':''}" data-act="cl-tog" data-oid="${a.id}" data-i="${i}">
    <div class="cb"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><span class="ct">${esc(c.t)}</span>
    <button style="color:var(--ink3);font-size:15px;min-width:44px;min-height:44px;display:inline-grid;place-items:center;margin:-8px -6px" aria-label="Checklisten-Punkt entfernen" data-act="cl-del" data-oid="${a.id}" data-i="${i}">${xIco(13)}</button></div>`).join('')}
   ${(a.check||[]).length?`<div class="prog"><i style="width:${(a.check.length?clDone/a.check.length*100:0)}%"></i></div>`:''}
-  <button class="btn-ghost" style="width:100%;margin-top:10px" data-act="cl-add" data-oid="${a.id}">+ Prüfpunkt</button>
-  <div class="lbl">Dokumente</div>
+  <button class="btn-ghost" style="width:100%;margin-top:10px" data-act="cl-add" data-oid="${a.id}">+ Prüfpunkt</button>`);
+ /* --- Annahme: Dokumente --- */
+ const secDocs=sec('docs','Dokumente',(a.docs||[]).length?String(a.docs.length):'',`
   ${(a.docs||[]).map((d,i)=>`<div class="doc-row"><div class="doc-ic">${esc(d.typ)}</div>
    <div style="flex:1">${esc(d.name)}</div>
    <button style="color:var(--ink3);min-width:44px;min-height:44px;display:inline-grid;place-items:center;margin:-6px -8px" aria-label="Dokument entfernen" data-act="doc-del" data-oid="${a.id}" data-i="${i}">${xIco(13)}</button></div>`).join('')||'<div style="font-size:11.5px;color:var(--ink3);padding:4px 0">Keine Dokumente</div>'}
   <button class="btn-ghost" style="width:100%;margin-top:8px" data-act="doc-add" data-oid="${a.id}">+ Dokument vermerken</button>`);
-
- /* --- Organisation --- */
- const secOrga=sec('orga','Organisation',a.notiz?'<span class="dotmark"></span> Notiz vorhanden':'',`
+ /* --- Werkstatt: Wünsche an die Werkstatt (Inhaber 28.11.: alles, was die Werkstatt tun soll, steht hier oder als AW-Position) --- */
+ const wu=a.wuensche||[],wuOffen=wu.filter(w=>!w.done).length;
+ const secWunsch=sec('wunsch','Wünsche an die Werkstatt',wuOffen?`<span style="color:var(--amber);font-weight:600">${wuOffen} offen</span>`:wu.length?'alle erledigt':'',`
+  ${wu.map((w,i)=>`<div class="cl ${w.done?'done':''}" data-act="wu-tog" data-oid="${a.id}" data-i="${i}">
+   <div class="cb"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+   <span class="ct">${esc(w.t)}<small class="wu-von">aus ${esc(WU_VON[w.von]||'Annahme')}${w.mid&&maName(w.mid)?' · '+esc(maName(w.mid)):''} · ${dtLabel(w.ts)}${w.kalk?' · steht in der Kalkulation':''}</small></span>
+   <button style="color:var(--ink3);font-size:15px;min-width:44px;min-height:44px;display:inline-grid;place-items:center;margin:-8px -6px" aria-label="Wunsch entfernen" data-act="wu-del" data-oid="${a.id}" data-i="${i}">${xIco(13)}</button></div>`).join('')
+   ||'<div style="font-size:12px;color:var(--ink3);padding:4px 0 6px">Keine Wünsche. Was der Kunde bei der Annahme oder später möchte, steht hier – kostenpflichtige Wünsche zusätzlich als AW-Position in der Kalkulation.</div>'}
+  <button class="btn-ghost" style="width:100%;margin-top:10px" data-act="wu-add" data-oid="${a.id}">+ Wunsch</button>`);
+ /* --- Werkstatt: Notizen & Protokolle --- */
+ const wn=a.wnotiz||[];
+ const secWNotiz=sec('wnotiz','Notizen & Protokolle',wn.length?String(wn.length):'',`
+  ${wn.map((n,i)=>`<div class="wn-row"><div style="flex:1;min-width:0"><div class="wn-h"><span class="tag ${n.art==='prot'?'t-blue':'t-gray'}">${n.art==='prot'?'Protokoll':'Notiz'}</span>${n.mid&&maName(n.mid)?esc(maName(n.mid))+' · ':''}${dtLabel(n.ts)}</div>
+   <div class="wn-t">${esc(n.t)}</div></div>
+   <button style="color:var(--ink3);min-width:44px;min-height:44px;display:inline-grid;place-items:center;margin:-6px -8px" aria-label="Eintrag entfernen" data-act="wn-del" data-oid="${a.id}" data-i="${i}">${xIco(13)}</button></div>`).join('')
+   ||'<div style="font-size:12px;color:var(--ink3);padding:4px 0 6px">Noch nichts notiert – z. B. Probefahrt, Prüfstand-Werte, Auffälligkeiten.</div>'}
+  <button class="btn-ghost" style="width:100%;margin-top:10px" data-act="wn-add" data-oid="${a.id}">+ Notiz oder Protokoll</button>`);
+ /* --- Werkstatt: Organisation --- */
+ const secOrga=sec('orga','Zuständig & Notiz',a.notiz?'<span class="dotmark"></span> Notiz vorhanden':'',`
   ${maSelect(a)}
   ${a.status!=='abgeholt'?`<button class="btn btn-2nd" style="width:100%;margin-bottom:12px" data-act="blk-auftrag" data-oid="${a.id}">Auto dauert länger – Zeit im Kalender blockieren</button>`:''}
+  <div class="lbl">Was wurde gemacht? — für den Kunden (Rechnung, Übergabe)</div>
+  <textarea rows="3" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 12px" data-f="o-was" data-oid="${a.id}" placeholder="Kurz und kundenfreundlich, z. B. Bremsen vorne erneuert, Probefahrt ohne Befund.">${esc(a.wasGemacht||'')}</textarea>
+  <div class="lbl">Interne Notiz — nie für den Kunden sichtbar</div>
+  <textarea rows="2" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 12px" data-f="o-notiz" data-oid="${a.id}" placeholder="Notiz...">${esc(a.notiz||'')}</textarea>`);
+ /* --- Annahme: Vereinbart mit dem Kunden --- */
+ const secVereinb=sec('vereinb','Vereinbart mit dem Kunden','',`
+  <div class="kv"><span class="k">Annahme</span><span class="v">${a.annahme?dLabel(a.annahme):'—'}</span></div>
+  <div class="kv"><span class="k">Abgabe</span><span class="v">${a.abgabe?dLabel(a.abgabe)+(a.abgabeZeit?' · '+esc(a.abgabeZeit):''):'—'}</span></div>
+  <div class="kv"><span class="k">Anzahlung</span><span class="v num">${a.anzahlungCt?fmt(a.anzahlungCt):'—'}</span></div>
+  <div class="kv"><span class="k">Freigabe</span><span class="v">${ordFreigegeben(a)?'<span class="tag t-green">freigegeben</span>':`<button class="tag t-amber" style="border:none;cursor:pointer;font-family:inherit" data-act="freigabe-sheet" data-oid="${a.id}">noch nicht freigegeben</button>`}</span></div>
+  <div class="lbl">Altteile</div>
+  <div class="seg" style="margin-bottom:4px"><button class="${a.altteile===true?'on':''}" data-act="o-alt" data-oid="${a.id}" data-v="1">Kunde nimmt sie mit</button><button class="${a.altteile===false?'on':''}" data-act="o-alt" data-oid="${a.id}" data-v="0">Entsorgen</button></div>
+  ${a.altteile==null?'<div style="font-size:11px;color:var(--amber);margin-bottom:6px">Noch nicht gefragt: Will der Kunde seine Altteile mitnehmen?</div>':''}
+  <button class="btn btn-2nd" style="width:100%;margin-top:12px" data-act="wu-add" data-oid="${a.id}">Wunsch an die Werkstatt</button>
+  <div style="font-size:11px;color:var(--ink3);margin-top:6px">Erscheint im Reiter „Werkstatt“ – nicht nur hier.</div>`);
+ /* --- Annahme: Erinnerungen & Bewertung --- */
+ const secErinn=sec('erinn','Erinnerungen & Bewertung','',`
   ${(()=>{const hasRe=S.rechnungen.some(r=>r.auftragId===a.id);
    return hasRe&&!a.reviewSent?`<div style="background:var(--green-bg);border:1px solid rgba(14,143,78,.3);border-radius:12px;padding:12px;margin-bottom:12px"><div style="font-weight:650;font-size:12.5px;margin-bottom:8px">Zufriedener Kunde? Jetzt um Bewertung bitten.</div><button class="btn btn-soft-green btn-sm" style="width:100%" data-act="review-ask" data-oid="${a.id}">Google-Bewertung anfragen (WhatsApp)</button></div>`
    :hasRe&&a.reviewSent?`<div style="font-size:11px;color:var(--green);margin-bottom:12px">Bewertungsanfrage wurde gesendet.</div>`:''})()}
-  ${a.notiz?'<div class="hd-note" style="margin-bottom:12px"><span class="nb">!</span>Interne Notiz hinterlegt — auch oben am Auftrag markiert.</div>':''}
   ${(()=>{/* Automatische Erinnerungen aus Fahrzeugdaten — HU und Wartung, ohne manuelles Zutun */
    const autos=[];
    if(f.hu){const[hy,hm]=f.hu.split('-').map(Number);const hd=(hy-new Date().getFullYear())*12+(hm-1-new Date().getMonth());
@@ -1512,15 +1546,18 @@ function vAuftrag(id){
     <div style="font-weight:600;font-size:11px;color:var(--ink3);margin-bottom:3px;letter-spacing:.05em;text-transform:uppercase">Anlass</div>
     <input style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px" placeholder="z. B. Ölwechsel" value="${esc(a.erinnerung||'')}" data-f="o-erinn" data-oid="${a.id}">
     <div style="font-weight:600;font-size:11px;color:var(--ink3);margin:8px 0 3px;letter-spacing:.05em;text-transform:uppercase">Datum</div>
-    <input type="date" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px" value="${a.erinnerungDat||''}" data-f="o-erinnd" data-oid="${a.id}"></div>
-  <div class="lbl">Altteile</div>
-  <div class="seg" style="margin-bottom:4px"><button class="${a.altteile===true?'on':''}" data-act="o-alt" data-oid="${a.id}" data-v="1">Kunde nimmt sie mit</button><button class="${a.altteile===false?'on':''}" data-act="o-alt" data-oid="${a.id}" data-v="0">Entsorgen</button></div>
-  ${a.altteile==null?'<div style="font-size:11px;color:var(--amber);margin-bottom:6px">Noch nicht gefragt: Will der Kunde seine Altteile mitnehmen?</div>':''}
-  <div class="lbl">Was wurde gemacht? — für den Kunden (Rechnung, Übergabe)</div>
-  <textarea rows="3" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 12px" data-f="o-was" data-oid="${a.id}" placeholder="Kurz und kundenfreundlich, z. B. Bremsen vorne erneuert, Probefahrt ohne Befund.">${esc(a.wasGemacht||'')}</textarea>
-  <div class="lbl">Interne Notiz — nie für den Kunden sichtbar</div>
-  <textarea rows="2" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 12px" data-f="o-notiz" data-oid="${a.id}" placeholder="Notiz...">${esc(a.notiz||'')}</textarea>
-  <button class="btn btn-danger" style="width:100%;margin-top:14px" data-act="ord-del" data-oid="${a.id}">Auftrag löschen</button>`);
+    <input type="date" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px" value="${a.erinnerungDat||''}" data-f="o-erinnd" data-oid="${a.id}"></div>`);
+ /* --- Lager: Teile dieses Auftrags --- */
+ const teileL=a.pakete.flatMap(pk=>pk.pos.filter(p=>p.typ==='teil').map(p=>({pk,p})));
+ const lgOffen=teileL.filter(({p})=>p.best==='inbest'||p.best==='bestellt').length;
+ const secLager=sec('lager','Teile für diesen Auftrag',teileL.length?(lgOffen?`<span style="color:var(--amber);font-weight:600">${lgOffen} offen</span>`:'alles da'):'',`
+  ${teileL.map(({pk,p})=>{const l=p.lagerId?lagerT(p.lagerId):null;const knapp=l&&l.bestand<=(l.minBestand||0);
+   return `<div class="lg-row" ${pk.abger&&!pk.entsperrt?'':`data-act="pos-edit" data-oid="${a.id}" data-pid="${pk.id}" data-xid="${p.id}"`}>
+    <div style="flex:1;min-width:0"><div class="lg-t">${(p.menge||1)!==1?p.menge+' × ':''}${esc(p.bez)}</div>
+     <div class="lg-s">${[l&&l.ort?esc(l.ort):'',p.best==='bestellt'&&p.eta?'kommt '+dLabel(p.eta):'',knapp?`<span style="color:var(--red)">Bestand ${l.bestand} – nachbestellen</span>`:'',esc(pk.name)].filter(Boolean).join(' · ')}</div></div>
+    ${p.best&&BEST[p.best]?`<span class="tag ${BEST[p.best][1]}">${BEST[p.best][0]}</span>`:'<span class="tag t-gray">ohne Status</span>'}</div>`}).join('')
+   ||'<div style="font-size:12px;color:var(--ink3);padding:4px 0 6px">Noch keine Teile in der Kalkulation.</div>'}
+  <button class="btn btn-2nd" style="width:100%;margin-top:12px" data-act="nav" data-v="lager">Zum Lager</button>`);
 
  /* --- Unterschrift --- */
  const sigBlock=(sigKey,sigId,label)=>{const curSig=a[sigKey];return curSig?
@@ -1545,29 +1582,124 @@ function vAuftrag(id){
    <button class="btn btn-2nd" style="width:100%;margin-top:14px" data-act="kansicht" data-oid="${a.id}">Kundenansicht anzeigen</button>`);
 
  const offen=ordOffenNetto(a);
- const stc=statL(a.status)[2];
- const bar=`<div style="display:flex;gap:8px;align-items:center;padding:6px 0 8px">
-  <div class="selwrap" style="flex-shrink:0"><select data-f="ord-status-sel" data-oid="${a.id}" style="background:${stc}14;border:1.5px solid ${stc};border-radius:10px;padding:8px 30px 8px 12px;font-size:12.5px;font-weight:700;color:${stc}">
-   ${STATI.map(([v,l])=>`<option value="${v}" ${a.status===v?'selected':''}>${l}</option>`).join('')}</select></div>
-  ${a.status==='sonst'?`<input class="priceinp" style="flex:1;min-width:0;padding:8px 11px" placeholder="Eigener Status, z. B. Gutachter kommt" value="${esc(a.statusTxt||'')}" data-f="ord-status-txt" data-oid="${a.id}">`:
-   ordFreigegeben(a)?`<span class="tag t-green" style="flex-shrink:0">Freigegeben${a.freigabe&&a.freigabe.art!=='sig'?' · '+({tel:'telefonisch',mail:'per E-Mail',wa:'per WhatsApp',ig:'per Instagram',pers:'persönlich'}[a.freigabe.art]||''):' · Unterschrift'}</span>`
-   :`<button class="tag t-amber" style="border:none;cursor:pointer;font-family:inherit;flex-shrink:0" data-act="freigabe-sheet" data-oid="${a.id}">Noch nicht freigegeben</button>`}
- </div>`;
- const inner=`${gewHinweis(a)}${abgelehntKarte(a)}${dlgKarte(a)}${tlKarte(a)}<div class="stag">${secKunde}${secFzg}${secPak}${secKomm}${secFoto}${secZeit}${secOrga}${secSig}</div>
-  <div style="height:96px"></div>
-  <input type="file" accept="image/*,video/*,.pdf,application/pdf,.heic,.heif" multiple id="photoinp" style="display:none">`;
  const side=a.notiz?`<button class="hd-note" data-act="goto-orga" data-oid="${a.id}"><span class="nb">!</span>Notiz</button>`:'';
- /* Kalk-Kopf (Entwurf 14): klebt oben, zeigt Summen, Anzahlung, offenen Betrag und Marge */
+ /* Kalk-Kopf (Entwurf 14): Summen, Anzahlung, offener Betrag und Marge – seit 3.06 nur im Reiter Kalkulation */
  const K=ordKalk(a);
- const kopf=`<div class="kkopf" aria-label="Kalkulation">
+ const kopf=`<div class="kkopf" aria-label="Kalkulation" style="margin:0 0 10px">
   <div class="kk-grid"><div>Netto<b class="num">${fmt(K.netto)}</b></div><div>MwSt ${S.settings.mwst} %<b class="num">${fmt(K.mwst)}</b></div>
    <div>Brutto<b class="num">${fmt(K.brutto)}</b></div><div class="gw${K.gewinn<0?' neg':''}">Gewinn<b class="num">${fmt(K.gewinn)}</b></div></div>
   <div class="kk-sub">${K.restAnz?`<span>Anzahlung <b class="num">− ${fmt(K.restAnz)}</b></span>`:''}<span>Noch offen <b class="num">${fmt(K.zuZahlen)}</b></span><span>Marge <b class="num">${K.marge} %</b></span></div></div>`;
- return shell(inner,{title:ordNr6(a),eyebrow:'Auftrag · '+esc(f.kennz||'')+(totalAW(a)>0?' · '+pct1(totalAW(a))+' AW':''),back:1,side,bar,hideNav:true,ctx:'auftrag',kopf})+
+ /* Vier Reiter (Inhaber 28.11.): jeder schaut nur in seinen – Kalkulation, Werkstatt, Annahme, Lager */
+ const badge={werk:wuOffen,ann:kiCount+(ordFreigegeben(a)?0:1),lager:lgOffen};
+ const panes={kalk:kopf+secPak,werk:secWunsch+secCheck+secFoto+secWNotiz+secOrga,
+  ann:secVereinb+secSig+secKunde+secFzg+secKomm+secDocs+secErinn+`<button class="btn btn-danger" style="width:100%;margin-top:4px" data-act="ord-del" data-oid="${a.id}">Auftrag löschen</button>`,
+  lager:secLager};
+ const tabs=`<div class="atabs" role="tablist">${AUF_TABS.map(([t,l])=>`<button role="tab" data-act="auf-tab" data-t="${t}" aria-selected="${aufTab===t}">${l}${badge[t]?`<i class="adot" aria-label="${badge[t]} offen"></i>`:''}</button>`).join('')}</div>`;
+ const inner=`${gewHinweis(a)}${abgelehntKarte(a)}${dlgKarte(a)}${tlKarte(a)}${aufLive(a)}${tabs}
+  ${AUF_TABS.map(([t])=>`<div class="apane stag" data-pane="${t}" role="tabpanel"${aufTab===t?'':' hidden'}>${panes[t]}</div>`).join('')}
+  <div style="height:96px"></div>
+  <input type="file" accept="image/*,video/*,.pdf,application/pdf,.heic,.heif" multiple id="photoinp" style="display:none">`;
+ return shell(inner,{title:ordNr6(a),eyebrow:esc(f.kennz||'Auftrag')+(f.marke?' · '+esc(f.marke+' '+(f.modell||'')):'')+(k.name?' · '+esc(k.name):'')+(totalAW(a)>0?' · '+pct1(totalAW(a))+' AW':''),back:1,side,hideNav:true,ctx:'auftrag'})+
   `<div class="calcbar">
    <div class="bbtns"><button class="bb bb-2nd" data-act="print-kv" data-oid="${a.id}">PDF</button>
    <button class="bb bb-main" data-act="bill-all" data-oid="${a.id}">${offen>0?'Rechnung erstellen':'Alles abgerechnet'}</button></div></div>`;
 }
+/* ---- Auftrag 3.06 (Inhaber 28.11.): Live-Pfad mit Verlauf + vier Reiter ---- */
+const AUF_TABS=[['kalk','Kalkulation'],['werk','Werkstatt'],['ann','Annahme'],['lager','Lager']];
+let aufTab=(()=>{try{const t=localStorage.getItem('mc-auftab');return AUF_TABS.some(x=>x[0]===t)?t:'kalk'}catch(e){return'kalk'}})();
+const liveOpen={},liveFil={};
+const WU_VON={ann:'Annahme',kunde:'Kunde',werk:'Werkstatt'};
+const maName=id=>{const m=(S.mitarbeiter||[]).find(x=>x.id===id);return m?m.name:''};
+const LIVE_ST=['Annahme','Freigabe','In Arbeit','Fertig','Abgeholt'];
+const LIVE_ART={p:'Preis',k:'Kunde',f:'Freigabe',t:'Team'};
+const LIVE_KANAL={wa:'WhatsApp',call:'Anruf',mail:'E-Mail',pers:'Persönlich',diag:'Diagnose',man:'Notiz',sys:'System',ig:'Instagram'};
+/* Wo steht der Auftrag? 0 Annahme … 4 Abgeholt; 5 = alles erledigt */
+function liveStufe(a){if(a.status==='abgeholt')return 5;if(a.status==='fertig')return 3;if(a.status==='offen')return ordFreigegeben(a)?2:1;return 2}
+function liveArt(m){const t=m.txt||'';
+ if(/freigegeben|FREIGEGEBEN|ABGELEHNT|unterschrieben|Freigabe/i.test(t))return'f';
+ if((m.vorherCt!=null&&m.nachherCt!=null)||/Rechnung|Kostenvoranschlag|Zielpreis|Rabatt|Anzahlung|Paket „|Paket "/.test(t))return'p';
+ if(['wa','call','mail','pers','ig'].includes(m.kanal))return'k';return't'}
+function aufLive(a){
+ const cur=liveStufe(a),offen=!!liveOpen[a.id],fil=liveFil[a.id]||'alle';
+ /* Freigabe fehlt, obwohl schon gearbeitet wird: Punkt bleibt orange umrandet */
+ const kl=i=>i===1&&cur>1&&!ordFreigegeben(a)?'miss':i<cur?'done':i===cur?'now':'';
+ const ev=a.komm.slice().sort((x,y)=>x.ts-y.ts);
+ const first=re=>{const m=ev.find(x=>re.test(x.txt||''));return m?m.ts:null};
+ const tA=ev.length?ev[0].ts:Date.parse((a.annahme||todayISO())+'T08:00');
+ const tF=(a.freigabe&&a.freigabe.ts)||first(/freigegeben|FREIGEGEBEN|Auftragserteilung unterschrieben/);
+ const tW=first(/Status geändert: (In Arbeit|Wartet auf Teile|Teile da)/),tFe=first(/Status geändert: Fertig/),tAb=first(/Status geändert: Abgeholt/);
+ const grenze=[tA,tF,tW,tFe,tAb];
+ const stufeVon=ts=>{let s=0;grenze.forEach((g,i)=>{if(g!=null&&g<=ts&&i<=Math.min(cur,4))s=i});return s};
+ const seit=(()=>{const m=ev.filter(x=>/^Status geändert/.test(x.txt||'')).pop();return m?m.ts:tA})();
+ const statT=a.status==='sonst'?(a.statusTxt||'Sonstiges'):statL(a.status)[1];
+ const ma=maName(a.mitarbeiterId);
+ const wer=m=>[LIVE_KANAL[m.kanal]&&m.kanal!=='sys'?LIVE_KANAL[m.kanal]:'',m.mid?maName(m.mid):''].filter(Boolean).join(' · ')||'System';
+ const evHtml=m=>{const art=liveArt(m),pr=m.vorherCt!=null&&m.nachherCt!=null;
+  return `<button class="lev k-${art}" data-act="lev-tog"><span class="lev-h"><span>${dtLabel(m.ts)}</span><span>·</span><span>${esc(wer(m))}</span><span class="ltag l-${art}">${LIVE_ART[art]}</span>${m.status==='ki'?'<span class="tag t-amber">Vorschlag</span>':''}</span>
+   <span class="lev-t">${esc(m.txt)}${pr?` <b class="num lev-p">${fmt(m.vorherCt)} → ${fmt(m.nachherCt)}</b>`:''}</span></button>`};
+ const preise=ev.filter(m=>m.nachherCt!=null);const pMax=Math.max(1,...preise.map(m=>m.nachherCt));
+ const zukunft=i=>i===3?(a.abgabe?'Geplant '+dLabel(a.abgabe)+(a.abgabeZeit?' '+esc(a.abgabeZeit):''):'Noch nicht fertig'):i===4?(a.sig2?'Abholung unterschrieben':'Unterschrift bei Abholung fehlt'):'Noch offen';
+ const stufen=LIVE_ST.map((n,i)=>{const cls=kl(i);const es=i<=cur?ev.filter(m=>stufeVon(m.ts)===i):[];
+  return `<div class="lst ${cls}"><span class="ldot"></span><div class="lst-b"><div class="lsh"><span>${n}</span><small>${i<=cur&&grenze[i]?dtLabel(grenze[i]):''}</small></div>
+   ${i>cur?`<div class="lfut">${zukunft(i)}</div>`:es.length?`<div class="levs">${es.map(evHtml).join('')}</div>`:`<div class="lfut">${i===cur?'Läuft gerade':'Keine Einträge'}</div>`}</div></div>`}).join('');
+ return `<div class="live${offen?' open':''}" id="live-${a.id}" data-fil="${fil}">
+  <button class="ltrack" data-act="live-tog" data-oid="${a.id}" aria-expanded="${offen}" aria-label="Verlauf des Auftrags ${offen?'zuklappen':'aufklappen'}">
+   <span class="lpfad">${LIVE_ST.map((n,i)=>`<span class="${kl(i)}"><span class="ldot"></span>${n}</span>`).join('')}<b style="width:${Math.min(cur,4)*20}%"></b></span>
+   <span class="lsub">${esc(statT)} seit ${dtLabel(seit)}${ma?' · '+esc(ma):''} · <em>${offen?'Weniger':'Verlauf ›'}</em></span></button>
+  <div class="lctl"><div class="selwrap"><select data-f="ord-status-sel" data-oid="${a.id}" aria-label="Status ändern">${STATI.map(([v,l])=>`<option value="${v}" ${a.status===v?'selected':''}>${l}</option>`).join('')}</select></div>
+   ${a.status==='sonst'?`<input class="priceinp" style="flex:1;min-width:0;padding:8px 11px" placeholder="Eigener Status, z. B. Gutachter kommt" value="${esc(a.statusTxt||'')}" data-f="ord-status-txt" data-oid="${a.id}">`
+    :ordFreigegeben(a)?`<span class="tag t-green">Freigegeben${a.freigabe&&a.freigabe.art!=='sig'?' · '+({tel:'telefonisch',mail:'per E-Mail',wa:'per WhatsApp',ig:'per Instagram',pers:'persönlich'}[a.freigabe.art]||''):' · Unterschrift'}</span>`
+    :`<button class="tag t-amber" style="border:none;cursor:pointer;font-family:inherit" data-act="freigabe-sheet" data-oid="${a.id}">Noch nicht freigegeben</button>`}</div>
+  <div class="live-b"><div>
+   <div class="lfil" role="group" aria-label="Verlauf filtern">${[['alle','Alles'],['p','Preis'],['k','Kunde'],['f','Freigaben'],['t','Team']].map(([v,l])=>`<button data-act="live-fil" data-oid="${a.id}" data-v="${v}" aria-pressed="${fil===v}">${l}</button>`).join('')}</div>
+   ${preise.length?`<div class="lpv">${preise.map(m=>`<div class="lpr"><span>${dtLabel(m.ts)}</span><i style="width:${Math.round(m.nachherCt/pMax*100)}%"></i><b class="num">${fmt(m.nachherCt)}</b></div>`).join('')}</div>`:''}
+   <div class="lvt">${stufen}</div>
+   <button class="lzu" data-act="live-tog" data-oid="${a.id}">Weniger</button></div></div></div>`}
+ACT['live-tog']=el=>{const id=el.dataset.oid,c=$('#live-'+id);if(!c)return;const o=!c.classList.contains('open');liveOpen[id]=o;c.classList.toggle('open',o);
+ const t=c.querySelector('.ltrack');t.setAttribute('aria-expanded',o);t.querySelector('em').textContent=o?'Weniger':'Verlauf ›';
+ if(!o){const m=$('#main');if(m&&c.offsetTop<m.scrollTop)m.scrollTo({top:Math.max(0,c.offsetTop-12),behavior:'smooth'})}hap()};
+ACT['live-fil']=el=>{const id=el.dataset.oid,c=$('#live-'+id);liveFil[id]=el.dataset.v;c.dataset.fil=el.dataset.v;
+ c.querySelectorAll('.lfil button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===el.dataset.v))};
+ACT['lev-tog']=el=>el.classList.toggle('x');
+ACT['auf-tab']=el=>{aufTab=el.dataset.t;try{localStorage.setItem('mc-auftab',aufTab)}catch(e){}
+ document.querySelectorAll('.atabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===aufTab));
+ document.querySelectorAll('.apane').forEach(p=>{const on=p.dataset.pane===aufTab;p.hidden=!on;if(on){p.classList.remove('ain');void p.offsetWidth;p.classList.add('ain')}});
+ const m=$('#main'),t=$('.atabs');if(m&&t&&m.scrollTop>t.offsetTop-8)m.scrollTop=t.offsetTop-8;hap()};
+/* Wünsche an die Werkstatt */
+ACT['wu-add']=el=>{const a=auftrag(el.dataset.oid);
+ sheet('Wunsch an die Werkstatt',`<div class="fld"><label>Was soll die Werkstatt tun?</label><textarea id="wu-t" rows="3" placeholder="z. B. Altteile in den Kofferraum legen"></textarea></div>
+  <div class="fld"><label>Wunsch kam von</label><div class="selwrap"><select id="wu-v">${Object.entries(WU_VON).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></div></div>
+  <label class="cl" style="margin:2px 0 14px"><input type="checkbox" id="wu-aw" style="width:22px;height:22px;flex-shrink:0"><span class="ct">Kostet etwas – zusätzlich als AW-Position in die Kalkulation</span></label>
+  <button class="btn btn-main" style="width:100%" data-act="wu-save" data-oid="${a.id}">Hinzufügen</button>`);
+ setTimeout(()=>{const e=$('#wu-t');if(e)e.focus()},150)};
+ACT['wu-save']=el=>{const a=auftrag(el.dataset.oid);const t=$('#wu-t').value.trim();if(!t)return toast('Bitte kurz beschreiben',true);
+ const aw=$('#wu-aw').checked;a.wuensche=a.wuensche||[];
+ const w={id:'w'+uid(),t,von:$('#wu-v').value,ts:Date.now(),mid:curMid||null,done:false};
+ let pk=null;
+ if(aw){pk=a.pakete.find(p=>p.klass==='kw'&&!p.abger);
+  if(!pk){const ext=ordFreigegeben(a);pk={id:'p'+uid(),name:'Kundenwünsche',klass:'kw',klassTxt:'',zahler:'kunde',status:'offen',rabatt:{typ:'eur',wert:0},abger:false,ext,pos:[]};a.pakete.push(pk);(pakOpen[a.id]=pakOpen[a.id]||new Set()).add(pk.id)}
+  w.kalk=pk.id}
+ a.wuensche.push(w);
+ a.komm.push({id:'m'+uid(),kanal:'sys',ts:w.ts,txt:'Wunsch an die Werkstatt ('+(WU_VON[w.von]||'Annahme')+'): '+t,preisCt:null,vorherCt:null,nachherCt:null,bezug:pk?pk.id:null,status:'best',orig:null});
+ save();closeSheet();render();
+ if(pk)setTimeout(()=>posSheet(a,pk,null,t),180);else toast('Steht jetzt im Reiter Werkstatt')};
+ACT['wu-tog']=el=>{const a=auftrag(el.dataset.oid),w=(a.wuensche||[])[+el.dataset.i];if(!w)return;w.done=!w.done;save();render();hap()};
+ACT['wu-del']=el=>{const a=auftrag(el.dataset.oid);(a.wuensche||[]).splice(+el.dataset.i,1);save();render()};
+/* Notizen & Protokolle der Werkstatt */
+ACT['wn-add']=el=>{const a=auftrag(el.dataset.oid);
+ sheet('Notiz oder Protokoll',`<div class="seg" style="margin-bottom:12px" id="wn-art" data-v="notiz"><button class="on" data-act="wn-art" data-v="notiz">Notiz</button><button data-act="wn-art" data-v="prot">Protokoll</button></div>
+  <div class="fld"><label>Text</label><textarea id="wn-t" rows="4" placeholder="z. B. Bremsenprüfstand VA 38 %, HA 41 %"></textarea></div>
+  <button class="btn btn-main" style="width:100%" data-act="wn-save" data-oid="${a.id}">Speichern</button>`);
+ setTimeout(()=>{const e=$('#wn-t');if(e)e.focus()},150)};
+ACT['wn-art']=el=>{const g=$('#wn-art');g.dataset.v=el.dataset.v;g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))};
+ACT['wn-save']=el=>{const a=auftrag(el.dataset.oid);const t=$('#wn-t').value.trim();if(!t)return toast('Text fehlt',true);
+ const art=$('#wn-art').dataset.v;a.wnotiz=a.wnotiz||[];a.wnotiz.push({id:'n'+uid(),art,t,ts:Date.now(),mid:curMid||null});
+ a.komm.push({id:'m'+uid(),kanal:'man',ts:Date.now(),txt:(art==='prot'?'Protokoll: ':'Werkstatt-Notiz: ')+t,preisCt:null,vorherCt:null,nachherCt:null,bezug:null,status:'best',orig:null});
+ save();closeSheet();render()};
+ACT['wn-del']=el=>{const a=auftrag(el.dataset.oid);(a.wnotiz||[]).splice(+el.dataset.i,1);save();render()};
+/* Wer hat's gemacht? Neue Verlaufseinträge bekommen den gerade gewählten Mitarbeiter (Chip „Wer bin ich“) */
+function verlaufWer(){let mid=null;try{mid=curMid}catch(e){}mid=mid||((S.mitarbeiter||[]).find(m=>m.aktiv!==false)||{}).id;if(!mid)return;
+ const grenze=Date.now()-15000;(S.auftraege||[]).forEach(a=>(a.komm||[]).forEach(m=>{if(!m.mid&&m.ts>grenze&&m.status!=='ki'&&m.kanal!=='wa'&&m.kanal!=='mail'&&m.kanal!=='ig')m.mid=mid}))}
 /* Kalkulation als Liste (Inhaber 18.10.): Paket = Ordner, Zeilen nur Text · AW · Preis; Details beim Antippen. Kein seitliches Wischen. */
 const LS_ORD='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>';
 /* Werkstattbericht-Ansicht (Inhaber 18.10., Vorlage 5): je Paket Beanstandung → Diagnose (mit Prüfung als Unterpunkt) → Befund → Abhilfe → Hinweise.
@@ -2092,9 +2224,9 @@ function nachFertig(a,weiter){if(!a||a.status!=='fertig')return;
   <div class="fld"><textarea id="fm-t" rows="5">${esc(vorschlag)}</textarea></div>
   <button class="btn btn-main" style="width:100%" data-act="fm-ok" data-oid="${a.id}">Speichern</button>`),120)}
 ACT['fm-ok']=el=>{const a=auftrag(el.dataset.oid);a.wasGemacht=$('#fm-t').value.trim();save();closeSheet();render();toast('Zusammenfassung gespeichert')};
-ACT['goto-orga']=el=>{const a=auftrag(el.dataset.oid);secOpen[a.id].add('orga');render();
+ACT['goto-orga']=el=>{const a=auftrag(el.dataset.oid);secOpen[a.id].add('orga');aufTab='werk';render();
  setTimeout(()=>{const s=$('#sec-orga');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},60)};
-ACT['goto-komm']=el=>{const a=auftrag(el.dataset.oid);secOpen[a.id].add('komm');render();
+ACT['goto-komm']=el=>{const a=auftrag(el.dataset.oid);secOpen[a.id].add('komm');aufTab='ann';render();
  setTimeout(()=>{const s=$('#sec-komm');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},60)};
 ACT.chip=el=>{const a=auftrag(el.dataset.oid),k=kunde(a.kundeId);
  const msgs=['Ihr Fahrzeug ist fertig und kann abgeholt werden.','Das Angebot liegt bereit — melden Sie sich bei Fragen.','Die bestellten Teile verzögern sich leider etwas.'];

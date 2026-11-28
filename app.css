@@ -1403,3 +1403,73 @@ html.vt-menue::view-transition-new(root){animation:vtHoch .42s cubic-bezier(.32,
 .fd-hd{font-size:13px;color:var(--ink2)}
 .fd-hn{margin-left:auto;font-size:13px;color:var(--ink3)}
 .ak-mehr{margin-top:24px}
+/* ---- Auftrag 3.06: Live-Pfad mit Verlauf + vier Reiter ---- */
+.live{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);margin-bottom:12px;overflow:hidden}
+.ltrack{display:block;width:100%;padding:16px 6px 12px;text-align:center;cursor:pointer}
+.lpfad{display:flex;position:relative}
+.lpfad::before{content:"";position:absolute;left:10%;right:10%;top:7px;height:2px;background:var(--line)}
+.lpfad>b{position:absolute;left:10%;top:7px;height:2px;background:var(--ink);transition:width .5s var(--ease)}
+.lpfad>span{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11px;color:var(--ink3);position:relative;z-index:1;white-space:nowrap}
+.lpfad>span.now{color:var(--ink);font-weight:650}
+.ldot{width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--ink3);position:relative;flex:none;display:block}
+.done>.ldot{background:var(--ink);border-color:var(--ink)}
+.now>.ldot{background:var(--amber);border-color:var(--amber)}
+.now>.ldot::after{content:"";position:absolute;inset:-2px;border-radius:50%;background:var(--amber);animation:livePuls 1.8s ease-out infinite}
+@keyframes livePuls{0%{transform:scale(1);opacity:.5}100%{transform:scale(2.5);opacity:0}}
+.lsub{display:block;margin-top:12px;font-size:12.5px;color:var(--ink2)}
+.lsub em{font-style:normal;color:var(--blue);font-weight:600}
+.lctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 14px 14px;justify-content:center}
+.lctl select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 30px 9px 12px;font-size:13px;font-weight:600;min-height:40px}
+.live-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.live-b>div{overflow:hidden;min-height:0}
+.live.open .live-b{grid-template-rows:1fr}
+.live.open .lctl{border-bottom:1px solid var(--line2);margin-bottom:12px}
+.lfil{display:flex;gap:6px;padding:0 14px 12px;overflow-x:auto;scrollbar-width:none}
+.lfil::-webkit-scrollbar{display:none}
+.lfil button{min-height:36px;padding:0 13px;border-radius:18px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap;flex-shrink:0}
+.lfil button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.lpv{margin:0 14px 14px;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.lpr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:12px;color:var(--ink2);min-height:24px}
+.lpr i{display:block;height:7px;border-radius:4px;background:var(--ink3)}
+.lpr:last-child i{background:var(--ink)}
+.lpr b{color:var(--ink);font-weight:650}
+.live[data-fil="k"] .lpv,.live[data-fil="f"] .lpv,.live[data-fil="t"] .lpv{display:none}
+.live:not([data-fil="alle"]) .lev{display:none}
+.live[data-fil="p"] .lev.k-p,.live[data-fil="k"] .lev.k-k,.live[data-fil="f"] .lev.k-f,.live[data-fil="t"] .lev.k-t{display:block}
+.lvt{padding:0 14px 4px}
+.lst{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:14px;position:relative}
+.lst::before{content:"";position:absolute;left:7px;top:18px;bottom:0;width:2px;background:var(--line)}
+.lst.done::before{background:var(--ink)}
+.lst:last-child::before{display:none}
+.lst>.ldot{margin-top:2px}
+.lsh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:650;font-size:15px;min-height:22px}
+.lsh small{font-weight:500;font-size:11.5px;color:var(--ink3)}
+.levs{padding:2px 0 12px}
+.lev{display:block;width:100%;text-align:left;padding:7px 0;min-height:44px;border-radius:10px;cursor:pointer}
+.lev:active{background:var(--line2)}
+.lev-h{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11.5px;color:var(--ink3)}
+.lev-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;margin-top:2px;line-height:1.35}
+.lev.x .lev-t{-webkit-line-clamp:unset;display:block}
+.lev-p{white-space:nowrap;font-weight:650}
+.ltag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--bg);color:var(--ink2)}
+.ltag.l-f{color:var(--green)}.ltag.l-p{color:var(--ink)}
+.lfut{font-size:13px;color:var(--ink3);padding:3px 0 14px}
+.lzu{display:block;width:100%;min-height:44px;border-top:1px solid var(--line2);color:var(--blue);font-weight:600;font-size:13.5px;text-align:center}
+.atabs{position:sticky;top:-22px;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 -18px 12px;padding:8px 18px;background:var(--bg)}
+.atabs button{position:relative;min-height:42px;border-radius:11px;font-size:13px;font-weight:600;color:var(--ink2);background:var(--card);border:1px solid var(--line);text-align:center;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.atabs .adot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.apane.ain{animation:apIn .32s var(--ease)}
+@keyframes apIn{from{opacity:0;transform:translateY(6px)}}
+.wu-von{display:block;font-size:11px;color:var(--ink3);margin-top:2px}
+.wn-row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line2)}
+.wn-h{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--ink3)}
+.wn-t{font-size:13px;margin-top:3px;white-space:pre-wrap}
+.lg-row{display:flex;gap:10px;align-items:center;padding:10px 0;min-height:48px;border-bottom:1px solid var(--line2);cursor:pointer}
+.lg-row:last-of-type{border-bottom:none}
+.lg-t{font-size:13.5px;font-weight:550}
+.lg-s{font-size:11.5px;color:var(--ink3);margin-top:2px}
+@media (prefers-reduced-motion:reduce){.now>.ldot::after{animation:none}.live-b,.apane.ain{transition:none;animation:none}}
+.miss>.ldot{background:var(--card);border-color:var(--amber);border-style:dashed}
+.lpfad>span.miss{color:var(--amber);font-weight:600}
+.lst.miss::before{background:var(--ink)}
