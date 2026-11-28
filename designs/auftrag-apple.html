@@ -1,0 +1,256 @@
+<title>Auftragsseite Apple-Stil</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work, ruhig wie eine iPhone-App
+   IDEA die Auftragsseite als native iOS-Ansicht, Details wachsen aus dem Knopf
+   PICTURE das Handy (390 px) mit der echten Seite, mittig
+   COLOUR Schwarz/Weiß/Grau, Farbe nur für Status (grün/orange/rot), Blau für Knöpfe
+   TYPE Apple-Systemschrift
+   LAYOUT oben Umschalter Entwurf A/B/C + hell/dunkel, darunter das Handy */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#f2f2f7,#2c2c2e);
+--ink:light-dark(#000,#fff);--ink2:light-dark(rgba(60,60,67,.62),rgba(235,235,245,.62));--ink3:light-dark(rgba(60,60,67,.32),rgba(235,235,245,.3));
+--sep:light-dark(rgba(60,60,67,.2),rgba(84,84,88,.55));--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.24));
+--tint:light-dark(#007aff,#0a84ff);--green:light-dark(#248a3d,#30d158);--orange:light-dark(#c25e00,#ff9f0a);--red:light-dark(#d70015,#ff453a);
+--page:light-dark(#e5e5ea,#111);--glass:light-dark(rgba(249,249,249,.8),rgba(29,29,31,.78));
+--ease:cubic-bezier(.32,.72,0,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.num{font-variant-numeric:tabular-nums}
+.ctrl{max-width:390px;margin:0 auto 14px;display:flex;flex-direction:column;gap:10px}
+.ctrl h1{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0}
+.ctrl p{margin:0;font-size:15px;color:var(--ink2)}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px}
+.seg button{flex:1;min-height:40px;border-radius:8px;text-align:center;font-size:14px;font-weight:600;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.phone{position:relative;width:100%;max-width:390px;height:min(844px,calc(100svh - 150px));min-height:640px;margin:0 auto;background:var(--bg);border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px light-dark(#1d1d1f,#2c2c2e),0 20px 50px rgba(0,0,0,.25)}
+.scr{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:54px 0 110px;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.sb{position:absolute;top:0;left:0;right:0;height:46px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font-size:15px;font-weight:600;z-index:50;pointer-events:none}
+.nav{position:sticky;top:-54px;z-index:5;display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 8px;margin-top:-10px}
+.nb{display:flex;align-items:center;gap:2px;color:var(--tint);min-height:44px;min-width:44px;padding:0 8px;font-size:17px}
+.nb svg{width:22px;height:22px}
+.ib{min-width:44px;min-height:44px;display:grid;place-items:center;color:var(--tint);border-radius:22px}
+.ib svg{width:22px;height:22px}
+.pad{padding:0 16px}
+.cap{font-size:13px;color:var(--ink2)}
+.big{font-size:44px;font-weight:800;letter-spacing:-.035em;line-height:1}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--fill);white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.c-g{color:var(--green);background:color-mix(in srgb,var(--green) 13%,transparent)}
+.c-o{color:var(--orange);background:color-mix(in srgb,var(--orange) 14%,transparent)}
+.c-r{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.grp{background:var(--card);border-radius:12px;margin:0 16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:56px;right:0;border-top:.5px solid var(--sep)}
+.row.ni+.row::before,.grp.ni .row+.row::before{left:16px}
+.row:active,.tile:active{background:var(--fill)}
+.ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--fill);flex:none}
+.ico svg{width:18px;height:18px}
+.rt{flex:1;display:flex;flex-direction:column}
+.rt b{font-weight:400}
+.rt small{font-size:13px;color:var(--ink2)}
+.rv{color:var(--ink2);font-size:15px;white-space:nowrap}
+.chev{color:var(--ink3);font-size:20px;margin-left:-4px}
+.hdr{font-size:13px;color:var(--ink2);padding:22px 32px 7px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;font-weight:600;background:var(--tint);color:#fff;flex:1;text-align:center}
+.btn.s{background:var(--fill);color:var(--tint)}
+.bar{position:absolute;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;padding:10px 16px 30px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep)}
+.info{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;color:var(--tint);font-size:15px;font-weight:600;border:1.5px solid currentColor;flex:none;position:relative}
+.info::after{content:"";position:absolute;inset:-9px}
+/* Variante B: Karten */
+.tile{background:var(--card);border-radius:20px;padding:16px;display:block;width:100%}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.tile .tt{font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;align-items:center}
+.tile .tv{font-size:20px;font-weight:700;letter-spacing:-.02em;margin-top:6px}
+.tile .ts{font-size:13px;color:var(--ink2);margin-top:2px}
+.tile.w{grid-column:1/-1}
+/* Variante C */
+.hero{text-align:center;padding:18px 16px 6px}
+.hero .big{font-size:64px}
+.tabs{display:flex;gap:24px;justify-content:center;border-bottom:.5px solid var(--sep);margin:18px 16px 0}
+.tabs button{min-height:44px;font-size:15px;color:var(--ink2);border-bottom:2px solid transparent}
+.tabs button[aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--ink)}
+.step{margin:18px 16px 0;background:var(--card);border-radius:20px;padding:18px}
+.step h3{margin:4px 0 4px;font-size:22px;letter-spacing:-.02em}
+/* Detailseite (wächst aus der Kachel) */
+.det{position:absolute;inset:0;z-index:40;background:var(--bg);overflow:hidden;transition:clip-path .45s var(--ease),border-radius .45s var(--ease)}
+.det .scr{padding-bottom:40px}
+.det .inner{transition:opacity .25s ease .1s}
+.det.closing .inner{transition-delay:0s}
+.lt{font-size:34px;font-weight:700;letter-spacing:-.025em;padding:2px 16px 10px;margin:0}
+.kv{display:flex;justify-content:space-between;gap:12px;min-height:44px;align-items:center;padding:0 16px;position:relative}
+.kv+.kv::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.kv span:first-child{color:var(--ink2)}
+.kv span:last-child{text-align:right}
+.ph{display:flex;flex-direction:column;gap:2px;padding:12px 16px;position:relative}
+.ph+.ph::before,.more+.ph::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.ph em{font-style:normal;font-size:13px;color:var(--ink2)}
+.ph .l{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.more{max-height:0;overflow:hidden;transition:max-height .35s var(--ease)}
+.more.open{max-height:600px}
+.fot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0 16px}
+.fot div{aspect-ratio:1;border-radius:8px;background:linear-gradient(135deg,var(--card2),var(--fill))}
+.sig{height:90px;margin:0 16px;border-radius:12px;border:1.5px dashed var(--sep);display:grid;place-items:center;color:var(--ink2);font-size:15px}
+/* Popover wächst aus dem Knopf */
+.pop{position:absolute;z-index:60;width:250px;background:var(--glass);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.22);transform:scale(.2);opacity:0;transition:transform .35s var(--ease),opacity .2s;overflow:hidden}
+.pop.on{transform:scale(1);opacity:1}
+.pop .row{min-height:44px;font-size:16px}
+.pop p{margin:0;padding:12px 16px;font-size:15px;line-height:1.4}
+.veil{position:absolute;inset:0;z-index:55;background:rgba(0,0,0,0);transition:background .3s}
+.veil.on{background:rgba(0,0,0,.12)}
+.note{max-width:390px;margin:16px auto 0;font-size:13px;color:var(--ink2);text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+
+<div class="ctrl">
+ <h1>Auftragsseite – 3 Entwürfe</h1>
+ <p id="vdesc"></p>
+ <div class="seg" id="vseg"><button data-v="A">A · Liste</button><button data-v="B">B · Kacheln</button><button data-v="C">C · Ein Blick</button></div>
+ <div class="seg" id="tseg"><button data-t="light">Hell</button><button data-t="dark">Dunkel</button></div>
+</div>
+<div class="phone" id="ph">
+ <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+ <div class="scr" id="main"></div>
+ <div class="bar"><button class="btn s" data-pop="pdf">PDF</button><button class="btn" data-open="rechnung">Rechnung erstellen</button></div>
+</div>
+<p class="note">Beispieldaten aus der App. Alles antippbar: Zeilen und Kacheln öffnen sich, ⓘ und ••• zeigen Infos.</p>
+
+<script>
+{
+const I={
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+ st:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+ user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>',
+ car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 15l2-6h14l2 6v4H3z"/><circle cx="7.5" cy="16.5" r="1.3"/><circle cx="16.5" cy="16.5" r="1.3"/></svg>',
+ calc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/></svg>',
+ chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+ cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+ org:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'
+};
+const A={nr:'260042',kz:'HU-SM 247',fzg:'BMW 320d',vin:'WBA8E91070K123456',kunde:'Ali Yilmaz',aw:'4,6',status:'In Arbeit',frei:'telefonisch',netto:'784,00 €',brutto:'932,96 €',offen:'732,96 €'};
+const DESC={
+ A:'Wie die Einstellungen-App: oben groß die Nummer, darunter eine ruhige Liste. Jede Zeile zeigt nur das Nötigste, ein Tipp öffnet die Details.',
+ B:'Wie ein Startbildschirm mit Kacheln: die wichtigsten Zahlen sind sofort sichtbar. Tippt man eine Kachel an, wird sie zur ganzen Seite.',
+ C:'Wie eine Produktseite auf apple.com: ganz groß die Nummer, darunter nur der nächste Schritt. Der Rest liegt in drei Reitern.'
+};
+const nav=`<div class="nav"><button class="nb">${I.back}Aufträge</button><button class="ib" data-pop="menu" aria-label="Mehr">${I.dots}</button></div>`;
+const row=(id,ic,t,s,v,col)=>`<button class="row" data-open="${id}"><span class="ico" ${col?`style="color:var(--${col})"`:''}>${I[ic]}</span><span class="rt"><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${v?`<span class="rv">${v}</span>`:''}<span class="chev">›</span></button>`;
+const head=`<div class="pad"><div class="cap">${A.kz} · ${A.vin}</div><div class="big num" style="margin:6px 0 8px">${A.nr}</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="chip c-o"><i></i>${A.status}</span><span class="chip c-g">Freigegeben</span><span class="cap">${A.kunde} · ${A.aw} AW</span></div></div>`;
+const V={
+ A:()=>`${nav}${head}
+  <div class="hdr">Arbeit</div><div class="grp">
+   ${row('kalk','calc','Pakete & Kalkulation','2 Pakete · 1 offen',A.netto)}
+   ${row('komm','chat','Kommunikation','1 Vorschlag prüfen','','orange')}
+   ${row('foto','cam','Service & Fotos','','6')}
+   ${row('check','list','Checkliste & Dokumente','','3 von 5')}</div>
+  <div class="hdr">Kunde & Fahrzeug</div><div class="grp">
+   ${row('kunde','user',A.kunde,'Stammkunde')}
+   ${row('fzg','car',A.kz,A.fzg+' · HU 09/2026','','')}</div>
+  <div class="hdr">Ablauf</div><div class="grp">
+   ${row('status','st','Status',null,A.status)}
+   ${row('sig','pen','Freigabe & Unterschriften','telefonisch freigegeben','1 von 2')}
+   ${row('orga','org','Organisation','Notiz vorhanden','','orange')}</div>`,
+ B:()=>`${nav}${head}<div style="height:18px"></div>
+  <div class="tiles">
+   <button class="tile w" data-open="kalk"><div class="tt"><span>Kalkulation</span><span class="chev">›</span></div><div class="tv num">${A.brutto}</div><div class="ts">noch offen ${A.offen} · 2 Pakete</div></button>
+   <button class="tile" data-open="komm"><div class="tt"><span>Nachrichten</span></div><div class="tv" style="color:var(--orange)">1</div><div class="ts">zu prüfen</div></button>
+   <button class="tile" data-open="check"><div class="tt"><span>Checkliste</span></div><div class="tv num">3/5</div><div class="ts">2 Dokumente</div></button>
+   <button class="tile" data-open="kunde"><div class="tt"><span>Kunde</span></div><div class="tv" style="font-size:17px">${A.kunde}</div><div class="ts">Stammkunde</div></button>
+   <button class="tile" data-open="fzg"><div class="tt"><span>Fahrzeug</span></div><div class="tv" style="font-size:17px">${A.fzg}</div><div class="ts">HU 09/2026</div></button>
+   <button class="tile" data-open="foto"><div class="tt"><span>Fotos</span></div><div class="tv num">6</div><div class="ts">Annahme + Bremsen</div></button>
+   <button class="tile" data-open="sig"><div class="tt"><span>Unterschrift</span></div><div class="tv num">1/2</div><div class="ts">Abholung fehlt</div></button>
+   <button class="tile w" data-open="orga" style="display:flex;justify-content:space-between;align-items:center"><span><span class="tt">Organisation</span><span class="ts" style="display:block">Mehmet · Notiz: „Alte Teile zeigen“</span></span><span class="chev">›</span></button>
+  </div>`,
+ C:t=>`${nav}<div class="hero"><div class="cap">${A.kz}</div><div class="big num" style="margin:6px 0">${A.nr}</div>
+   <div class="cap">${A.fzg} · ${A.kunde}</div>
+   <div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><span class="chip c-o"><i></i>${A.status}</span><button class="info" data-pop="aw" aria-label="Info">i</button></div></div>
+  <div class="step"><div class="cap">Nächster Schritt</div><h3>Vorschlag bestätigen</h3><div class="cap" style="font-size:15px">Kunde möchte Klimaservice dazu – 150 €.</div>
+   <div style="display:flex;gap:10px;margin-top:14px"><button class="btn s" data-open="komm">Ansehen</button><button class="btn">Bestätigen</button></div></div>
+  <div class="tabs">${['Arbeit','Kunde','Ablage'].map((x,i)=>`<button data-tab="${i}" aria-pressed="${i==t}">${x}</button>`).join('')}</div>
+  <div style="height:14px"></div>
+  ${[`<div class="grp">${row('kalk','calc','Kalkulation','2 Pakete',A.netto)}${row('check','list','Checkliste','','3 von 5')}${row('foto','cam','Fotos','','6')}</div>`,
+     `<div class="grp">${row('kunde','user',A.kunde,'Stammkunde')}${row('fzg','car',A.kz,A.fzg)}${row('komm','chat','Kommunikation','1 Vorschlag','','orange')}</div>`,
+     `<div class="grp">${row('status','st','Status','',A.status)}${row('sig','pen','Unterschriften','','1 von 2')}${row('orga','org','Organisation','Notiz vorhanden')}</div>`][t]}`
+};
+const kv=l=>`<div class="grp">${l.map(([k,v])=>`<div class="kv"><span>${k}</span><span class="num">${v}</span></div>`).join('')}</div>`;
+const D={
+ kalk:['Kalkulation',`<div class="pad cap" style="margin-bottom:8px">Werkstattbericht wie bisher – hier nur der Einstieg.</div>
+  <div class="hdr" style="padding-top:6px">Bremsen VA + HA · 3,4 AW</div><div class="grp">
+   <div class="ph"><em>Beanstandung</em>„Schleifgeräusch vorne beim Bremsen“</div>
+   <div class="ph"><em>Diagnose</em>Probefahrt, Sichtprüfung Bremsanlage</div>
+   <div class="ph"><em>Befund</em>Scheiben + Beläge VA verschlissen, Schlauch HA porös</div>
+   <button class="ph" data-more="m1" style="width:100%"><em>Abhilfe · 4 Positionen</em><span class="l"><span>Freigegeben 589 €</span><span style="color:var(--tint)">Details</span></span></button>
+   <div class="more" id="m1">${[['Scheiben + Beläge VA wechseln','2 AW','250,00 €'],['Bremsen HA prüfen + entlüften','1 AW','125,00 €'],['Bremsscheiben Brembo','Lager','145,00 €'],['Bremsbeläge Satz VA','morgen','89,00 €']].map(x=>`<div class="ph"><span class="l"><span>${x[0]}</span><span class="num">${x[2]}</span></span><em>${x[1]}</em></div>`).join('')}</div>
+   <div class="ph"><em>Während der Arbeit festgestellt</em><span class="l"><span>Bremsschlauch HA erneuern</span><span class="num">45,00 €</span></span><span class="chip c-g" style="align-self:start;margin-top:4px">telefonisch freigegeben</span></div></div>
+  <div class="hdr">Klimaservice · 1,2 AW</div><div class="grp ni"><div class="kv"><span>Abgerechnet</span><span class="num">150,00 €</span></div></div>
+  <div class="hdr">Summe</div>${kv([['Netto',A.netto],['MwSt 19 %','148,96 €'],['Brutto',A.brutto],['Anzahlung','− 200,00 €'],['Noch offen','<b>'+A.offen+'</b>']])}
+  <div class="pad" style="margin-top:16px"><button class="btn">Kalkulation öffnen</button></div>`],
+ komm:['Kommunikation',`<div class="grp"><div class="ph"><em>WhatsApp · vor 1 Std.</em>Kunde fragt, ob der Klimaservice gleich mit erledigt werden kann. Preis 150 €.<div style="display:flex;gap:8px;margin-top:10px"><button class="btn s" style="min-height:44px">Korrigieren</button><button class="btn" style="min-height:44px;background:var(--green)">Bestätigen</button></div></div></div>
+  <div class="hdr">Verlauf</div><div class="grp">${[['Anruf · heute','589 € genannt – Kunde gibt frei. Dazu Bremsschlauch HA 45 €.'],['Diagnose · heute','Scheiben und Beläge VA verschlissen, Schlauch HA porös.'],['WhatsApp · vor 2 Tagen','Termin Dienstag 08:00 bestätigt.'],['WhatsApp · vor 2 Tagen','„Schleifgeräusch vorne beim Bremsen.“']].map(x=>`<div class="ph"><em>${x[0]}</em>${x[1]}</div>`).join('')}</div>`],
+ foto:['Service & Fotos',`<div class="hdr" style="padding-top:4px">Annahme</div><div class="fot"><div></div><div></div><div></div></div><div class="hdr">Paket „Bremsen VA + HA“</div><div class="fot"><div></div><div></div><div></div></div><div class="pad" style="margin-top:16px"><button class="btn s">Foto aufnehmen</button></div>`],
+ check:['Checkliste',`<div class="grp ni">${[['Probefahrt vorher',1],['Bremsflüssigkeit prüfen',1],['Radschrauben nachziehen',1],['Probefahrt nachher',0],['Serviceheft eintragen',0]].map(x=>`<button class="row ni"><span class="ico" style="border-radius:50%;${x[1]?'background:var(--green);color:#fff':''}">${x[1]?I.ok:''}</span><span class="rt" style="${x[1]?'color:var(--ink2)':''}">${x[0]}</span></button>`).join('')}</div>
+  <div class="hdr">Dokumente</div>${kv([['Fahrzeugschein','PDF'],['Kostenvoranschlag','PDF']])}`],
+ kunde:[A.kunde,`<div class="pad" style="margin:-4px 0 14px"><span class="chip">Stammkunde</span></div>${kv([['Telefon','+49 176 23456789'],['WhatsApp','verknüpft'],['E-Mail','a.yilmaz@mail.de'],['Adresse','Hauptstr. 12, Hanau']])}
+  <div class="hdr">Notiz</div><div class="grp"><div class="ph">Möchte alte Teile immer sehen.</div></div>
+  <div class="pad" style="display:flex;gap:10px;margin-top:16px"><button class="btn s">Anrufen</button><button class="btn s">WhatsApp</button></div>`],
+ fzg:[A.kz,`<div class="pad cap" style="margin:-4px 0 14px">${A.fzg} · Baujahr 2019</div>${kv([['Fahrgestellnr.',A.vin],['km bei Annahme','87.450'],['Tank','¾'],['HU','<span class="chip c-o">09/2026 · bald</span>']])}
+  <div class="hdr">Frühere Aufträge</div>${kv([['250318 · Inspektion','03/2025'],['240871 · Reifen','10/2024']])}`],
+ status:['Status',`<div class="grp ni">${['Angenommen','Diagnose','In Arbeit','Wartet auf Teile','Fertig','Abgeholt'].map(s=>`<button class="row ni"><span class="rt">${s}</span>${s===A.status?`<span style="color:var(--tint)">${I.ok.replace('<svg','<svg width="22" height="22"')}</span>`:''}</button>`).join('')}</div>
+  <div class="pad" style="margin-top:16px"><button class="btn s">Status an Kunden senden</button></div>`],
+ sig:['Freigabe',`<div class="grp"><div class="ph"><em>Freigabe</em><span class="l"><span>Telefonisch · heute 10:18</span><span class="chip c-g">ok</span></span></div></div>
+  <div class="hdr">Auftragserteilung</div><div class="sig" style="border-style:solid;color:var(--ink)">✓ unterschrieben</div>
+  <div class="hdr">Fahrzeugabholung</div><div class="sig">Hier unterschreiben</div>
+  <div class="pad" style="margin-top:16px"><button class="btn s">Kundenansicht anzeigen</button></div>`],
+ orga:['Organisation',`${kv([['Mitarbeiter','Mehmet'],['Abgabe','heute 17:00']])}<div class="hdr">Interne Notiz</div><div class="grp"><div class="ph">Alte Teile in den Kofferraum legen.</div></div>
+  <div class="hdr">Erinnerungen</div>${kv([['HU fällig','<span style="color:var(--orange)">09/2026</span>'],['Nächste Wartung','03/2027']])}
+  <div class="pad" style="margin-top:16px"><button class="btn s">Zeit im Kalender blockieren</button></div>`],
+ rechnung:['Rechnung',`${kv([['Bremsen VA + HA','634,00 €'],['Netto','634,00 €'],['MwSt 19 %','120,46 €'],['Anzahlung','− 200,00 €'],['Zu zahlen','<b>554,46 €</b>']])}<div class="pad cap" style="margin-top:10px">Klimaservice ist schon abgerechnet.</div><div class="pad" style="margin-top:16px"><button class="btn">Rechnung erstellen</button></div>`]
+};
+const P={
+ menu:`<button class="row ni">Auftrag duplizieren</button><button class="row ni">Termin ändern</button><button class="row ni">Kundenansicht</button><button class="row ni" style="color:var(--red)">Auftrag löschen</button>`,
+ pdf:`<button class="row ni">Kostenvoranschlag</button><button class="row ni">Auftragsbestätigung</button><button class="row ni">Werkstattbericht</button>`,
+ aw:`<p><b>${A.aw} AW gesamt</b><br>Kunde ${A.kunde}<br>FIN ${A.vin}<br>Freigegeben ${A.frei}</p>`
+};
+const ph=document.getElementById('ph'),main=document.getElementById('main');
+let v='A',tab=0;
+try{v=localStorage.getItem('mc-v')||'A'}catch(e){}
+const render=()=>{main.innerHTML=V[v](tab);document.getElementById('vdesc').textContent=DESC[v];
+ document.querySelectorAll('#vseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
+const rel=el=>{const p=ph.getBoundingClientRect(),r=el.getBoundingClientRect();return{t:r.top-p.top,l:r.left-p.left,r:p.right-r.right,b:p.bottom-r.bottom}};
+/* Karte wird Seite: clip-path von der Kachel auf den ganzen Bildschirm */
+const open=(id,src)=>{const d=D[id];if(!d)return;const r=rel(src);
+ const el=document.createElement('div');el.className='det';
+ el.innerHTML=`<div class="inner" style="opacity:0"><div class="scr"><div class="nav"><button class="nb" data-close>${I.back}Zurück</button></div><h2 class="lt">${d[0]}</h2>${d[1]}</div></div>`;
+ const cl=`inset(${r.t}px ${r.r}px ${r.b}px ${r.l}px round 20px)`;
+ el.style.clipPath=cl;ph.appendChild(el);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.clipPath='inset(0 0 0 0 round 44px)';el.firstChild.style.opacity=1}));
+ el.querySelector('[data-close]').onclick=()=>{el.classList.add('closing');el.firstChild.style.opacity=0;el.style.clipPath=cl;setTimeout(()=>el.remove(),450)}};
+/* Menü wächst aus seinem Knopf */
+const pop=(id,src)=>{const r=src.getBoundingClientRect(),p=ph.getBoundingClientRect();
+ const veil=document.createElement('div');veil.className='veil';const m=document.createElement('div');m.className='pop';m.innerHTML=P[id];
+ const up=r.top-p.top>p.height/2,right=r.left-p.left>p.width/2;
+ m.style[up?'bottom':'top']=(up?p.bottom-r.top+8:r.bottom-p.top+8)+'px';
+ m.style[right?'right':'left']=(right?p.right-r.right:Math.max(12,r.left-p.left-100))+'px';
+ m.style.transformOrigin=`${right?'right':'center'} ${up?'bottom':'top'}`;
+ ph.append(veil,m);requestAnimationFrame(()=>{veil.classList.add('on');m.classList.add('on')});
+ const close=()=>{veil.classList.remove('on');m.classList.remove('on');setTimeout(()=>{veil.remove();m.remove()},350)};
+ veil.onclick=close;m.onclick=close};
+ph.addEventListener('click',e=>{const o=e.target.closest('[data-open]'),q=e.target.closest('[data-pop]'),t=e.target.closest('[data-tab]'),mo=e.target.closest('[data-more]');
+ if(o)open(o.dataset.open,o);else if(q)pop(q.dataset.pop,q);else if(t){tab=+t.dataset.tab;render()}
+ else if(mo){const x=document.getElementById(mo.dataset.more);x.classList.toggle('open');mo.querySelector('.l span:last-child').textContent=x.classList.contains('open')?'Weniger':'Details'}});
+document.getElementById('vseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;v=b.dataset.v;tab=0;try{localStorage.setItem('mc-v',v)}catch(x){}ph.querySelectorAll('.det,.pop,.veil').forEach(x=>x.remove());render();main.scrollTop=0};
+const setT=t=>{document.documentElement.dataset.theme=t;document.querySelectorAll('#tseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))};
+document.getElementById('tseg').onclick=e=>{const b=e.target.closest('button');if(b)setT(b.dataset.t)};
+setT(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+render();
+}
+</script>
