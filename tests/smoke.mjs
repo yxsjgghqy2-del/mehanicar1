@@ -797,6 +797,17 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       S.kunden = JSON.parse(snapK); S.settings.nextKd = nk; save(); nav('planung'); return r; });
     if (Object.values(kf).some(v => !v)) errs.push('Kundenfelder: ' + JSON.stringify(kf));
   }
+  // Planung als Feed: Standard nach Termin, Sortierung umschaltbar
+  {
+    const fd = await page.evaluate(async () => {
+      const w = ms => new Promise(x => setTimeout(x, ms)); const alt = S.settings.planSort; delete S.settings.planSort; nav('planung'); await w(80);
+      const nrs = () => [...document.querySelectorAll('.fd .fd-nr')].map(e => e.textContent);
+      const r = { zeilen: document.querySelectorAll('.fd').length === S.auftraege.filter(a => a.status !== 'abgeholt').length, standard: !!document.querySelector('[data-act="plan-sort"][data-v="termin"].on') };
+      document.querySelector('[data-act="plan-sort"][data-v="nummer"]').click(); await w(80);
+      const n = nrs(); r.nummer = n.length > 1 && n.every((x, i) => !i || n[i - 1] >= x) && S.settings.planSort === 'nummer';
+      S.settings.planSort = alt; save(); nav('planung'); return r; });
+    if (Object.values(fd).some(v => !v)) errs.push('Planung-Feed: ' + JSON.stringify(fd));
+  }
   // Geräte-Abgleich: Vergleichslogik und Einschalt-Frage
   {
     const sy = await page.evaluate(async () => {

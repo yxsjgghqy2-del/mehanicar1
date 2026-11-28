@@ -2,6 +2,11 @@
 
 Neueste Einträge oben.
 
+## 28.11.2026 (Auftrag Inhaber) — 3.04 Planung als kompakter Feed
+- **Inhaber:** „Planungsseite als kompakten Feed, verschiedene Sortierungen, Standard nach Termin, Betonung auf Übersichtlichkeit.“
+- **Gebaut:** Kacheln → Feed (eine Zeile je Auftrag): Statuspunkt, 6-stellige Nummer fett, darunter Kennzeichen · Kunde · FIN (gekürzt); rechts Termin (rot bei überfällig) und AW. Sortierung als Kapseln: Termin (Standard), Nummer, Kunde, Status, AW – gemerkt in `S.settings.planSort`. Zwischenüberschriften bei Termin (Überfällig/Abholbereit/Heute/Morgen/Wochentag/Später/Ohne Termin, in Tagesgruppen nur Uhrzeit) und bei Status. Rest weiterhin unter „Übersicht & Termine“. SW v106.
+- **Test:** Smoke-Test grün, neuer Ablauf „Planung-Feed“; Screenshots hell/dunkel.
+
 ## 28.11.2026 (Auftrag Inhaber) — 3.03 Gesamt-AW als kleine Info
 - **Gebaut:** In jeder Start-Kachel unten rechts klein „4,6 AW“ (`totalAW`), im Auftragskopf in der Unterzeile („Auftrag · HU-SM 247 · 4,6 AW“). SW v105.
 - **Außerdem:** Auf Wunsch neuen Chat gestartet für Entwürfe der Auftragsseite (nur Vorschläge unter designs/, App unverändert).

@@ -382,9 +382,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.03';
+const APP_VER='3.04';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.04',d:'2026-11-28',p:['Planung als kompakter Feed: eine Zeile je Auftrag – Nummer, Kennzeichen, Kunde, Termin, AW','Sortieren nach Termin (Standard), Nummer, Kunde, Status oder AW – mit Zwischenüberschriften wie „Überfällig“, „Heute“, „Morgen“']},
  {v:'3.03',d:'2026-11-28',p:['Gesamt-AW des Auftrags als kleine Info in jeder Kachel und oben im Auftrag']},
  {v:'3.02',d:'2026-11-28',p:['Menü: Der angetippte Eintrag gleitet weich in die Überschrift der neuen Seite – bei jedem Menüpunkt']},
  {v:'3.01',d:'2026-11-28',p:['Startseite: nur noch Kacheln der aktuellen Aufträge – Auftragsnummer groß, darunter Kennzeichen, Fahrgestellnummer und Kunde','Kennzahlen und Termine eingeklappt unter „Übersicht & Termine“']},
@@ -820,6 +821,7 @@ ACT.amenu=el=>{const alt=$('#amenu');if(alt)alt.remove();const neu=(S.anfragen||
   <div class="am-ver">mehanicar · Version ${APP_VER}</div>`;
  document.body.appendChild(w);setTimeout(()=>{const b=w.querySelector('.am-x');if(b)b.focus({preventScroll:true})},60)};
 ACT['amenu-zu']=()=>amenuZu();
+ACT['plan-sort']=el=>{S.settings.planSort=el.dataset.v;save();route._keepScroll=false;render()};
 /* Menü-Eintrag morpht in den Seitentitel (Inhaber 28.11.2026: „soll sich smooth öffnen – für jede Überschrift“):
    der angetippte Text gleitet an die Stelle der großen Seitenüberschrift, die Seite blendet darunter weich ein. */
 ACT['amenu-go']=el=>{const m=$('#amenu'),v=el.dataset.v;
@@ -882,6 +884,17 @@ function planRow(a,dark){
 }
 /* Auftragsnummer kurz, 6-stellig: Jahr (2 Ziffern) + laufende Nummer (4), z. B. AU-2026-0042 → 260042 */
 const ordNr6=a=>{const m=String(a&&a.nr||'').match(/(\d{4})\D+(\d+)$/);return m?m[1].slice(2)+m[2].slice(-4).padStart(4,'0'):String(a&&a.nr||'')};
+const PLAN_SORT=[['termin','Termin'],['nummer','Nummer'],['kunde','Kunde'],['status','Status'],['aw','AW']];
+function planSortiert(l,v){const ter=a=>(a.abgabe||'9999-99-99')+' '+(a.abgabeZeit||'99:99');const kn=a=>((kunde(a.kundeId)||{}).name||'').toLowerCase();
+ const st=a=>STATI.findIndex(x=>x[0]===a.status);
+ const f={termin:(a,b)=>ter(a).localeCompare(ter(b)),nummer:(a,b)=>ordNr6(b).localeCompare(ordNr6(a)),kunde:(a,b)=>kn(a).localeCompare(kn(b),'de')||ter(a).localeCompare(ter(b)),
+  status:(a,b)=>st(a)-st(b)||ter(a).localeCompare(ter(b)),aw:(a,b)=>totalAW(b)-totalAW(a)||ter(a).localeCompare(ter(b))}[v];
+ return l.slice().sort(f)}
+/* Zwischenüberschriften nur dort, wo sie helfen: nach Termin (Überfällig/Heute/Morgen/Tag/Später) und nach Status */
+function planGruppen(l,v,t){const g=[];const add=(k,a)=>{let x=g.find(y=>y.t===k);if(!x){x={t:k,l:[]};g.push(x)}x.l.push(a)};
+ if(v==='termin'){const w=addDays(t,7);l.forEach(a=>add(!a.abgabe?'Ohne Termin':a.abgabe<t?(a.status==='fertig'?'Abholbereit':'Überfällig'):a.abgabe===t?'Heute':a.abgabe===addDays(t,1)?'Morgen':a.abgabe<=w?dLabel(a.abgabe):'Später',a));return g}
+ if(v==='status'){l.forEach(a=>add(statL(a.status)[1],a));return g}
+ return[{t:'',l}]}
 function vPlanung(){
  const t=todayISO(),now=new Date();
  const act=S.auftraege.filter(a=>a.status!=='abgeholt');
@@ -969,11 +982,20 @@ function vPlanung(){
 `;
  /* Startseite nur mit Kacheln der aktuellen Aufträge (Inhaber 28.11.2026); alles Weitere eingeklappt darunter */
  const erinnN=erinnFaellig().length;
- const kacheln=act.slice().sort((a,b)=>(a.abgabe||'9999').localeCompare(b.abgabe||'9999')||(a.abgabeZeit||'99').localeCompare(b.abgabeZeit||'99'));
- const inner=`${warnTop}${kacheln.length?`<div class="akg">${kacheln.map(a=>{const f=fzg(a.fzgId)||{},k=kunde(a.kundeId)||{},ueb=a.abgabe&&a.abgabe<t&&!['fertig'].includes(a.status);
-   return`<button class="ak" data-act="open" data-v="auftrag" data-id="${a.id}" aria-label="Auftrag ${ordNr6(a)}"><span class="ak-st" style="background:${statusDot(a)}" title="${esc(statL(a.status)[1])}"></span>
-    <b class="ak-nr num">${ordNr6(a)}</b>${totalAW(a)>0?`<span class="ak-aw num">${pct1(totalAW(a))} AW</span>`:''}<span>${esc(f.kennz||'—')}</span><span class="num">${esc(f.vin||'—')}</span><span>${esc(k.name||'—')}</span>${ueb?'<i class="ak-ueb">überfällig</i>':''}</button>`}).join('')}</div>`
-  :`<div class="card" style="padding:22px;text-align:center"><b>Keine offenen Aufträge</b></div>`}
+ /* Planung als kompakter Feed (Inhaber 28.11.2026): eine Zeile je Auftrag, Sortierung wählbar, Standard nach Termin */
+ const sortV=PLAN_SORT.some(x=>x[0]===S.settings.planSort)?S.settings.planSort:'termin';
+ const liste=planSortiert(act,sortV);
+ const zeile=a=>{const f=fzg(a.fzgId)||{},k=kunde(a.kundeId)||{},ueb=a.abgabe&&a.abgabe<t&&a.status!=='fertig',aw=totalAW(a);
+  const tagGruppe=sortV==='termin'&&a.abgabe&&a.abgabe>=t&&a.abgabe<=addDays(t,7);
+  const ter=!a.abgabe?'ohne Termin':tagGruppe?(a.abgabeZeit||'ganztags'):a.abgabe===t?(a.abgabeZeit||'heute'):dLabel(a.abgabe)+(a.abgabeZeit?' '+a.abgabeZeit:'');
+  return`<button class="fd" data-act="open" data-v="auftrag" data-id="${a.id}" aria-label="Auftrag ${ordNr6(a)}"><span class="fd-st" style="background:${statusDot(a)}" title="${esc(statL(a.status)[1])}"></span>
+   <span class="fd-a"><b class="fd-nr num">${ordNr6(a)}</b><span class="fd-s">${esc([f.kennz,k.name].filter(Boolean).join(' · ')||'—')}${f.vin?` · <span class="num">${esc(f.vin)}</span>`:''}</span></span>
+   <span class="fd-b"><b class="num${ueb?' fd-rot':''}">${esc(ter)}</b><span class="num">${aw>0?pct1(aw)+' AW':''}</span></span></button>`};
+ const gruppen=planGruppen(liste,sortV,t);
+ const feed=liste.length?`<div class="fd-sort" role="group" aria-label="Sortieren nach">${PLAN_SORT.map(([v,l])=>`<button class="pill${v===sortV?' on':''}" data-act="plan-sort" data-v="${v}" aria-pressed="${v===sortV}">${l}</button>`).join('')}</div>
+  ${gruppen.map(g=>`${g.t?`<div class="fd-h"><span>${esc(g.t)}</span><span class="num">${g.l.length}</span></div>`:''}<div class="fd-g">${g.l.map(zeile).join('')}</div>`).join('')}`
+  :`<div class="card" style="padding:22px;text-align:center"><b>Keine offenen Aufträge</b></div>`;
+ const inner=`${warnTop}${feed}
   <details class="msec ak-mehr"><summary><span class="mt">Übersicht &amp; Termine</span><span class="mm">${erinnN?erinnN+' fällig':''}</span><span class="chev"></span></summary><div class="msec-b">${detail}</div></details>`;
  return shell(inner,{title:'Planung',eyebrow:'mehanicar',side:`<span class="tag t-gray num">KW ${kw} · ${WD[now.getDay()]} <span id="clock">${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}</span></span>`});
 }
