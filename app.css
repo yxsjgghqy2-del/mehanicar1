@@ -968,7 +968,7 @@ tr.kt-auto td{background:var(--bg);color:var(--ink2);font-size:13px}
 .ls-sum-b{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}
 .ls-sum-b span{font-size:13px;color:var(--ink2)}.ls-sum-b small{font-size:11px;color:var(--ink3)}
 .ls-sum-b b{font-size:22px;font-weight:700;letter-spacing:-.01em}
-.kalk-voll .ls-sum{position:sticky;bottom:0;z-index:2}
+.kalk-voll .ls-sum{position:static}
 .ls-kat-such{position:sticky;top:0;background:var(--card);padding-bottom:8px;z-index:1}
 .ls-kat-such input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font:inherit;font-size:16px;color:var(--ink)}
 .ls-kat-it{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 12px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:inherit;color:var(--ink);cursor:pointer}

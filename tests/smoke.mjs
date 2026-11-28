@@ -490,13 +490,12 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       const pk = a.pakete[0], alt = JSON.parse(JSON.stringify(pk)); pk.entsperrt = true; pk.klass = 'tb';
       const w = () => new Promise(r => setTimeout(r, 120));
       delete calcMode[a.id]; pakOpen[a.id] = new Set([pk.id]); nav('kalk', a.id); await w();
-      const r = { bericht: !!document.querySelector('.kalk-voll .wb-pk.open'), reihenfolge: [...document.querySelectorAll('.wb-pk.open .wb-h > span:first-child')].map(e => e.textContent).join() === 'Beanstandung,Diagnose,Befund,Abhilfe,Hinweise',
+      const r = { bericht: !!document.querySelector('.kalk-voll .wb-pk.open'), reihenfolge: [...document.querySelectorAll('.wb-pk.open .wb-h > span:first-child')].map(e => e.textContent).join() === 'Kundenaussage,Diagnose,Befund,Abhilfe,Hinweise',
+        keinPruefFeld: !document.querySelector('[data-act="wb-text"][data-f="pruefung"]'), keineFsKachel: !document.querySelector('.fs-box'),
         keinWischen: document.documentElement.scrollWidth <= innerWidth + 1 };
       document.querySelector('[data-act="wb-text"][data-f="problem"]').click(); await w();
       document.getElementById('wb-t').value = 'MKL leuchtet'; document.querySelector('[data-act="wb-text-ok"]').click(); await w();
-      document.querySelector('[data-act="wb-text"][data-f="pruefung"]').click(); await w();
-      document.getElementById('wb-t').value = 'P0302'; document.querySelector('[data-act="wb-text-ok"]').click(); await w();
-      r.texte = pk.problem === 'MKL leuchtet' && pk.pruefung === 'P0302' && !!document.querySelector('.wb-sub .wb-txt');
+      r.texte = pk.problem === 'MKL leuchtet';
       document.querySelector('[data-act="ls-kat"][data-ph="diag"]').click(); await w();
       const q = document.getElementById('ls-q'); q.value = 'Zzz Diagnose'; q.dispatchEvent(new Event('input'));
       r.eigen = document.querySelector('[data-act="ls-eigen"]').dataset.bez === 'Zzz Diagnose';
@@ -592,7 +591,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       r.service = wart.spz.reset === true && (fzg(a.fzgId).naechsterService || {}).datum === '2027-10-19'; closeSheet();
       posSheet(a, pk, pf); await w(80); const ke = document.querySelector('input[data-k="kmEnde"]'); ke.value = '87460'; ke.dispatchEvent(new Event('change', { bubbles: true })); await w(80);
       r.probefahrt = pf.spz.kmEnde === 87460; closeSheet(); render(); await w();
-      r.fs = !!document.querySelector('.fs-box input[data-f="fs-del"]');
+      r.fs = !document.querySelector('.fs-box') && S.apDb.some(e => /^Fehlerspeicher/.test(e.bez));
       a.status = 'arbeit'; ACT['ord-status']({ dataset: { oid: a.id, v: 'fertig' } }); await w(350);
       r.erinnerung = /Drehmoment/.test((document.querySelector('.confirm-bg') || {}).textContent || ''); document.querySelectorAll('.confirm-bg').forEach(c => c.remove()); closeSheet();
       S.auftraege = JSON.parse(snap); save(); nav('planung'); return r; });

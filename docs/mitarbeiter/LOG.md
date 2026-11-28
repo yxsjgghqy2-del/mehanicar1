@@ -13,6 +13,11 @@ Neueste Einträge oben.
 - **Test:** Smoke-Test grün (390/1280), neuer Ablauf „Live-Pfad/Reiter“ (aufklappen, Filter, Reiter, Wunsch anlegen); Screenshots hell/dunkel/Desktop.
 - **Offen:** Ältere Verlaufseinträge haben noch keinen Namen („System“). Protokoll-Vorlagen (z. B. Bremsenprüfstand mit Feldern) wären ein nächster Schritt.
 
+## 28.11.2026 (Auftrag Inhaber) — 3.10 Bericht schlanker
+- **Inhaber:** „Kundenaussage“ statt „Was sagt der Kunde?“; kein „Was wurde geprüft?“-Bericht – Mechaniker fügt Positionen ein (z. B. „Bordnetzsystem prüfen“) und schreibt Messwerte in die Notiz darunter; Gesamtpreis nicht schwebend, sondern am Ende; Fehlerspeicher keine eigene Kachel, sondern Arbeitsposition im Problem-Ordner; „Während der Arbeit festgestellt“-Feld soll anders gelöst werden → Vorschläge schriftlich + Vorlagen im neuen Chat.
+- **Gebaut:** Überschrift/Platzhalter „Kundenaussage“ (auch Blatt + Fahrzeugannahme). Feld „Prüfung“ nur noch sichtbar, wenn alte Aufträge Text darin haben. `.ls-sum` in der Vollbild-Kalkulation nicht mehr klebend. Fehlerspeicher-Kachel (`fsHtml`) aus dem Bericht entfernt (Daten bleiben), Katalog-Eintrag „Fehlerspeicher auslesen und löschen“ (AW 0 – Inhaber trägt ein). „Während der Arbeit festgestellt“ bleibt vorerst, bis Inhaber eine Vorlage wählt. SW v112.
+- **Test:** Smoke-Test angepasst (Kundenaussage, kein Prüffeld, keine FS-Kachel) und grün.
+
 ## 28.11.2026 (Auftrag Inhaber, Screenshot) — 3.09 Summe am Ende
 - **Inhaber:** „Netto, Brutto und sowas am Ende bitte.“ → Reiter Kalkulation im Auftrag: Block „Summe“ (Netto/MwSt/Brutto/Anzahlung/Noch offen/Gewinn intern) steht jetzt unter „Pakete & Kalkulation“. SW v111.
 
