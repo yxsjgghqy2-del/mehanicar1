@@ -1,4 +1,4 @@
-const CACHE='mehanicar-v104';
+const CACHE='mehanicar-v105';
 const SHELL=['./','./index.html','./app.css','./icon.svg?v=2','./manifest.json','./apple-touch-icon.png?v=2','./icon-192.png?v=2','./icon-512.png?v=2'];
 
 self.addEventListener('install',e=>{

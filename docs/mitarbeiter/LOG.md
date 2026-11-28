@@ -2,6 +2,10 @@
 
 Neueste Einträge oben.
 
+## 28.11.2026 (Auftrag Inhaber) — 3.03 Gesamt-AW als kleine Info
+- **Gebaut:** In jeder Start-Kachel unten rechts klein „4,6 AW“ (`totalAW`), im Auftragskopf in der Unterzeile („Auftrag · HU-SM 247 · 4,6 AW“). SW v105.
+- **Außerdem:** Auf Wunsch neuen Chat gestartet für Entwürfe der Auftragsseite (nur Vorschläge unter designs/, App unverändert).
+
 ## 28.11.2026 (Auftrag Inhaber) — 3.02 Menü morpht in die Seite
 - **Inhaber:** „Wenn ich auf eine Überschrift im Menü drücke, soll die Seite sich smooth öffnen – für jede Überschrift.“
 - **Gebaut:** `amenu-go` mit View Transition: angetippter Eintrag (`mtitel`) gleitet an die Stelle der großen Seitenüberschrift, Menü blendet aus, neue Seite gleitet weich hoch (`html.vt-menue`). Gilt für alle 16 Einträge (automatisch einzeln geprüft: Ziel, Überschrift, Menü weg). Seitentitel „Terminkalender“ → „Termine“ (gleich wie im Menü). SW v104.
