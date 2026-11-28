@@ -154,11 +154,25 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .fut{color:var(--ink2);font-size:15px;padding:4px 0 16px}
 .lfoot{display:flex;justify-content:center;border-top:.5px solid var(--sep)}
 .lfoot button{min-height:44px;color:var(--tint);font-size:15px;padding:0 16px}
+.tabs4{position:sticky;top:-8px;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:20px 0 0;padding:6px 16px 8px;background:var(--bg)}
+.tabs4 button{min-height:40px;border-radius:9px;text-align:center;font-size:14px;font-weight:500;color:var(--ink2);background:var(--fill);position:relative}
+.tabs4 button[aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.pad>.btn{width:100%}
+.tabs4 button i{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.tpane{animation:tin .35s var(--ease)}
+.tpane.l{animation-name:tinl}
+@keyframes tin{from{opacity:0;transform:translateX(24px)}}
+@keyframes tinl{from{opacity:0;transform:translateX(-24px)}}
+.cbx{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ink3);display:grid;place-items:center;flex:none;transition:background .2s}
+.cbx.on{background:var(--green);border-color:var(--green);color:#fff}
+.cbx svg{width:15px;height:15px}
+.from{display:inline-block;font-size:12px;color:var(--tint)}
+[data-cl]{cursor:pointer}
 </style>
 
 <div class="ctrl">
  <h1>Auftrag mit Live-Pfad</h1>
- <p>Der Punkt, an dem gerade gearbeitet wird, pulsiert. Tippe auf den Pfad: Er klappt zur ganzen Auftragsgeschichte auf.</p>
+ <p>Der Punkt, an dem gerade gearbeitet wird, pulsiert. Tippe auf den Pfad: Er klappt zur ganzen Auftragsgeschichte auf. Darunter hat jeder seinen Reiter – die App merkt sich, welchen du zuletzt offen hattest.</p>
  <div class="seg" id="tseg"><button data-t="light">Hell</button><button data-t="dark">Dunkel</button></div>
 </div>
 <div class="phone" id="ph">
@@ -224,50 +238,56 @@ const live=()=>`<div class="live ${liveOpen?'open':''}" id="live">
   <div class="lsub">${liveOpen?'<b style="color:var(--ink);font-size:17px">Verlauf</b>':`In Arbeit seit 10:24 · Mehmet · <em>Verlauf ›</em>`}</div></button>
  <div class="lbody">${liveOpen?`<div class="fil">${FIL.map(f=>`<button data-fil="${f[0]}" aria-pressed="${fil===f[0]}">${f[1]}</button>`).join('')}</div>
   ${fil==='p'||fil==='alle'?pv():''}<div class="vt">${vt()}</div><div class="lfoot"><button data-live>Weniger</button></div>`:''}</div></div>`;
+/* Vier Reiter: jede Info hat genau einen Platz */
+const TABS=[['kalk','Kalkulation'],['werk','Werkstatt'],['ann','Annahme'],['lager','Lager']];
+let tab='kalk';try{tab=localStorage.getItem('mc-tab')||'kalk'}catch(e){}
+const g=(rows)=>`<div class="grp ni">${rows.join('')}</div>`;
+const r2=(t,s,v,opts={})=>`<${opts.open?`button data-open="${opts.open}"`:'div'} class="row ni"${opts.tog?' data-cl':''}>${opts.cb!==undefined?`<span class="cbx ${opts.cb?'on':''}">${opts.cb?I.ok:''}</span>`:''}<span class="rt"><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${v?`<span class="rv">${v}</span>`:''}${opts.open?'<span class="chev">›</span>':''}</${opts.open?'button':'div'}>`;
+const from=(w,t)=>`<span class="from">aus ${w} · ${t}</span>`;
+const add=t=>`<div class="pad" style="margin-top:12px"><button class="btn s" style="min-height:44px">+ ${t}</button></div>`;
+const TC={
+ kalk:()=>`<div class="hdr">Bremsen VA + HA · 3,4 AW</div>${g([
+   r2('Beanstandung','„Schleifgeräusch vorne beim Bremsen“'),
+   r2('Abhilfe · 4 Positionen','Scheiben + Beläge VA, Bremsen HA entlüften','589,00 €',{open:'kalk'}),
+   r2('Während der Arbeit festgestellt','Bremsschlauch HA erneuern · 0,4 AW','45,00 €')])}
+  <div class="hdr">Kundenwünsche · als AW-Position</div>${g([
+   r2('Klimaservice','Kunde per WhatsApp 12:41 · 1,2 AW','150,00 €'),
+   r2('Altteile zeigen + einpacken','Wunsch bei Annahme · 0,1 AW','ohne Berechnung')])}
+  <div class="hdr">Summe</div>${g([r2('Netto','4,7 AW','784,00 €'),r2('Brutto','MwSt 19 %','932,96 €'),r2('Noch offen','nach 200 € Anzahlung','<b style="color:var(--ink)">732,96 €</b>')])}
+  <div class="pad" style="margin-top:14px"><button class="btn" data-open="kalk">Werkstattbericht öffnen</button></div>`,
+ werk:()=>`<div class="hdr">Wünsche an die Werkstatt</div>${g([
+   r2('Altteile in den Kofferraum legen',from('Annahme','Samed 08:04'),'',{cb:false,tog:1}),
+   r2('Radio-Sender nicht verstellen',from('Annahme','Samed 08:04'),'',{cb:true,tog:1}),
+   r2('Klima gleich mit machen',from('Kunde','WhatsApp 12:41')+' · steht in der Kalkulation','',{cb:true,tog:1})])}
+  <div class="hdr">Meine Checkliste · Mehmet</div>${g([
+   r2('Probefahrt vorher','',' ',{cb:true,tog:1}),r2('Bremsflüssigkeit prüfen','',' ',{cb:true,tog:1}),r2('Radschrauben nachziehen','',' ',{cb:true,tog:1}),
+   r2('Probefahrt nachher','',' ',{cb:false,tog:1}),r2('Serviceheft eintragen','',' ',{cb:false,tog:1})])}
+  <div class="hdr">Bilder · 6</div><div class="fot"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="hdr">Protokolle</div>${g([r2('Bremsenprüfstand','VA 38 % · HA 41 % · vorher','08:45',{open:'foto'}),r2('Probefahrt vorher','Schleifen VA ab 30 km/h','08:40',{open:'foto'})])}
+  <div class="hdr">Notizen</div>${g([r2('Schraube HA links schwergängig','Mehmet · 11:20')])}
+  <div class="hdr">Arbeitszeit</div>${g([r2('Mehmet','seit 10:24 · läuft','2,8 AW')])}
+  ${add('Notiz, Foto oder Prüfpunkt')}`,
+ ann:()=>`<div class="hdr">Vereinbart mit dem Kunden</div>${g([
+   r2('Abgabe','fest zugesagt','heute 17:00'),r2('Anzahlung','bar erhalten 08:12','200,00 €'),r2('Ersatzwagen','','nein'),
+   r2('Kostenrahmen','ohne Rückfrage bis','650,00 €')])}
+  <div class="hdr">Freigaben</div>${g([r2('Bremsen 589 €','telefonisch · 10:18','<span class="chip c-g">ok</span>'),r2('Bremsschlauch 45 €','telefonisch · 10:20','<span class="chip c-g">ok</span>'),r2('Klimaservice 150 €','WhatsApp · 12:41','<span class="chip c-g">ok</span>')])}
+  <div class="hdr">Unterschriften</div>${g([r2('Auftragserteilung','08:10 · Tablet','<span class="chip c-g">✓</span>',{open:'sig'}),r2('Fahrzeugabholung','bei Rückgabe','<span class="chip c-o">fehlt</span>',{open:'sig'})])}
+  <div class="hdr">Fahrzeug bei Annahme</div>${g([r2('Kilometer','','87.450'),r2('Tank','','¾'),r2('Vorschäden','2 Fotos · Kratzer Stoßfänger hinten','',{open:'foto'})])}
+  <div class="hdr">Kunde & Dokumente</div>${g([r2(A.kunde,'Stammkunde · +49 176 23456789','',{open:'kunde'}),r2(A.fzg+' · '+A.kz,A.vin,'',{open:'fzg'}),r2('Fahrzeugschein','PDF','',{open:'check'}),r2('Kostenvoranschlag','PDF','',{open:'check'})])}`,
+ lager:()=>`<div class="hdr">Teile für diesen Auftrag</div>${g([
+   r2('Bremsscheiben Brembo (Paar)','Regal 3 / B · entnommen','<span class="chip c-g">da</span>'),
+   r2('Bremsbeläge Satz VA','bestellt bei Brembo · morgen 08:00','<span class="chip c-o">bestellt</span>'),
+   r2('Bremsschlauch HA','Regal 3 / D · entnommen','<span class="chip c-g">da</span>'),
+   r2('Kältemittel R1234yf','Werkstattbestand · 450 g','<span class="chip c-g">da</span>')])}
+  <div class="hdr">Nach dem Auftrag</div>${g([r2('Bremsbeläge VA','Bestand danach 0 · Mindestbestand 1','<span style="color:var(--red)">nachbestellen</span>'),r2('Altteile','zum Kunden (Wunsch)','')])}
+  ${add('Teil entnehmen oder bestellen')}`
+};
+const tabBadge={werk:1,lager:1};
+const tabs=()=>`<div class="tabs4" role="tablist">${TABS.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}${tabBadge[k]?'<i></i>':''}</button>`).join('')}</div>`;
+let tdir='';
 const page=()=>`${nav}<div class="hero"><div class="cap">${A.kz}</div><span class="big num" style="margin:6px 0">${A.nr}</span>
   <div class="cap">${A.fzg} · ${A.kunde} <button class="info" data-pop="aw" aria-label="Mehr Infos" style="width:22px;height:22px;font-size:13px;vertical-align:-5px;margin-left:4px">i</button></div></div>
- ${live()}<div class="hdr">Alles zum Auftrag</div>
- <div class="grp">${row('kalk','calc','Kalkulation','2 Pakete · 4,6 AW',A.netto)}${row('komm','chat','Kommunikation','1 Nachricht offen','','orange')}${row('kunde','user','Kunde & Fahrzeug',A.kunde+' · '+A.fzg)}${row('foto','cam','Fotos & Checkliste','6 Fotos','3 von 5')}${row('sig','pen','Unterschriften','','1 von 2')}${row('orga','org','Organisation','Notiz vorhanden')}</div>`;
-const kv=l=>`<div class="grp">${l.map(([k,v])=>`<div class="kv"><span>${k}</span><span class="num">${v}</span></div>`).join('')}</div>`;
-const D={
- kalk:['Kalkulation',`<div class="pad cap" style="margin-bottom:8px">Werkstattbericht wie bisher – hier nur der Einstieg.</div>
-  <div class="hdr" style="padding-top:6px">Bremsen VA + HA · 3,4 AW</div><div class="grp">
-   <div class="ph"><em>Beanstandung</em>„Schleifgeräusch vorne beim Bremsen“</div>
-   <div class="ph"><em>Diagnose</em>Probefahrt, Sichtprüfung Bremsanlage</div>
-   <div class="ph"><em>Befund</em>Scheiben + Beläge VA verschlissen, Schlauch HA porös</div>
-   <button class="ph" data-more="m1" style="width:100%"><em>Abhilfe · 4 Positionen</em><span class="l"><span>Freigegeben 589 €</span><span style="color:var(--tint)">Details</span></span></button>
-   <div class="more" id="m1">${[['Scheiben + Beläge VA wechseln','2 AW','250,00 €'],['Bremsen HA prüfen + entlüften','1 AW','125,00 €'],['Bremsscheiben Brembo','Lager','145,00 €'],['Bremsbeläge Satz VA','morgen','89,00 €']].map(x=>`<div class="ph"><span class="l"><span>${x[0]}</span><span class="num">${x[2]}</span></span><em>${x[1]}</em></div>`).join('')}</div>
-   <div class="ph"><em>Während der Arbeit festgestellt</em><span class="l"><span>Bremsschlauch HA erneuern</span><span class="num">45,00 €</span></span><span class="chip c-g" style="align-self:start;margin-top:4px">telefonisch freigegeben</span></div></div>
-  <div class="hdr">Klimaservice · 1,2 AW</div><div class="grp ni"><div class="kv"><span>Abgerechnet</span><span class="num">150,00 €</span></div></div>
-  <div class="hdr">Summe</div>${kv([['Netto',A.netto],['MwSt 19 %','148,96 €'],['Brutto',A.brutto],['Anzahlung','− 200,00 €'],['Noch offen','<b>'+A.offen+'</b>']])}
-  <div class="pad" style="margin-top:16px"><button class="btn">Kalkulation öffnen</button></div>`],
- komm:['Kommunikation',`<div class="grp"><div class="ph"><em>WhatsApp · vor 1 Std.</em>Kunde fragt, ob der Klimaservice gleich mit erledigt werden kann. Preis 150 €.<div style="display:flex;gap:8px;margin-top:10px"><button class="btn s" style="min-height:44px">Korrigieren</button><button class="btn" style="min-height:44px;background:var(--green)">Bestätigen</button></div></div></div>
-  <div class="hdr">Verlauf</div><div class="grp">${[['Anruf · heute','589 € genannt – Kunde gibt frei. Dazu Bremsschlauch HA 45 €.'],['Diagnose · heute','Scheiben und Beläge VA verschlissen, Schlauch HA porös.'],['WhatsApp · vor 2 Tagen','Termin Dienstag 08:00 bestätigt.'],['WhatsApp · vor 2 Tagen','„Schleifgeräusch vorne beim Bremsen.“']].map(x=>`<div class="ph"><em>${x[0]}</em>${x[1]}</div>`).join('')}</div>`],
- foto:['Service & Fotos',`<div class="hdr" style="padding-top:4px">Annahme</div><div class="fot"><div></div><div></div><div></div></div><div class="hdr">Paket „Bremsen VA + HA“</div><div class="fot"><div></div><div></div><div></div></div><div class="pad" style="margin-top:16px"><button class="btn s">Foto aufnehmen</button></div>`],
- check:['Checkliste',`<div class="grp ni">${[['Probefahrt vorher',1],['Bremsflüssigkeit prüfen',1],['Radschrauben nachziehen',1],['Probefahrt nachher',0],['Serviceheft eintragen',0]].map(x=>`<button class="row ni"><span class="ico" style="border-radius:50%;${x[1]?'background:var(--green);color:#fff':''}">${x[1]?I.ok:''}</span><span class="rt" style="${x[1]?'color:var(--ink2)':''}">${x[0]}</span></button>`).join('')}</div>
-  <div class="hdr">Dokumente</div>${kv([['Fahrzeugschein','PDF'],['Kostenvoranschlag','PDF']])}`],
- kunde:[A.kunde,`<div class="pad" style="margin:-4px 0 14px"><span class="chip">Stammkunde</span></div>${kv([['Telefon','+49 176 23456789'],['WhatsApp','verknüpft'],['E-Mail','a.yilmaz@mail.de'],['Adresse','Hauptstr. 12, Hanau']])}
-  <div class="hdr">Notiz</div><div class="grp"><div class="ph">Möchte alte Teile immer sehen.</div></div>
-  <div class="pad" style="display:flex;gap:10px;margin-top:16px"><button class="btn s">Anrufen</button><button class="btn s">WhatsApp</button></div>`],
- fzg:[A.kz,`<div class="pad cap" style="margin:-4px 0 14px">${A.fzg} · Baujahr 2019</div>${kv([['Fahrgestellnr.',A.vin],['km bei Annahme','87.450'],['Tank','¾'],['HU','<span class="chip c-o">09/2026 · bald</span>']])}
-  <div class="hdr">Frühere Aufträge</div>${kv([['250318 · Inspektion','03/2025'],['240871 · Reifen','10/2024']])}`],
- status:['Status',`<div class="grp ni">${['Angenommen','Diagnose','In Arbeit','Wartet auf Teile','Fertig','Abgeholt'].map(s=>`<button class="row ni"><span class="rt">${s}</span>${s===A.status?`<span style="color:var(--tint)">${I.ok.replace('<svg','<svg width="22" height="22"')}</span>`:''}</button>`).join('')}</div>
-  <div class="pad" style="margin-top:16px"><button class="btn s">Status an Kunden senden</button></div>`],
- sig:['Freigabe',`<div class="grp"><div class="ph"><em>Freigabe</em><span class="l"><span>Telefonisch · heute 10:18</span><span class="chip c-g">ok</span></span></div></div>
-  <div class="hdr">Auftragserteilung</div><div class="sig" style="border-style:solid;color:var(--ink)">✓ unterschrieben</div>
-  <div class="hdr">Fahrzeugabholung</div><div class="sig">Hier unterschreiben</div>
-  <div class="pad" style="margin-top:16px"><button class="btn s">Kundenansicht anzeigen</button></div>`],
- orga:['Organisation',`${kv([['Mitarbeiter','Mehmet'],['Abgabe','heute 17:00']])}<div class="hdr">Interne Notiz</div><div class="grp"><div class="ph">Alte Teile in den Kofferraum legen.</div></div>
-  <div class="hdr">Erinnerungen</div>${kv([['HU fällig','<span style="color:var(--orange)">09/2026</span>'],['Nächste Wartung','03/2027']])}
-  <div class="pad" style="margin-top:16px"><button class="btn s">Zeit im Kalender blockieren</button></div>`],
- rechnung:['Rechnung',`${kv([['Bremsen VA + HA','634,00 €'],['Netto','634,00 €'],['MwSt 19 %','120,46 €'],['Anzahlung','− 200,00 €'],['Zu zahlen','<b>554,46 €</b>']])}<div class="pad cap" style="margin-top:10px">Klimaservice ist schon abgerechnet.</div><div class="pad" style="margin-top:16px"><button class="btn">Rechnung erstellen</button></div>`]
-};
-const P={
- menu:`<button class="row ni">Auftrag duplizieren</button><button class="row ni">Termin ändern</button><button class="row ni">Kundenansicht</button><button class="row ni" style="color:var(--red)">Auftrag löschen</button>`,
- pdf:`<button class="row ni">Kostenvoranschlag</button><button class="row ni">Auftragsbestätigung</button><button class="row ni">Werkstattbericht</button>`,
- aw:`<p><b>${A.aw} AW gesamt</b><br>Kunde ${A.kunde}<br>FIN ${A.vin}<br>Freigegeben ${A.frei}</p>`
-};
-const ph=document.getElementById('ph'),main=document.getElementById('main');
+ ${live()}${tabs()}<div class="tpane ${tdir}" id="tp">${TC[tab]()}</div>`;
 const render=()=>{main.innerHTML=page()};
 /* Pfad klappt weich auf: Höhe von alt nach neu animieren */
 const toggleLive=()=>{const el=document.getElementById('live'),h0=el.offsetHeight;liveOpen=!liveOpen;
@@ -294,6 +314,10 @@ const pop=(id,src)=>{const r=src.getBoundingClientRect(),p=ph.getBoundingClientR
  const close=()=>{veil.classList.remove('on');m.classList.remove('on');setTimeout(()=>{veil.remove();m.remove()},350)};
  veil.onclick=close;m.onclick=close};
 ph.addEventListener('click',e=>{const lv=e.target.closest('[data-live]'),fi=e.target.closest('[data-fil]'),ev=e.target.closest('[data-ev]'),o=e.target.closest('[data-open]'),q=e.target.closest('[data-pop]'),mo=e.target.closest('[data-more]');
+ const tb=e.target.closest('[data-tab]'),cl=e.target.closest('[data-cl]');
+ if(tb){const o=TABS.findIndex(x=>x[0]===tab),n=TABS.findIndex(x=>x[0]===tb.dataset.tab);if(o===n)return;tab=tb.dataset.tab;tdir=n<o?'l':'';try{localStorage.setItem('mc-tab',tab)}catch(x){}
+  document.querySelectorAll('.tabs4 button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));const tp=document.getElementById('tp');tp.outerHTML=`<div class="tpane ${tdir}" id="tp">${TC[tab]()}</div>`;const t4=document.querySelector('.tabs4');if(main.scrollTop>t4.offsetTop)main.scrollTop=t4.offsetTop;return}
+ if(cl){const c=cl.querySelector('.cbx');c.classList.toggle('on');c.innerHTML=c.classList.contains('on')?I.ok:'';return}
  if(lv)toggleLive();else if(fi)setFil(fi.dataset.fil);else if(ev)ev.classList.toggle('open');
  else if(o)open(o.dataset.open,o);else if(q)pop(q.dataset.pop,q);
  else if(mo){const x=document.getElementById(mo.dataset.more);x.classList.toggle('open');mo.querySelector('.l span:last-child').textContent=x.classList.contains('open')?'Weniger':'Details'}});
