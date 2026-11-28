@@ -2,6 +2,11 @@
 
 Neueste Einträge oben.
 
+## 28.11.2026 (Auftrag Inhaber) — 3.01 Startseite nur Kacheln
+- **Inhaber:** „Startseite viel zu viele Details, nur in Kacheln aktuelle Aufträge. In den Kacheln Kennzeichen, Fahrgestellnummer, Kunde klein. Lieber 6-stellige Auftragsnummer groß fett.“
+- **Gebaut:** Planung = Raster aus Kacheln (alle nicht abgeholten Aufträge, nach Abgabe sortiert): `ordNr6(a)` groß (Jahr 2-stellig + laufende Nr., AU-2026-0042 → 260042), darunter klein Kennzeichen, FIN, Kunde; Statuspunkt oben rechts, „überfällig“ rot. Antippen → Karte wird Seite. Warnungen (Termin-Erinnerungen, Backup) bleiben oben sichtbar; Kennzahlen, „Jetzt wichtig“, Tageslisten eingeklappt unter „Übersicht & Termine“. 6-stellige Nummer auch im Auftragskopf, in Listen und in der Suche (auch FIN suchbar). Rechnungen/Ausdrucke unverändert (AU-…). Wisch-Knöpfe mit aria-label. SW v103.
+- **Test:** Smoke-Test grün; Screenshots hell/dunkel.
+
 ## 28.11.2026 (Auftrag Inhaber) — 3.00 Apple-Schrift überall, weniger Text
 - **Inhaber:** „Bitte für alles die Apple-Schrift benutzen und nicht mehr schreiben als nötig. Eleganter: mehr Infos auf Knopfdruck.“
 - **Gebaut:** Systemschrift (SF Pro auf iPhone/Mac) überall, auch Kalkulation und Ausdruck; Manrope nicht mehr geladen/zwischengespeichert. `hilfeEinklappen(root)` nach jedem Zeichnen und in jedem Blatt: kleine graue Erklärtexte (Absätze ab 35 Zeichen, Erklärungen in Beschriftungen ab 20/25) werden eingeklappt, ein ⓘ-Knopf zeigt sie. Nicht betroffen: Listen-/Kartenzeilen, Werte, farbige Warnungen, Knöpfe, Druck. Kopf-Unterzeile („mehanicar“, „5 gesamt“) auf Hauptseiten entfernt, Wisch-Hinweis entfernt. SW v102.

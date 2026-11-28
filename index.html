@@ -382,9 +382,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.00';
+const APP_VER='3.01';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.01',d:'2026-11-28',p:['Startseite: nur noch Kacheln der aktuellen Aufträge – Auftragsnummer groß, darunter Kennzeichen, Fahrgestellnummer und Kunde','Kennzahlen und Termine eingeklappt unter „Übersicht & Termine“']},
  {v:'3.00',d:'2026-11-28',p:['Überall die Apple-Schrift','Weniger Text: Erklärungen sind eingeklappt – auf ⓘ tippen zeigt sie']},
  {v:'2.99',d:'2026-11-28',p:['Kunden: neue Felder Anrede/Titel, Kundennummer (automatisch, steht auf der Rechnung), Zahlungsart, Kunden-Rabatt (wird bei neuen Aufträgen automatisch eingetragen), Kunde seit, Wie gekommen?, Einwilligung für Erinnerungen mit Datum']},
  {v:'2.98',d:'2026-11-28',p:['Aufteilung wie apple.com: oben Logo, Suche und Menü – das Menü öffnet sich über den ganzen Bildschirm mit großer Schrift','Die alte Leiste unten lässt sich in den Einstellungen wieder einschalten (Navigation: Leiste unten)']},
@@ -682,9 +683,9 @@ function gSucheTreffer(q){
   .map(k=>({v:'kunde',id:k.id,t:k.name,s:[k.tel,S.fahrzeuge.filter(f=>f.kundeId===k.id).map(f=>f.kennz).join(', ')].filter(Boolean).join(' · ')}));
  const fz=S.fahrzeuge.filter(f=>hit([f.kennz,f.marke,f.modell,f.vin,(kunde(f.kundeId)||{}).name]))
   .map(f=>({v:'fahrzeug',id:f.id,t:f.kennz||'Fahrzeug',s:[[f.marke,f.modell].filter(Boolean).join(' '),(kunde(f.kundeId)||{}).name].filter(Boolean).join(' · ')}));
- const au=S.auftraege.filter(a=>hit([a.nr,(kunde(a.kundeId)||{}).name,(fzg(a.fzgId)||{}).kennz,...a.pakete.map(p=>p.name)]))
+ const au=S.auftraege.filter(a=>hit([a.nr,ordNr6(a),(fzg(a.fzgId)||{}).vin,(kunde(a.kundeId)||{}).name,(fzg(a.fzgId)||{}).kennz,...a.pakete.map(p=>p.name)]))
   .sort((x,y)=>(y.annahme||'').localeCompare(x.annahme||''))
-  .map(a=>({v:'auftrag',id:a.id,t:a.nr+' · '+((fzg(a.fzgId)||{}).kennz||''),s:[(kunde(a.kundeId)||{}).name,a.pakete.map(p=>p.name).join(', '),statL(a.status)[1]].filter(Boolean).join(' · ')}));
+  .map(a=>({v:'auftrag',id:a.id,t:ordNr6(a)+' · '+((fzg(a.fzgId)||{}).kennz||''),s:[(kunde(a.kundeId)||{}).name,a.pakete.map(p=>p.name).join(', '),statL(a.status)[1]].filter(Boolean).join(' · ')}));
  const auKurz=a=>[a.nr,(fzg(a.fzgId)||{}).kennz,(kunde(a.kundeId)||{}).name].filter(Boolean).join(' · ');
  const pos=S.auftraege.flatMap(a=>a.pakete.flatMap(pk=>pk.pos.filter(p=>hit([p.bez,p.artnr,p.abhilfe])).map(p=>({v:'auftrag',id:a.id,t:p.bez,s:auKurz(a)+(posNetto(p)?' · '+fmt(posNetto(p)):'')}))));
  const re=(S.rechnungen||[]).filter(r=>{const a=auftrag(r.auftragId)||{};return hit([r.nr,(kunde(a.kundeId)||{}).name,(fzg(a.fzgId)||{}).kennz])})
@@ -855,9 +856,9 @@ function planRow(a,dark){
  const rem=remainTime(a);
  return `<div class="sw ${a.pinned?'pinned':''}" id="sw-${a.id}">
   <div class="sw-acts">
-   <button class="sw-act" style="background:#3E5A73" data-act="row-call" data-id="${a.id}">${IC.phone}Anrufen</button>
-   <button class="sw-act" style="background:#2E7650" data-act="row-done" data-id="${a.id}">${IC.check}${a.status==='fertig'?'Abgeholt':'Erledigt'}</button>
-   <button class="sw-act" style="background:#9C6420" data-act="row-pin" data-id="${a.id}">${IC.pin}${a.pinned?'Lösen':'Anpinnen'}</button>
+   <button class="sw-act" style="background:#3E5A73" data-act="row-call" data-id="${a.id}" aria-label="Anrufen">${IC.phone}Anrufen</button>
+   <button class="sw-act" style="background:#2E7650" data-act="row-done" data-id="${a.id}" aria-label="${a.status==='fertig'?'Abgeholt':'Erledigt'}">${IC.check}${a.status==='fertig'?'Abgeholt':'Erledigt'}</button>
+   <button class="sw-act" style="background:#9C6420" data-act="row-pin" data-id="${a.id}" aria-label="${a.pinned?'Lösen':'Anpinnen'}">${IC.pin}${a.pinned?'Lösen':'Anpinnen'}</button>
   </div>
   <div class="sw-row ${dark?'dark':'light'}" data-open="${a.id}">
    <span class="dot" style="background:${statusDot(a)}"></span>
@@ -869,6 +870,8 @@ function planRow(a,dark){
    </div>
   </div></div>`;
 }
+/* Auftragsnummer kurz, 6-stellig: Jahr (2 Ziffern) + laufende Nummer (4), z. B. AU-2026-0042 → 260042 */
+const ordNr6=a=>{const m=String(a&&a.nr||'').match(/(\d{4})\D+(\d+)$/);return m?m[1].slice(2)+m[2].slice(-4).padStart(4,'0'):String(a&&a.nr||'')};
 function vPlanung(){
  const t=todayISO(),now=new Date();
  const act=S.auftraege.filter(a=>a.status!=='abgeholt');
@@ -904,16 +907,18 @@ function vPlanung(){
   out.push(S.auftraege.filter(a=>a.abgabe===d).length)}return out})();
  const gestern=S.auftraege.filter(a=>a.abgabe===addDays(todayISO(),-1)).length;
  const dlt=heute.length-gestern;
- const inner=`${erinnKarte()}
+ const warnTop=`${erinnKarte()}
+  ${(()=>{const bk=bkStatus();
+   return bk.due?`<div class="warnrow" style="display:flex;align-items:center;gap:10px"><span style="flex:1">${bk.broken?bk.txt:bk.txt+' — Daten liegen nur auf diesem Gerät. Bitte jetzt sichern.'}</span>
+    <button class="btn btn-sm" style="background:var(--amber);color:#fff;flex-shrink:0;min-height:44px" data-act="${bk.broken?'sync-now':'data-export'}">${bk.broken?'Erneut sichern':'Jetzt sichern'}</button>
+    <button style="color:var(--amber);min-width:44px;min-height:44px;font-size:14px" data-act="bk-dismiss" aria-label="Erinnerung für einen Tag ausblenden">${xIco(13)}</button></div>`:''})()}
+`;
+ const detail=`
   <div class="kpis stag">
    <div class="kpi"><b class="num${heute.length>0?' hi':''}">${heute.length}</b><span>Heute</span>${dlt!==0?`<span class="ktrend ${dlt>0?'up':'dn'}">${dlt>0?'+':''}${dlt} vs. gestern</span>`:''}<div class="spark" data-spark="${spark7.join(',')}"></div></div>
    <div class="kpi"><b class="num${over>0?' lo':' ok'}">${over}</b><span>Überfällig</span><span class="ktrend ${over>0?'dn':'up'}">${over>0?'Abgabe verpasst':'alles pünktlich'}</span></div>
    <div class="kpi"><b class="num${offenCt>0?' warn':''}">${fmt(offenCt).replace(' €','')}<small style="font-size:10px;font-weight:600"> €</small></b><span>Offen</span><span class="ktrend">noch nicht abgerechnet</span></div>
    <div class="kpi">${(()=>{const avg=effs.length?Math.round(effs.reduce((a,b)=>a+b,0)/effs.length):null;return`<b class="num${avg===null?'':avg>=100?' hi':avg>=80?' ok':' lo'}">${avg!==null?avg+' %':'—'}</b>`})()}<span>Effizienz</span><span class="ktrend">AW zu Arbeitszeit</span></div></div>
-  ${(()=>{const bk=bkStatus();
-   return bk.due?`<div class="warnrow" style="display:flex;align-items:center;gap:10px"><span style="flex:1">${bk.broken?bk.txt:bk.txt+' — Daten liegen nur auf diesem Gerät. Bitte jetzt sichern.'}</span>
-    <button class="btn btn-sm" style="background:var(--amber);color:#fff;flex-shrink:0;min-height:44px" data-act="${bk.broken?'sync-now':'data-export'}">${bk.broken?'Erneut sichern':'Jetzt sichern'}</button>
-    <button style="color:var(--amber);min-width:44px;min-height:44px;font-size:14px" data-act="bk-dismiss" aria-label="Erinnerung für einen Tag ausblenden">${xIco(13)}</button></div>`:''})()}
   ${(()=>{ /* „Jetzt wichtig" — priorisierte Tagesaufgaben */
    const items=[];
    const overOrds=heute.filter(a=>a.abgabe<t&&!['fertig','abgeholt'].includes(a.status));
@@ -952,6 +957,14 @@ function vPlanung(){
   ${Object.keys(days).sort().map(d=>`<div class="day-h"><span>${dLabel(d)}</span><span>${days[d].length} Fahrzeug${days[d].length>1?'e':''}</span></div>${days[d].map(a=>planRow(a,false)).join('')}`).join('')}
   ${later.length?`<div class="day-h"><span>Später / ohne Termin</span><span>${later.length}</span></div>${later.map(a=>planRow(a,false)).join('')}`:''}
 `;
+ /* Startseite nur mit Kacheln der aktuellen Aufträge (Inhaber 28.11.2026); alles Weitere eingeklappt darunter */
+ const erinnN=erinnFaellig().length;
+ const kacheln=act.slice().sort((a,b)=>(a.abgabe||'9999').localeCompare(b.abgabe||'9999')||(a.abgabeZeit||'99').localeCompare(b.abgabeZeit||'99'));
+ const inner=`${warnTop}${kacheln.length?`<div class="akg">${kacheln.map(a=>{const f=fzg(a.fzgId)||{},k=kunde(a.kundeId)||{},ueb=a.abgabe&&a.abgabe<t&&!['fertig'].includes(a.status);
+   return`<button class="ak" data-act="open" data-v="auftrag" data-id="${a.id}" aria-label="Auftrag ${ordNr6(a)}"><span class="ak-st" style="background:${statusDot(a)}" title="${esc(statL(a.status)[1])}"></span>
+    <b class="ak-nr num">${ordNr6(a)}</b><span>${esc(f.kennz||'—')}</span><span class="num">${esc(f.vin||'—')}</span><span>${esc(k.name||'—')}</span>${ueb?'<i class="ak-ueb">überfällig</i>':''}</button>`}).join('')}</div>`
+  :`<div class="card" style="padding:22px;text-align:center"><b>Keine offenen Aufträge</b></div>`}
+  <details class="msec ak-mehr"><summary><span class="mt">Übersicht &amp; Termine</span><span class="mm">${erinnN?erinnN+' fällig':''}</span><span class="chev"></span></summary><div class="msec-b">${detail}</div></details>`;
  return shell(inner,{title:'Planung',eyebrow:'mehanicar',side:`<span class="tag t-gray num">KW ${kw} · ${WD[now.getDay()]} <span id="clock">${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}</span></span>`});
 }
 ACT['row-call']=el=>{const a=auftrag(el.dataset.id);if(!a)return;const k=kunde(a.kundeId);
@@ -976,7 +989,7 @@ function ordRow(a,strip){
  return `<div class="lrow" data-act="open" data-v="auftrag" data-id="${a.id}" ${strip?`style="box-shadow:inset 3px 0 0 ${strip}"`:''}>
   <div class="av" style="background:${sc}14;color:${sc}">${IC.car}</div>
   <div class="lt"><b>${esc(f.kennz||'—')} · ${esc((f.marke||'')+' '+(f.modell||''))}</b>
-  <span>${esc(k.name||'')} · ${a.nr}${noteFlag}</span></div>
+  <span>${esc(k.name||'')} · ${ordNr6(a)}${noteFlag}</span></div>
   <div class="lr"><b class="num">${fmt(ordNetto(a))}</b>
   <span class="ord-meta"><i class="ord-st" style="color:${sc};background:${sc}14">${sl}</i>${aw>0?`<em class="num">${pct1(aw)} AW</em>`:''}</span></div></div>`;
 }
@@ -1515,7 +1528,7 @@ function vAuftrag(id){
   <div class="kk-grid"><div>Netto<b class="num">${fmt(K.netto)}</b></div><div>MwSt ${S.settings.mwst} %<b class="num">${fmt(K.mwst)}</b></div>
    <div>Brutto<b class="num">${fmt(K.brutto)}</b></div><div class="gw${K.gewinn<0?' neg':''}">Gewinn<b class="num">${fmt(K.gewinn)}</b></div></div>
   <div class="kk-sub">${K.restAnz?`<span>Anzahlung <b class="num">− ${fmt(K.restAnz)}</b></span>`:''}<span>Noch offen <b class="num">${fmt(K.zuZahlen)}</b></span><span>Marge <b class="num">${K.marge} %</b></span></div></div>`;
- return shell(inner,{title:a.nr,eyebrow:'Auftrag · '+esc(f.kennz||''),back:1,side,bar,hideNav:true,ctx:'auftrag',kopf})+
+ return shell(inner,{title:ordNr6(a),eyebrow:'Auftrag · '+esc(f.kennz||''),back:1,side,bar,hideNav:true,ctx:'auftrag',kopf})+
   `<div class="calcbar">
    <div class="bbtns"><button class="bb bb-2nd" data-act="print-kv" data-oid="${a.id}">PDF</button>
    <button class="bb bb-main" data-act="bill-all" data-oid="${a.id}">${offen>0?'Rechnung erstellen':'Alles abgerechnet'}</button></div></div>`;
@@ -2918,7 +2931,7 @@ function vKunde(id){
   <div class="card"><div class="sec-h" style="cursor:default"><span class="t">Aufträge</span><span class="mini">${ords.length}</span></div>
    ${ords.slice(0,8).map(a=>{const f=fzg(a.fzgId)||{};const[,sl,sc]=statL(a.status);
     return `<div class="lrow" data-act="open" data-v="auftrag" data-id="${a.id}">
-    <div class="lt"><b>${a.nr} · ${esc(f.kennz||'')}</b><span>${esc(a.pakete[0]?a.pakete[0].name:'—')}</span></div>
+    <div class="lt"><b>${ordNr6(a)} · ${esc(f.kennz||'')}</b><span>${esc(a.pakete[0]?a.pakete[0].name:'—')}</span></div>
     <div class="lr"><b class="num">${fmt(ordNetto(a))}</b><span style="color:${sc};font-weight:700">${sl}</span></div></div>`}).join('')||'<div style="padding:0 15px 14px;font-size:12px;color:var(--ink3)">Keine Aufträge</div>'}</div>
   <div class="row2"><button class="btn btn-2nd" data-act="kunde-edit" data-id="${k.id}">Bearbeiten</button>
    <button class="btn btn-danger" data-act="kunde-del" data-id="${k.id}">Löschen</button></div></div>`;
@@ -3015,7 +3028,7 @@ function vFahrzeug(id){
    ${f.notiz?`<div class="kv"><span class="k">Notiz</span><span class="v">${esc(f.notiz)}</span></div>`:''}</div>
   <div class="card"><div class="sec-h" style="cursor:default"><span class="t">Historie</span><span class="mini">${ords.length} Aufträge</span></div>
    ${ords.map(a=>{const[,sl,sc]=statL(a.status);const aktiv=['offen','arbeit','teile','teileda','fertig'].includes(a.status);return `<div class="lrow" data-act="open" data-v="auftrag" data-id="${a.id}">
-    <div class="lt"><b>${a.nr} · ${dLabel(a.annahme)}</b>
+    <div class="lt"><b>${ordNr6(a)} · ${dLabel(a.annahme)}</b>
      <span>${esc(a.pakete.map(p=>p.name).join(', ')||'—')}</span>
      ${aktiv?`<span style="display:flex;align-items:center;gap:5px;margin-top:3px"><span class="tag t-gray" data-act="buehne-pick" data-id="${a.id}" style="cursor:pointer">Bühne ${a.buehne||'—'}</span></span>`:''}
     </div>

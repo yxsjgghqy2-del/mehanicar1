@@ -1354,3 +1354,12 @@ body.ios:not(.r-kalk) .hdr.hdr-ap~.fab,body.ios:not(.r-kalk) .fab{bottom:calc(20
 .hilfe-txt:not([hidden]){animation:fadeIn .2s ease}
 span.hilfe-txt:not([hidden]){display:block;margin-top:2px}
 .hilfe-i{margin:-6px 0 -6px -8px}
+/* Startseite: Kacheln der aktuellen Aufträge */
+.akg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:16px}
+.ak{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--card);border-radius:14px;padding:14px 14px 13px;min-height:118px;color:var(--ink);font:inherit;overflow:hidden}
+.ak:active{opacity:.6}
+.ak-nr{font-size:26px;font-weight:700;letter-spacing:-.4px;line-height:1.1;margin-bottom:8px}
+.ak span{font-size:12px;color:var(--ink2);line-height:1.35;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ak-st{position:absolute;top:14px;right:14px;width:8px;height:8px;border-radius:50%}
+.ak-ueb{font-style:normal;font-size:11px;font-weight:600;color:var(--red);margin-top:4px}
+.ak-mehr{margin-top:4px}
