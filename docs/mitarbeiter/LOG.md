@@ -2,6 +2,11 @@
 
 Neueste Einträge oben.
 
+## 28.11.2026 (Auftrag Inhaber) — 3.02 Menü morpht in die Seite
+- **Inhaber:** „Wenn ich auf eine Überschrift im Menü drücke, soll die Seite sich smooth öffnen – für jede Überschrift.“
+- **Gebaut:** `amenu-go` mit View Transition: angetippter Eintrag (`mtitel`) gleitet an die Stelle der großen Seitenüberschrift, Menü blendet aus, neue Seite gleitet weich hoch (`html.vt-menue`). Gilt für alle 16 Einträge (automatisch einzeln geprüft: Ziel, Überschrift, Menü weg). Seitentitel „Terminkalender“ → „Termine“ (gleich wie im Menü). SW v104.
+- **Test:** Smoke-Test grün; Einzelbilder geprüft.
+
 ## 28.11.2026 (Auftrag Inhaber) — 3.01 Startseite nur Kacheln
 - **Inhaber:** „Startseite viel zu viele Details, nur in Kacheln aktuelle Aufträge. In den Kacheln Kennzeichen, Fahrgestellnummer, Kunde klein. Lieber 6-stellige Auftragsnummer groß fett.“
 - **Gebaut:** Planung = Raster aus Kacheln (alle nicht abgeholten Aufträge, nach Abgabe sortiert): `ordNr6(a)` groß (Jahr 2-stellig + laufende Nr., AU-2026-0042 → 260042), darunter klein Kennzeichen, FIN, Kunde; Statuspunkt oben rechts, „überfällig“ rot. Antippen → Karte wird Seite. Warnungen (Termin-Erinnerungen, Backup) bleiben oben sichtbar; Kennzahlen, „Jetzt wichtig“, Tageslisten eingeklappt unter „Übersicht & Termine“. 6-stellige Nummer auch im Auftragskopf, in Listen und in der Suche (auch FIN suchbar). Rechnungen/Ausdrucke unverändert (AU-…). Wisch-Knöpfe mit aria-label. SW v103.

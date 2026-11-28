@@ -382,9 +382,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.01';
+const APP_VER='3.02';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.02',d:'2026-11-28',p:['Menü: Der angetippte Eintrag gleitet weich in die Überschrift der neuen Seite – bei jedem Menüpunkt']},
  {v:'3.01',d:'2026-11-28',p:['Startseite: nur noch Kacheln der aktuellen Aufträge – Auftragsnummer groß, darunter Kennzeichen, Fahrgestellnummer und Kunde','Kennzahlen und Termine eingeklappt unter „Übersicht & Termine“']},
  {v:'3.00',d:'2026-11-28',p:['Überall die Apple-Schrift','Weniger Text: Erklärungen sind eingeklappt – auf ⓘ tippen zeigt sie']},
  {v:'2.99',d:'2026-11-28',p:['Kunden: neue Felder Anrede/Titel, Kundennummer (automatisch, steht auf der Rechnung), Zahlungsart, Kunden-Rabatt (wird bei neuen Aufträgen automatisch eingetragen), Kunde seit, Wie gekommen?, Einwilligung für Erinnerungen mit Datum']},
@@ -818,7 +819,15 @@ ACT.amenu=el=>{const alt=$('#amenu');if(alt)alt.remove();const neu=(S.anfragen||
   <div class="am-ver">mehanicar · Version ${APP_VER}</div>`;
  document.body.appendChild(w);setTimeout(()=>{const b=w.querySelector('.am-x');if(b)b.focus({preventScroll:true})},60)};
 ACT['amenu-zu']=()=>amenuZu();
-ACT['amenu-go']=el=>{const m=$('#amenu');if(m)m.remove();nav(el.dataset.v)};
+/* Menü-Eintrag morpht in den Seitentitel (Inhaber 28.11.2026: „soll sich smooth öffnen – für jede Überschrift“):
+   der angetippte Text gleitet an die Stelle der großen Seitenüberschrift, die Seite blendet darunter weich ein. */
+ACT['amenu-go']=el=>{const m=$('#amenu'),v=el.dataset.v;
+ if(!m||!uebergangAn()){if(m)m.remove();nav(v);return}
+ const txt=el.firstChild&&el.firstChild.nodeType===3?el:el;txt.style.viewTransitionName='mtitel';
+ const h=document.documentElement;h.classList.add('vt-menue');let ziel=null;
+ try{const t=document.startViewTransition(()=>{m.remove();nav(v);ziel=document.querySelector('.hdr h1');if(ziel)ziel.style.viewTransitionName='mtitel'});
+  t.finished.finally(()=>{if(ziel)ziel.style.viewTransitionName='';h.classList.remove('vt-menue')})}
+ catch(e){h.classList.remove('vt-menue');if(m.isConnected)m.remove();nav(v)}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#amenu'))amenuZu()});
 ACT['gsuche-zu']=()=>closeSuche(true);
 ACT['gs-bestell']=el=>{const l=lagerT(el.dataset.id);if(!l)return;const menge=gsBestellMenge(l);
@@ -4877,7 +4886,7 @@ function vTermine(){
     <button class="icon-btn" data-act="buchen-link-share" style="flex-shrink:0" title="Link teilen"><span style="width:17px;height:17px;display:block">${IC.share.replace('<svg ','<svg style="stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:100%;height:100%" ')}</span></button></div>
    <p>Kunden öffnen diesen Link im Browser. Terminwünsche landen als Anfrage bei Ihnen – bestätigt wird erst von Ihnen.</p>
   </div>`;
- return shell(erinnKarte()+inner,{title:'Terminkalender',eyebrow:'Wochenplanung',back:1})+`<button class="fab" data-act="termin-new" aria-label="Neuer Termin">+</button>`;
+ return shell(erinnKarte()+inner,{title:'Termine',eyebrow:'Wochenplanung',back:1})+`<button class="fab" data-act="termin-new" aria-label="Neuer Termin">+</button>`;
 }
 /* KP1: Termin aus Online-Anfrage bestätigen, Kunde benachrichtigen (E-Mail / sonst Anruf, SMS, WhatsApp), Erinnerungen x Tage vorher */
 const wtag=d=>new Date(d+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'});
