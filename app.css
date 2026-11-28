@@ -1455,10 +1455,10 @@ html.vt-menue::view-transition-new(root){animation:vtHoch .42s cubic-bezier(.32,
 .ltag.l-f{color:var(--green)}.ltag.l-p{color:var(--ink)}
 .lfut{font-size:13px;color:var(--ink3);padding:3px 0 14px}
 .lzu{display:block;width:100%;min-height:44px;border-top:1px solid var(--line2);color:var(--blue);font-weight:600;font-size:13.5px;text-align:center}
-.atabs{position:sticky;top:-22px;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 -18px 12px;padding:8px 18px;background:var(--bg)}
-.atabs button{position:relative;min-height:42px;border-radius:11px;font-size:13px;font-weight:600;color:var(--ink2);background:var(--card);border:1px solid var(--line);text-align:center;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.atabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
-.atabs .adot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--amber)}
+.atabs{position:sticky;top:-22px;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:0 -18px 6px;padding:8px 18px 10px;background:var(--bg)}
+.atabs button{position:relative;min-height:44px;border-radius:10px;font-size:13.5px;font-weight:500;color:var(--ink);background:rgba(120,120,128,.12);text-align:center;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.atabs button[aria-selected=true]{background:var(--ink);color:var(--card);font-weight:650}
+.atabs .adot{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--amber)}
 .apane.ain{animation:apIn .32s var(--ease)}
 @keyframes apIn{from{opacity:0;transform:translateY(6px)}}
 .wu-von{display:block;font-size:11px;color:var(--ink3);margin-top:2px}
@@ -1473,3 +1473,49 @@ html.vt-menue::view-transition-new(root){animation:vtHoch .42s cubic-bezier(.32,
 .miss>.ldot{background:var(--card);border-color:var(--amber);border-style:dashed}
 .lpfad>span.miss{color:var(--amber);font-weight:600}
 .lst.miss::before{background:var(--ink)}
+
+/* ---- 3.07: Auftragsseite wie Vorlage (designs/auftrag-live.html) ---- */
+body.r-auftrag .hdr.ctx-auftrag{background:var(--bg)!important;border-bottom:1px solid transparent;backdrop-filter:none}
+body.r-auftrag .hdr.ctx-auftrag.hmin{border-bottom-color:var(--line)}
+body.r-auftrag .hdr.ctx-auftrag .eyebrow{display:none}
+body.r-auftrag .hdr.ctx-auftrag h1{opacity:0;font-size:17px;transition:opacity .2s}
+body.r-auftrag .hdr.ctx-auftrag.hmin h1{opacity:1}
+body.r-auftrag .hdr.ctx-auftrag .back-btn{background:transparent;border-color:transparent}
+.ahero{text-align:center;padding:2px 0 6px}
+.ah-k{font-size:13px;color:var(--ink2)}
+.ah-nr{font-size:clamp(52px,16vw,64px);font-weight:800;letter-spacing:-.04em;line-height:1;margin:6px 0 6px}
+.ah-s{display:flex;justify-content:center;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}
+.ah-i{position:relative;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);font-size:12px;font-weight:700;display:inline-grid;place-items:center;flex-shrink:0}
+.ah-i::after{content:"";position:absolute;inset:-11px}
+.ah-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
+.ah-more>div{overflow:hidden;min-height:0}
+.ahero.open .ah-more{grid-template-rows:1fr}
+.ah-g{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:14px;overflow:hidden;margin-top:12px;text-align:left}
+.ah-g>div{background:var(--card);padding:9px 12px;font-size:14px;min-width:0;overflow-wrap:anywhere}
+.ah-g small{display:block;font-size:11.5px;color:var(--ink3)}
+.live{border:0;border-radius:20px;margin:14px 0 12px}
+.lctl{justify-content:flex-start;padding:0 14px 12px}
+.lctl-l{font-size:13px;color:var(--ink2);margin-right:auto}
+.live.open .lctl{margin-bottom:12px}
+.lwarn{display:block;width:100%;min-height:44px;border-top:1px solid var(--line2);font-size:13px;font-weight:600;color:var(--amber);text-align:center}
+.live.open .lwarn{display:none}
+.ahdr{font-size:13px;color:var(--ink2);padding:14px 4px 7px}
+.ksum{background:var(--card);border-radius:12px;overflow:hidden}
+.ks-r{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;padding:0 16px;font-size:15px}
+.ks-r+.ks-r{border-top:1px solid var(--line2)}
+.ks-r span{color:var(--ink2)}
+.ks-r b{font-weight:500}
+.ks-pay b{font-weight:750}
+.ks-int span,.ks-int b{font-size:13px;color:var(--ink3)}
+.ks-int b.neg{color:var(--red)}
+body.r-auftrag .apane .sec{background:none;border:0;border-radius:0;margin:0;overflow:visible;box-shadow:none}
+body.r-auftrag .apane .sec-h{padding:14px 4px 7px;min-height:44px;align-items:flex-end}
+body.r-auftrag .apane .sec-h .t{font-size:13px;font-weight:500;color:var(--ink2)}
+body.r-auftrag .apane .sec-h .t::before{display:none}
+body.r-auftrag .apane .sec-b{background:var(--card);border-radius:12px}
+body.r-auftrag .apane .sec:not(.open)>.sec-b{background:none}
+body.r-auftrag .apane .sec-in{padding:6px 16px 14px}
+body.r-auftrag .apane .cb{border-radius:50%}
+body.r-auftrag .apane .dl-card{margin:12px 0 0}
+body.r-auftrag .apane .sec:not(.open)>.sec-h{background:var(--card);border-radius:12px;padding:0 14px;align-items:center;margin-top:8px;min-height:50px}
+body.r-auftrag .apane .sec:not(.open)>.sec-h .t{font-size:15px;color:var(--ink)}

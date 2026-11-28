@@ -547,7 +547,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
     const snapA = await page.evaluate(() => JSON.stringify(S.auftraege));
     const oid = await page.evaluate(async () => { const a = S.auftraege.find(o => o.status !== 'abgeholt'); delete a.dlg; nav('auftrag', a.id); await new Promise(r => setTimeout(r, 100)); return a.id; });
     const an = { karte: await page.evaluate(() => !!document.querySelector('.dl-card.start')) };
-    await page.click('.dl-card.start'); await page.waitForTimeout(150);
+    await page.evaluate(() => { const t = document.querySelector('[data-act="auf-tab"][data-t="ann"]'); if (t) t.click(); }); await page.click('.dl-card.start'); await page.waitForTimeout(150);
     an.ansicht = await page.evaluate(() => route.v === 'annahme' && document.querySelectorAll('.dl-it').length > 30 && !!document.querySelector('.dl-ta').value.length >= 0);
     await page.click('[data-act="dlg-v"][data-i="bb-h"][data-v="0"]'); await page.waitForTimeout(80);
     await page.click('[data-act="dlg-v"][data-i="oel"][data-v="1"]'); await page.waitForTimeout(80);
@@ -566,7 +566,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
         keinePreise: !!cp && !cp.pos.some(x => x.typ === 'arbeit' || x.typ === 'teil'), problem: !!tb && tb.problem === 'MKL leuchtet' && tb.frei && tb.frei.diag.ct === 50000 && a.pakete.some(p => p.klass === 'zl' && p.name === 'Batterietest' && !p.pos.length), karteOk: !!document.querySelector('.dl-card.ok'), druck: (() => { const h = dlgDruckHtml(a); return /Prüfprotokoll/.test(h) && /Bremsbeläge hinten/.test(h) && /n\.i\.O\./.test(h) && /2 mm/.test(h); })() }; }, oid));
     await page.evaluate(oid => { const a = auftrag(oid); a.dlg = { skip: Date.now(), chk: {}, f4: {}, zus: {} }; save(); render(); }, oid);
     an.rot = await page.evaluate(() => !!document.querySelector('.dl-card.rot'));
-    await page.evaluate(s => { S.auftraege = JSON.parse(s); save(); nav('planung'); }, snapA);
+    await page.evaluate(s => { S.auftraege = JSON.parse(s); save(); aufTab = 'kalk'; try { localStorage.setItem('mc-auftab', 'kalk'); } catch (e) {} nav('planung'); }, snapA);
     if (Object.values(an).some(v => !v)) errs.push('Annahme: ' + JSON.stringify(an));
   }
   // KP3 Teil 2: eine Rad-Position + Abschluss-Liste, Probefahrt, Service-Reset + nächster Service, Fehlerspeicher
@@ -893,7 +893,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
     await page.evaluate(() => ACT['kunde-edit']({ dataset: {} })); await page.waitForTimeout(100);
     await a11y(page, errs, 'kunden-maske'); await page.evaluate(() => closeSheet());
     // Kalk-Kopf: muss da sein und Brutto wie die Engine zeigen
-    const kk = await page.evaluate(id => { const el = document.querySelector('.apane[data-pane="kalk"] .kkopf'); const a = auftrag(id);
+    const kk = await page.evaluate(id => { const el = document.querySelector('.apane[data-pane="kalk"] .ksum'); const a = auftrag(id);
       return el ? el.innerText.includes(fmt(ordBrutto(a))) : null; }, aid);
     if (kk !== true) errs.push('Kalk-Kopf fehlt oder Brutto falsch: ' + kk);
     if (shotDir) await page.screenshot({ path: `${shotDir}/auftrag-${w}.png` });
@@ -910,7 +910,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
     await page.click('[data-act="orab-q"][data-r="10"]', { timeout: 2000 }).catch(() => errs.push('Rabatt-Knopf 10 % fehlt'));
     await page.waitForTimeout(120);
     const rq = await page.evaluate(id => { const a = auftrag(id), K = ordKalk(a);
-      return K.rabOrd === Math.round(ordSub(a) * 10 / 100) && document.querySelector('.apane[data-pane="kalk"] .kkopf').innerText.includes(fmt(K.brutto)); }, aid);
+      return K.rabOrd === Math.round(ordSub(a) * 10 / 100) && document.querySelector('.apane[data-pane="kalk"] .ksum').innerText.includes(fmt(K.brutto)); }, aid);
     if (!rq) errs.push('Rabatt 10 % rechnet falsch');
     if (shotDir && w === 390) { await page.evaluate(() => { applyTheme('light'); document.querySelector('.krab').scrollIntoView({ block: 'center' }); });
       await page.screenshot({ path: `${shotDir}/rabatt-hell-${w}.png` }); await page.evaluate(() => applyTheme(S.settings.theme)); }
