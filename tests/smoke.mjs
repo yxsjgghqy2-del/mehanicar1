@@ -769,6 +769,18 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       nav('planung'); return r; });
     if (Object.values(oe).some(v => !v)) errs.push('Öffnungszeiten: ' + JSON.stringify(oe));
   }
+  // Menü oben wie apple.com: öffnen, Eintrag wählen, Leiste unten umschaltbar
+  {
+    const am = await page.evaluate(async () => {
+      const w = ms => new Promise(x => setTimeout(x, ms)); S.settings.layout = 'apple'; nav('planung'); await w(80);
+      const r = { leiste: !!document.querySelector('.abar') && !document.querySelector('.nav') };
+      document.querySelector('.ab-menu').click(); await w(80); r.offen = !!document.getElementById('amenu');
+      const b = document.querySelector('#amenu [data-v="auftraege"]'); if (b) b.click(); await w(80);
+      r.ziel = route.v === 'auftraege' && !document.getElementById('amenu');
+      S.settings.layout = 'tabs'; render(); await w(40); r.tabs = !!document.querySelector('.nav') && !document.querySelector('.abar');
+      S.settings.layout = 'apple'; nav('planung'); return r; });
+    if (Object.values(am).some(v => !v)) errs.push('Menü oben: ' + JSON.stringify(am));
+  }
   // Geräte-Abgleich: Vergleichslogik und Einschalt-Frage
   {
     const sy = await page.evaluate(async () => {

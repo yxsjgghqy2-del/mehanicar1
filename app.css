@@ -1315,3 +1315,37 @@ body.ios:not(.r-kalk) .oe-tage label:has(input:focus-visible){box-shadow:0 0 0 2
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 html.vt-zurueck::view-transition-old(karte){animation:vtAus .32s ease both}
 html.vt-zurueck::view-transition-new(karte){animation:vtEin .16s ease .26s both}
+/* ============ Aufteilung wie apple.com (Handy) – Inhaber 28.11.2026 ============ */
+.abar{display:flex;align-items:center;gap:4px;padding:calc(var(--sat) + 2px) 8px 2px 12px;min-height:calc(var(--sat) + 48px);background:var(--bg);flex-shrink:0;z-index:31}
+.ab-sp{flex:1}
+.ab-logo{width:44px;height:44px;display:grid;place-items:center;border-radius:10px}
+.ab-logo svg{width:28px;height:28px;fill:var(--ink)}
+.ab-logo .wr-cut{fill:var(--bg)}
+.ab-btn{position:relative;width:44px;height:44px;display:grid;place-items:center;color:var(--ink);border-radius:10px}
+.ab-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.ab-btn:active,.ab-logo:active{opacity:.5}
+.ab-burger{position:relative;width:20px;height:9px;border-top:1.6px solid currentColor;border-bottom:1.6px solid currentColor}
+.ab-menu .nav-badge{position:absolute;top:9px;right:8px}
+body.ios .hdr.hdr-ap{padding-top:4px!important}
+body.ios .hdr.hdr-ap.hmin{padding-top:4px!important}
+body.ios:not(.r-kalk) .hdr.hdr-ap~.main{padding-bottom:calc(40px + var(--sab))}
+body.ios:not(.r-kalk) .hdr.hdr-ap~.fab,body.ios:not(.r-kalk) .fab{bottom:calc(20px + var(--sab))}
+/* Menü über den ganzen Bildschirm: große fette Einträge, Nebenpunkte kleiner darunter */
+.amenu{position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 2px) 0 calc(var(--sab) + 30px);
+ font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',system-ui,sans-serif}
+.am-top{display:flex;justify-content:flex-end;padding:0 8px;min-height:48px;align-items:center}
+.am-x svg{width:18px;height:18px}
+.am-list,.am-list2{display:flex;flex-direction:column;padding:6px 40px 0}
+.am-a{text-align:left;font-size:28px;font-weight:600;letter-spacing:-.4px;line-height:1.1;padding:9px 0;color:var(--ink);opacity:.92;min-height:48px}
+.am-a.on{opacity:1;color:var(--blue)}
+.am-list2{padding-top:26px}
+.am-b{text-align:left;font-size:17px;font-weight:500;color:var(--ink2);padding:9px 0;min-height:44px}
+.am-b.on{color:var(--blue)}
+.am-n{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--red);color:var(--card);font-size:13px;font-weight:700;vertical-align:middle;margin-left:6px}
+.am-ver{padding:26px 40px 0;font-size:12px;color:var(--ink3)}
+.amenu .am-a,.amenu .am-b{animation:amIn .42s cubic-bezier(.32,.72,0,1) both;animation-delay:calc(var(--i) * 22ms + 60ms)}
+@keyframes amIn{from{opacity:0;transform:translateY(-8px)}}
+.amenu.vom-knopf{animation:gsAuf .38s cubic-bezier(.32,.72,0,1) both}
+.amenu.zu{animation:gsZu .24s cubic-bezier(.4,0,1,1) both}
+.amenu.zu .am-a,.amenu.zu .am-b{animation:none}
+@media (prefers-reduced-motion:reduce){.amenu,.amenu .am-a,.amenu .am-b{animation:none!important}}
