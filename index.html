@@ -178,7 +178,15 @@ function seed(){
   kunden:K,fahrzeuge:F,lager:L,auftraege:A,rechnungen:[],anfragen:Q,radarDone:{},bestellungen:[],kampagnen:[],mitarbeiter:[{id:'m1',name:'Samed',kuerzel:'SM',farbe:'#3E5A73',aktiv:true}],termine:[],krankmeldungen:[],urlaub:[],meta:{changes:0,lastBackup:null}};
 }
 /* Kunden-Normalisierung: name → vorname/nachname/firma, adresse → strasse/plz/ort */
+/* Zusätzliche Kundenfelder (Inhaber 28.11.2026): Anrede/Titel, Kunde seit/Herkunft, Kundennummer, Zahlungsart & Rabatt, Werbe-Einwilligung */
+const ANREDEN=['','Herr','Frau','Firma','Divers'];
+const HERKUNFT=['','Empfehlung','Google','Instagram','Facebook','WhatsApp','Laufkundschaft','Werbung','Sonstiges'];
+const ZAHLART=['','Bar','EC-/Kreditkarte','Überweisung','PayPal','Rechnung (Firma)'];
+const kdNrTxt=k=>k&&k.kdNr?'KD-'+String(k.kdNr).padStart(4,'0'):'';
 function kunNorm(){
+ /* Kundennummer: fortlaufend in der Reihenfolge des Anlegens, einmal vergeben nie geändert */
+ if(S.settings){let n=S.settings.nextKd||1;(S.kunden||[]).slice().sort((a,b)=>(a.created||0)-(b.created||0)).forEach(k=>{if(!k.kdNr){while((S.kunden||[]).some(x=>x.kdNr===n))n++;k.kdNr=n++}});
+  S.settings.nextKd=Math.max(n,1+Math.max(0,...(S.kunden||[]).map(k=>k.kdNr||0)))}
  (S.kunden||[]).forEach(k=>{
   if(k.vorname===undefined){
    const nm=(k.name||'').trim();
@@ -374,9 +382,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='2.98';
+const APP_VER='2.99';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'2.99',d:'2026-11-28',p:['Kunden: neue Felder Anrede/Titel, Kundennummer (automatisch, steht auf der Rechnung), Zahlungsart, Kunden-Rabatt (wird bei neuen Aufträgen automatisch eingetragen), Kunde seit, Wie gekommen?, Einwilligung für Erinnerungen mit Datum']},
  {v:'2.98',d:'2026-11-28',p:['Aufteilung wie apple.com: oben Logo, Suche und Menü – das Menü öffnet sich über den ganzen Bildschirm mit großer Schrift','Die alte Leiste unten lässt sich in den Einstellungen wieder einschalten (Navigation: Leiste unten)']},
  {v:'2.97',d:'2026-11-15',p:['Bewegung statt Schnitt: Die angetippte Karte wird zur Seite, „Zurück“ bringt sie an ihren Platz zurück','Die Suche öffnet sich aus der Lupe heraus']},
  {v:'2.96',d:'2026-10-27',p:['Fehler behoben: Öffnungszeiten waren bei neuem Start leer (alle Wochentage aus); Antippen eines Tages konnte einen Fehler auslösen','Wochentage in den Einstellungen als iPhone-Knöpfe']},
@@ -1153,7 +1162,7 @@ function ordCreateFinish(kid,fid){
  const y=new Date().getFullYear();
  const a={id:'a'+uid(),nr:'AU-'+y+'-'+String(S.settings.nextAu++).padStart(4,'0'),kundeId:kid||null,fzgId:fid||null,status:'offen',statusTxt:'',
   annahme:todayISO(),abgabe:$('#no-d').value||todayISO(),abgabeZeit:$('#no-z').value||'',kmAn:null,kmAb:null,tank:'50',
-  anzahlungCt:0,rabatt:{typ:'eur',wert:0},awCt:null,awTeiler:null,freigabe:null,pakete:[],
+  anzahlungCt:0,rabatt:(()=>{const kk=kid&&kunde(kid);return kk&&kk.rabattPct>0?{typ:'pct',wert:kk.rabattPct}:{typ:'eur',wert:0}})(),awCt:null,awTeiler:null,freigabe:null,pakete:[],
   komm:[{id:'m'+uid(),kanal:'sys',ts:Date.now(),txt:'Auftrag angelegt.',preisCt:null,vorherCt:null,nachherCt:null,bezug:null,status:'best',orig:null}],
   fotos:[],check:[],docs:[],zeiten:[],timerStart:null,
   notiz:'',erinnerung:'',erinnerungDat:null,sig:null,sig2:null,pinned:false,created:Date.now()};
@@ -2695,7 +2704,7 @@ function buildInvoiceHtml(a,pakIds,reNr,kva){
     ${kva?`Datum: ${new Date(kva.ts).toLocaleDateString('de-DE')}<br><b style="color:#111">Gültig bis: ${new Date(kva.bis+'T00:00').toLocaleDateString('de-DE')}</b><br>`:`Rechnungsdatum: ${new Date().toLocaleDateString('de-DE')}<br>Leistungsdatum: ${new Date((a.abgabe||todayISO())+'T00:00').toLocaleDateString('de-DE')}<br>`}Auftrag: ${a.nr}<br>Fahrzeug: ${esc(f.kennz||'')} · ${esc((f.marke||'')+' '+(f.modell||''))}<br>
     ${a.kmAn!=null?'KM: '+a.kmAn.toLocaleString('de-DE'):''}</div></div>
   <div class="small" style="margin-bottom:4px">Kunde</div>
-  <div><b>${esc(k.name||'')}</b>${k.ansprechpartner?'<br>z. Hd. '+esc(k.ansprechpartner):''}<br><span class="small">${esc(k.adresse||'')}${k.ustid?'<br>USt-IdNr.: '+esc(k.ustid):''}</span></div>
+  <div>${k.anrede&&k.anrede!=='Firma'&&k.anrede!=='Divers'?'<span class="small">'+esc(k.anrede)+'</span><br>':''}<b>${esc([k.titel,k.name].filter(Boolean).join(' '))}</b>${k.ansprechpartner?'<br>z. Hd. '+esc(k.ansprechpartner):''}${k.kdNr?'<br><span class="small">Kundennr.: '+kdNrTxt(k)+'</span>':''}<br><span class="small">${esc(k.adresse||'')}${k.ustid?'<br>USt-IdNr.: '+esc(k.ustid):''}</span></div>
   <table><tr><th>Position</th><th class="tr">Menge</th><th class="tr">Einzel</th><th class="tr">Gesamt</th></tr>${rows}</table>
   <div class="tots">
    ${ordRabAnteil?`<div><span>Rabatt Auftrag</span><span>– ${fmt(ordRabAnteil)}</span></div>`:''}
@@ -2866,6 +2875,8 @@ function vKunde(id){
  const umsatz=S.rechnungen.filter(r=>{const a=auftrag(r.auftragId);return a&&a.kundeId===k.id}).reduce((s,r)=>s+r.bruttoCt,0);
  const inner=`<div class="stag">
   <div class="card" style="padding:15px">
+   ${k.kdNr?`<div class="kv"><span class="k">Kundennummer</span><span class="v num">${kdNrTxt(k)}</span></div>`:''}
+   ${k.anrede||k.titel?`<div class="kv"><span class="k">Anrede</span><span class="v">${esc([k.anrede,k.titel].filter(Boolean).join(' '))}</span></div>`:''}
    ${k.firma&&k.firma!==k.name?`<div class="kv"><span class="k">Firma</span><span class="v">${esc(k.firma)}</span></div>`:''}
    ${k.ansprechpartner?`<div class="kv"><span class="k">Ansprechpartner</span><span class="v">${esc(k.ansprechpartner)}</span></div>`:''}
    ${k.ustid?`<div class="kv"><span class="k">USt-IdNr.</span><span class="v num">${esc(k.ustid)}</span></div>`:''}
@@ -2876,6 +2887,10 @@ function vKunde(id){
    <div class="kv"><span class="k">Adresse</span><span class="v">${esc(k.adresse||'—')}</span></div>
    <div class="kv"><span class="k">Zahlungsmoral</span><span class="v"><span class="tag ${k.moral==='Gut'?'t-green':k.moral==='Mittel'?'t-amber':'t-red'}">${esc(k.moral)}</span></span></div>
    <div class="kv"><span class="k">Umsatz gesamt</span><span class="v num">${fmt(umsatz)}</span></div>
+   ${k.zahlart?`<div class="kv"><span class="k">Zahlungsart</span><span class="v">${esc(k.zahlart)}</span></div>`:''}
+   ${k.rabattPct?`<div class="kv"><span class="k">Kunden-Rabatt</span><span class="v num">${String(k.rabattPct).replace('.',',')} %</span></div>`:''}
+   ${k.seit||k.herkunft?`<div class="kv"><span class="k">Kunde seit</span><span class="v">${k.seit?new Date(k.seit+'T00:00').toLocaleDateString('de-DE'):''}${k.herkunft?(k.seit?' · ':'')+esc(k.herkunft):''}</span></div>`:''}
+   <div class="kv"><span class="k">Erinnerungen/Werbung</span><span class="v">${k.werbung?'<span class="tag t-green">erlaubt</span>':'<span class="tag t-gray">nicht erlaubt</span>'}</span></div>
    ${k.notiz?`<div class="kv"><span class="k">Notiz</span><span class="v">${esc(k.notiz)}</span></div>`:''}
    <div class="row3" style="margin-top:12px">
     <button class="abtn" data-act="tel" data-id="${k.id}">Anrufen</button>
@@ -2903,7 +2918,9 @@ ACT['kunde-edit']=el=>{kunNorm();const k=el.dataset.id?kunde(el.dataset.id):null
   <div class="mkopf" aria-live="polite"><div class="mk-av" id="mk-av">${mIni(k&&k.name)}</div>
    <div class="mk-tx"><b id="mk-n">${k?esc(k.name):'Neuer Kunde'}</b><span id="mk-s">${k?esc([k.tel,k.ort].filter(Boolean).join(' · ')):'Name eintragen — Rest optional'}</span></div>
    ${k&&k.stamm?'<span class="mk-tag">Stammkunde</span>':''}</div>
-  ${mSec('Person','',true,`
+  ${mSec('Person',k&&k.kdNr?kdNrTxt(k):'',true,`
+  <div class="row2"><div class="fld"><label>Anrede</label><div class="selwrap"><select id="ku-an">${ANREDEN.map(o=>`<option value="${o}"${(k&&k.anrede||'')===o?' selected':''}>${o||'—'}</option>`).join('')}</select></div></div>
+   <div class="fld"><label>Titel</label><input id="ku-ti" value="${k?esc(k.titel||''):''}" placeholder="z. B. Dr." autocomplete="off"></div></div>
   <div class="row2"><div class="fld"><label>Vorname</label><input id="ku-vn" value="${k?esc(k.vorname||''):''}" placeholder="Max" autocomplete="off"></div>
    <div class="fld"><label>Nachname *</label><input id="ku-nn" value="${k?esc(k.nachname||''):''}" placeholder="Mustermann" autocomplete="off"></div></div>
   <div class="fld"><label>Firma (optional)</label><input id="ku-fa" value="${k?esc(k.firma||''):''}" placeholder="z. B. Autohaus Schmidt GmbH"></div>
@@ -2920,6 +2937,11 @@ ACT['kunde-edit']=el=>{kunNorm();const k=el.dataset.id?kunde(el.dataset.id):null
   ${mSec('Werkstatt-Infos',k?esc(k.moral||''):'Zahlungsmoral, Notiz',has('notiz'),`
   <div class="fld"><label>Zahlungsmoral</label><div class="mseg" role="radiogroup" aria-label="Zahlungsmoral">${['Gut','Mittel','Schlecht'].map(m=>`<label><input type="radio" name="ku-m" value="${m}" ${(k?k.moral:'Gut')===m?'checked':''}><span>${m}</span></label>`).join('')}</div></div>
   <label class="mchk"><input type="checkbox" id="ku-s" ${k&&k.stamm?'checked':''}> Stammkunde</label>
+  <div class="row2" style="margin-top:10px"><div class="fld"><label>Zahlungsart</label><div class="selwrap"><select id="ku-za">${ZAHLART.map(o=>`<option value="${o}"${(k&&k.zahlart||'')===o?' selected':''}>${o||'—'}</option>`).join('')}</select></div></div>
+   <div class="fld"><label>Rabatt % (automatisch)</label><input id="ku-ra" inputmode="decimal" value="${k&&k.rabattPct?String(k.rabattPct).replace('.',','):''}" placeholder="0"></div></div>
+  <div class="row2"><div class="fld"><label>Kunde seit</label><input type="date" id="ku-se" value="${k&&k.seit?k.seit:(k&&k.created?new Date(k.created).toISOString().slice(0,10):todayISO())}"></div>
+   <div class="fld"><label>Wie gekommen?</label><div class="selwrap"><select id="ku-hk">${HERKUNFT.map(o=>`<option value="${o}"${(k&&k.herkunft||'')===o?' selected':''}>${o||'—'}</option>`).join('')}</select></div></div></div>
+  <label class="mchk"><input type="checkbox" id="ku-wb" ${k&&k.werbung?'checked':''}> Einverstanden mit Erinnerungen und Angeboten (WhatsApp/E-Mail)${k&&k.werbung&&k.werbungTs?' <span style="color:var(--ink3)">· seit '+new Date(k.werbungTs).toLocaleDateString('de-DE')+'</span>':''}</label>
   <div class="fld" style="margin:10px 0 0"><label>Notiz</label><textarea id="ku-no" rows="2" placeholder="z. B. möchte alte Teile sehen">${k?esc(k.notiz):''}</textarea></div>`)}
   <button class="btn btn-main" style="width:100%;margin-top:6px" data-act="kunde-save" ${k?`data-id="${k.id}"`:''}>Speichern</button>`);
  /* Vorschau-Kopf live mitschreiben */
@@ -2934,9 +2956,15 @@ ACT['kunde-save']=el=>{
  const vals={vorname:vn,nachname:nn,firma:fa,ansprechpartner:$('#ku-ap').value.trim(),ustid:$('#ku-ust').value.trim().toUpperCase().replace(/\s/g,''),name:kunName(vn,nn,fa),
   tel:$('#ku-t').value.trim(),email:$('#ku-e').value.trim(),
   strasse:str,plz:plz,ort:ort,adresse:kunAdresse(str,plz,ort),
-  moral:($('input[name="ku-m"]:checked')||{}).value||'Gut',stamm:$('#ku-s').checked,wa:$('#ku-w').checked,notiz:$('#ku-no').value.trim()};
- if(el.dataset.id)Object.assign(kunde(el.dataset.id),vals);
+  moral:($('input[name="ku-m"]:checked')||{}).value||'Gut',stamm:$('#ku-s').checked,wa:$('#ku-w').checked,notiz:$('#ku-no').value.trim(),
+  anrede:$('#ku-an').value,titel:$('#ku-ti').value.trim(),zahlart:$('#ku-za').value,herkunft:$('#ku-hk').value,seit:$('#ku-se').value||'',
+  rabattPct:Math.max(0,Math.min(50,parseFloat(($('#ku-ra').value||'0').replace(',','.'))||0)),werbung:$('#ku-wb').checked};
+ const alt=el.dataset.id?kunde(el.dataset.id):null;
+ /* Einwilligung mit Datum festhalten (Nachweis), beim Widerruf Datum entfernen */
+ vals.werbungTs=vals.werbung?(alt&&alt.werbung&&alt.werbungTs?alt.werbungTs:Date.now()):null;
+ if(alt)Object.assign(alt,vals);
  else S.kunden.push({id:'k'+uid(),created:Date.now(),...vals});
+ kunNorm();
  save();closeSheet();render();toast('Gespeichert')};
 ACT['kunde-del']=el=>{const k=kunde(el.dataset.id);
  const ords=S.auftraege.filter(a=>a.kundeId===k.id);
