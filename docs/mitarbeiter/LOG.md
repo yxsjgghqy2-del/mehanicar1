@@ -13,6 +13,9 @@ Neueste Einträge oben.
 - **Test:** Smoke-Test grün (390/1280), neuer Ablauf „Live-Pfad/Reiter“ (aufklappen, Filter, Reiter, Wunsch anlegen); Screenshots hell/dunkel/Desktop.
 - **Offen:** Ältere Verlaufseinträge haben noch keinen Namen („System“). Protokoll-Vorlagen (z. B. Bremsenprüfstand mit Feldern) wären ein nächster Schritt.
 
+## 28.11.2026 (Auftrag Inhaber, Screenshot) — 3.09 Summe am Ende
+- **Inhaber:** „Netto, Brutto und sowas am Ende bitte.“ → Reiter Kalkulation im Auftrag: Block „Summe“ (Netto/MwSt/Brutto/Anzahlung/Noch offen/Gewinn intern) steht jetzt unter „Pakete & Kalkulation“. SW v111.
+
 ## 28.11.2026 (Auftrag Inhaber) — 3.08 Ganze App auf Apple-Schrift abgestimmt
 - **Inhaber:** „Bitte die ganze App überarbeiten mit der Apple Schrift.“ (Schrift war seit 3.00 schon System/SF – jetzt auch Abstufung angepasst.)
 - **Gebaut:** Schriftstärken nur noch Apple-Stufen 400/500/600/700 (vorher Manrope-Zwischenwerte 300/380/450/550/650/750/760/800), in app.css und allen Inline-Stilen. Schriftgrößen in app.css auf Apple-Raster (nichts unter 11 px, 11,5→12, 12,5→13, 13,5→13, 14,5→15, 15,5→15, 16,5→17); Druckansicht unverändert. Laufweite von Manrope (−0,01 em) entfernt. FIN/VIN und Backup-Code in SF mit gleich breiten Ziffern statt Schreibmaschinenschrift (SQL-Feld bleibt Mono). SW v110.

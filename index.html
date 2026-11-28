@@ -384,9 +384,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.08';
+const APP_VER='3.09';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.09',d:'2026-11-28',p:['Auftrag → Kalkulation: Netto, MwSt, Brutto, Anzahlung und „Noch offen“ stehen jetzt am Ende, unter den Paketen']},
  {v:'3.08',d:'2026-11-28',p:['Ganze App typografisch auf die Apple-Schrift abgestimmt: Apple-Schriftstärken und -größen, keine Mini-Schrift mehr, Fahrgestellnummern in derselben Schrift']},
  {v:'3.07',d:'2026-11-28',p:['Auftrag sieht jetzt aus wie der freigegebene Entwurf: große Nummer oben, Infos auf Knopfdruck (ⓘ), ruhige iPhone-Listen','Hinweis-Karten (Annahme, abgelehnt, Teile bestellen) stehen im passenden Reiter, Status-Auswahl im aufgeklappten Verlauf']},
  {v:'3.06',d:'2026-11-28',p:['Auftrag: Live-Pfad von Annahme bis Abholung – der Punkt, an dem gerade gearbeitet wird, pulsiert','Pfad antippen: ganze Auftragsgeschichte mit Preisen, Freigaben, Kunde und wer was gemacht hat','Vier Reiter: Kalkulation, Werkstatt, Annahme, Lager – Wünsche an die Werkstatt stehen immer bei der Werkstatt']},
@@ -1594,7 +1595,7 @@ function vAuftrag(id){
  /* Vier Reiter (Inhaber 28.11.): jeder schaut nur in seinen – Kalkulation, Werkstatt, Annahme, Lager */
  const hinwAnn=gewHinweis(a)+abgelehntKarte(a)+dlgKarte(a),hinwLager=tlKarte(a);
  const badge={werk:wuOffen,ann:kiCount+(ordFreigegeben(a)?0:1),lager:lgOffen+(hinwLager?1:0)};
- const panes={kalk:`<div class="ahdr">Summe</div>`+kopf+secPak,werk:secWunsch+secCheck+secFoto+secWNotiz+secOrga,
+ const panes={kalk:secPak+`<div class="ahdr">Summe</div>`+kopf,werk:secWunsch+secCheck+secFoto+secWNotiz+secOrga,
   ann:hinwAnn+secVereinb+secSig+secKunde+secFzg+secKomm+secDocs+secErinn+`<button class="btn btn-danger" style="width:100%;margin-top:4px" data-act="ord-del" data-oid="${a.id}">Auftrag löschen</button>`,
   lager:hinwLager+secLager};
  const tabs=`<div class="atabs" role="tablist">${AUF_TABS.map(([t,l])=>`<button role="tab" data-act="auf-tab" data-t="${t}" aria-selected="${aufTab===t}">${l}${badge[t]?`<i class="adot" aria-label="${badge[t]} offen"></i>`:''}</button>`).join('')}</div>`;
