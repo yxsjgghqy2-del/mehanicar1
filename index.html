@@ -384,9 +384,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.07';
+const APP_VER='3.08';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.08',d:'2026-11-28',p:['Ganze App typografisch auf die Apple-Schrift abgestimmt: Apple-Schriftstärken und -größen, keine Mini-Schrift mehr, Fahrgestellnummern in derselben Schrift']},
  {v:'3.07',d:'2026-11-28',p:['Auftrag sieht jetzt aus wie der freigegebene Entwurf: große Nummer oben, Infos auf Knopfdruck (ⓘ), ruhige iPhone-Listen','Hinweis-Karten (Annahme, abgelehnt, Teile bestellen) stehen im passenden Reiter, Status-Auswahl im aufgeklappten Verlauf']},
  {v:'3.06',d:'2026-11-28',p:['Auftrag: Live-Pfad von Annahme bis Abholung – der Punkt, an dem gerade gearbeitet wird, pulsiert','Pfad antippen: ganze Auftragsgeschichte mit Preisen, Freigaben, Kunde und wer was gemacht hat','Vier Reiter: Kalkulation, Werkstatt, Annahme, Lager – Wünsche an die Werkstatt stehen immer bei der Werkstatt']},
  {v:'3.05',d:'2026-11-28',p:['Planung: Aufträge mit Abstand als einzelne Karten, klare Überschriften je Termin-Tag mit Datum']},
@@ -919,7 +920,7 @@ function vPlanung(){
   pin=`<div class="pin-card">
    <div class="pin-h"><span class="pin-tag">Angepinnt · In Bearbeitung</span><button class="pin-x" data-act="row-pin" data-id="${pinned.id}">${xIco(13)}</button></div>
    <div style="display:flex;justify-content:space-between;align-items:flex-start">
-    <div><div class="kennz" style="font-size:18px;font-weight:800">${esc(f.kennz||'')}</div>
+    <div><div class="kennz" style="font-size:18px;font-weight:700">${esc(f.kennz||'')}</div>
     <div style="font-size:12px;color:var(--ink3)">${esc((f.marke||'')+' '+(f.modell||''))} · ${esc(k.name||'')}</div></div>
     <span class="tag t-blue num" style="font-size:11px">${fmt(ordNetto(pinned))}</span></div>
    <div class="pin-grid">
@@ -928,7 +929,7 @@ function vPlanung(){
     <div class="pin-kv"><span class="k">Telefon</span><span class="v num">${esc(k.tel||'—')}</span></div>
     <div class="pin-kv"><span class="k">Stand</span><span class="v num">${ordProg(pinned)} %</span></div></div>
    <div class="pin-foot"><div class="pbar"><i data-pbar="${ordProg(pinned)}"></i></div>
-    <span class="num" style="font-size:12px;font-weight:800;color:var(--blue)">${ordProg(pinned)} %</span></div>
+    <span class="num" style="font-size:12px;font-weight:700;color:var(--blue)">${ordProg(pinned)} %</span></div>
    <div class="row3" style="margin-top:12px">
     <button class="btn btn-green btn-sm" data-act="row-done" data-id="${pinned.id}">Fertig</button>
     <button class="btn btn-2nd btn-sm" data-act="row-call" data-id="${pinned.id}">Anrufen</button>
@@ -972,7 +973,7 @@ function vPlanung(){
    return items.length?`<div class="card" style="padding:13px 15px;margin-bottom:12px">
     <div class="lbl" style="margin-top:0">Jetzt wichtig</div>
     ${items.slice(0,4).map((it,i)=>`<div class="lrow" style="padding:9px 0;border-bottom:${i<Math.min(items.length,4)-1?'1px solid var(--line2)':'none'}" ${it.act}>
-     <div class="av" style="width:26px;height:26px;border-radius:8px;background:${it.bg};color:${it.c};font-size:12px;font-weight:800">${i+1}</div>
+     <div class="av" style="width:26px;height:26px;border-radius:8px;background:${it.bg};color:${it.c};font-size:12px;font-weight:700">${i+1}</div>
      <div class="lt"><b style="font-size:12.5px">${it.t}</b><span>${it.s}</span></div>
      <span class="chev" style="transform:rotate(-45deg)"></span></div>`).join('')}</div>`:''})()}
   <div id="pinwrap" class="${pinned?'show':''}">${pin}</div>
@@ -1144,7 +1145,7 @@ ACT['ord-new']=()=>{
    <div class="row2"><div class="fld"><label>Kennzeichen *</label><input id="no-fk" placeholder="HU-XX 000" style="text-transform:uppercase" autocomplete="off"></div>
     <div class="fld"><label>Marke</label><input id="no-fma" placeholder="BMW" autocomplete="off"></div></div>
    <div class="row2"><div class="fld"><label>Modell</label><input id="no-fmo" placeholder="320d" autocomplete="off"></div>
-    <div class="fld"><label>FIN / Fahrgestellnummer</label><input id="no-fvin" autocomplete="off" style="font-family:ui-monospace,monospace;font-size:12px"></div></div>
+    <div class="fld"><label>FIN / Fahrgestellnummer</label><input id="no-fvin" autocomplete="off" style="font-variant-numeric:tabular-nums;font-size:12px"></div></div>
    <div class="row2"><div class="fld"><label>Baujahr / EZ</label><input id="no-fbj" inputmode="numeric" placeholder="2019"></div>
     <div class="fld"><label>Kilometerstand</label><input id="no-fkm" inputmode="numeric" placeholder="87450"></div></div>
    <div class="row2"><div class="fld"><label>HU fällig</label><input type="month" id="no-fhu"></div>
@@ -1280,7 +1281,7 @@ function vAuftrag(id){
  /* --- Fahrzeug --- */
  const secFzg=sec('fzg',esc(f.kennz||'Fahrzeug'),esc((f.marke||'')+' '+(f.modell||'')+(f.bj?' · '+f.bj:'')),`
   ${f.kraftstoff||f.farbe?`<div class="kv"><span class="k">${f.kraftstoff&&f.farbe?'Kraftstoff / Farbe':f.kraftstoff?'Kraftstoff':'Farbe'}</span><span class="v">${[f.kraftstoff,f.farbe].filter(Boolean).map(esc).join(' · ')}</span></div>`:''}
-  <div class="kv"><span class="k">VIN</span><span class="v num" style="font-family:ui-monospace,monospace;font-size:11px">${esc(f.vin||'—')}</span></div>
+  <div class="kv"><span class="k">VIN</span><span class="v num" style="font-variant-numeric:tabular-nums;font-size:11px">${esc(f.vin||'—')}</span></div>
   <div class="kv"><span class="k">KM Annahme</span><span class="v num">${a.kmAn!=null?a.kmAn.toLocaleString('de-DE')+' km':'—'}</span></div>
   <div class="kv"><span class="k">KM Abgabe</span><span class="v"><input class="priceinp" style="width:96px" inputmode="numeric" placeholder="eintragen" value="${a.kmAb??''}" data-f="o-kmab" data-oid="${a.id}"></span></div>
   <div class="kv"><span class="k">Tankstand</span><span class="v"><div class="selwrap" style="display:inline-block"><select data-f="o-tank" data-oid="${a.id}" style="background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 26px 6px 10px;font-size:12px">
@@ -1304,8 +1305,8 @@ function vAuftrag(id){
   const posNr=p=>p.nr?`<span class="pos-nr">#${p.nr}</span>`:'';
   const posRow=p=>{const meta=[];
    if(p.typ==='befund'){return `<div class="pos" ${act} data-xid="${p.id}" style="${curs}flex-direction:column;align-items:stretch;gap:5px;border-left:3px solid var(--amber)">
-    <div><span style="font-size:9px;font-weight:800;letter-spacing:.06em;color:var(--amber)">${posNr(p)}BEFUND</span><div class="pn" style="margin-top:2px;white-space:pre-wrap">${esc(p.bez)}</div></div>
-    ${p.abhilfe?`<div><span style="font-size:9px;font-weight:800;letter-spacing:.06em;color:var(--green)">ABHILFE</span><div class="pn" style="margin-top:2px;white-space:pre-wrap">${esc(p.abhilfe)}</div></div>`:''}</div>`}
+    <div><span style="font-size:9px;font-weight:700;letter-spacing:.06em;color:var(--amber)">${posNr(p)}BEFUND</span><div class="pn" style="margin-top:2px;white-space:pre-wrap">${esc(p.bez)}</div></div>
+    ${p.abhilfe?`<div><span style="font-size:9px;font-weight:700;letter-spacing:.06em;color:var(--green)">ABHILFE</span><div class="pn" style="margin-top:2px;white-space:pre-wrap">${esc(p.abhilfe)}</div></div>`:''}</div>`}
    if(p.typ==='text'){return `<div class="pos text-pos" ${act} data-xid="${p.id}" style="${curs}"><div class="pn">${posNr(p)}${esc(p.bez)}</div></div>`}
    if(p.typ==='arbeit'&&p.art&&p.art!=='mech')meta.push(esc(artName(p.art)));
    if(p.typ==='arbeit'&&p.aw)meta.push(pct1(p.aw)+' AW'+(p.awSatz&&p.awSatz!==S.settings.awCt?' à '+fmt(p.awSatz):''));
@@ -1529,7 +1530,7 @@ function vAuftrag(id){
  /* --- Annahme: Erinnerungen & Bewertung --- */
  const secErinn=sec('erinn','Erinnerungen & Bewertung','',`
   ${(()=>{const hasRe=S.rechnungen.some(r=>r.auftragId===a.id);
-   return hasRe&&!a.reviewSent?`<div style="background:var(--green-bg);border:1px solid rgba(14,143,78,.3);border-radius:12px;padding:12px;margin-bottom:12px"><div style="font-weight:650;font-size:12.5px;margin-bottom:8px">Zufriedener Kunde? Jetzt um Bewertung bitten.</div><button class="btn btn-soft-green btn-sm" style="width:100%" data-act="review-ask" data-oid="${a.id}">Google-Bewertung anfragen (WhatsApp)</button></div>`
+   return hasRe&&!a.reviewSent?`<div style="background:var(--green-bg);border:1px solid rgba(14,143,78,.3);border-radius:12px;padding:12px;margin-bottom:12px"><div style="font-weight:600;font-size:12.5px;margin-bottom:8px">Zufriedener Kunde? Jetzt um Bewertung bitten.</div><button class="btn btn-soft-green btn-sm" style="width:100%" data-act="review-ask" data-oid="${a.id}">Google-Bewertung anfragen (WhatsApp)</button></div>`
    :hasRe&&a.reviewSent?`<div style="font-size:11px;color:var(--green);margin-bottom:12px">Bewertungsanfrage wurde gesendet.</div>`:''})()}
   ${(()=>{/* Automatische Erinnerungen aus Fahrzeugdaten — HU und Wartung, ohne manuelles Zutun */
    const autos=[];
@@ -2856,7 +2857,7 @@ ACT['kansicht']=el=>{const a=auftrag(el.dataset.oid),f=fzg(a.fzgId)||{},k=kunde(
    <div style="border-top:1.5px solid var(--line);margin-top:8px;padding-top:8px">
     <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2)"><span>Netto</span><span class="num">${fmt(ordNetto(a))}</span></div>
     <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2)"><span>MwSt ${S.settings.mwst} %</span><span class="num">${fmt(ordMwst(a))}</span></div>
-    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-top:3px"><span>Brutto</span><span class="num">${fmt(ordBrutto(a))}</span></div></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-top:3px"><span>Brutto</span><span class="num">${fmt(ordBrutto(a))}</span></div></div></div>
   <div class="card" style="padding:16px;margin-bottom:12px">
    <div style="font-weight:600;font-size:13px;margin-bottom:10px">Auftragserteilung</div>
    ${a.sig?`<img src="${a.sig}" style="width:100%;max-height:120px;object-fit:contain;background:var(--bg2);border-radius:8px">`
@@ -3196,7 +3197,7 @@ function vFahrzeug(id){
   <div class="card" style="padding:15px">
    <div class="kv"><span class="k">Halter</span><span class="v" data-act="open" data-v="kunde" data-id="${k.id}" style="color:var(--blue);cursor:pointer">${esc(k.name||'—')}</span></div>
    <div class="kv"><span class="k">Marke / Modell</span><span class="v">${esc(f.marke+' '+f.modell)}${f.bj?' · '+f.bj:''}</span></div>
-   <div class="kv"><span class="k">VIN</span><span class="v num" style="font-family:ui-monospace,monospace;font-size:11px">${esc(f.vin||'—')}</span></div>
+   <div class="kv"><span class="k">VIN</span><span class="v num" style="font-variant-numeric:tabular-nums;font-size:11px">${esc(f.vin||'—')}</span></div>
    <div class="kv"><span class="k">Kilometerstand</span><span class="v num">${f.km!=null?f.km.toLocaleString('de-DE')+' km':'—'}</span></div>
    <div class="kv"><span class="k">HU fällig</span><span class="v">${f.hu?f.hu.split('-').reverse().join('/'):'—'}</span></div>
    ${f.kraftstoff?`<div class="kv"><span class="k">Kraftstoff</span><span class="v">${esc(f.kraftstoff)}</span></div>`:''}
@@ -3231,7 +3232,7 @@ ACT['fzg-edit']=el=>{const f=el.dataset.id?fzg(el.dataset.id):null;
   <div class="row2"><div class="fld" style="margin-bottom:0"><label>Marke</label><input id="fz-ma" value="${f?esc(f.marke):''}" placeholder="z. B. BMW"></div>
    <div class="fld" style="margin-bottom:0"><label>Modell</label><input id="fz-mo" value="${f?esc(f.modell):''}" placeholder="z. B. 320d"></div></div>`)}
   ${mSec('Technik',f?esc([f.bj,f.kraftstoff,f.km!=null?f.km.toLocaleString('de-DE')+' km':''].filter(Boolean).join(' · ')):'FIN, Baujahr, km',true,`
-  <div class="fld"><label>FIN / Fahrgestellnummer</label><input id="fz-v" value="${f?esc(f.vin):''}" style="font-family:ui-monospace,monospace;font-size:12px" autocomplete="off"></div>
+  <div class="fld"><label>FIN / Fahrgestellnummer</label><input id="fz-v" value="${f?esc(f.vin):''}" style="font-variant-numeric:tabular-nums;font-size:12px" autocomplete="off"></div>
   <div class="row2"><div class="fld"><label>Baujahr</label><input id="fz-bj" inputmode="numeric" value="${f&&f.bj?f.bj:''}"></div>
    <div class="fld"><label>Kilometerstand</label><input id="fz-km" inputmode="numeric" value="${f&&f.km!=null?f.km:''}"></div></div>
   <div class="fld" style="margin-bottom:0"><label>Kraftstoff</label><div class="selwrap"><select id="fz-kr"><option value="">—</option>${['Benzin','Diesel','Hybrid','Elektro','LPG/CNG'].map(v=>`<option ${f&&f.kraftstoff===v?'selected':''}>${v}</option>`).join('')}</select></div></div>`)}
@@ -3463,20 +3464,20 @@ function vFinanzen(){
   ${overdue.length?`<div class="warnrow">${overdue.length} Rechnung${overdue.length>1?'en':''} überfällig (älter als 14 Tage).</div>`:''}`:''}
  ${finSec.mitarb&&S.mitarbeiter.length>0?`<div class="lbl">Nach Mitarbeiter · 90 Tage</div>
   <div class="card">${S.mitarbeiter.map(m=>{const u=maUms[m.id]||0;const maxMa=Math.max(...S.mitarbeiter.map(x=>maUms[x.id]||0),1);
-   return `<div class="lrow" style="cursor:default"><div class="av" style="background:${m.farbe}14;color:${m.farbe};font-weight:800">${esc(m.kuerzel)}</div>
+   return `<div class="lrow" style="cursor:default"><div class="av" style="background:${m.farbe}14;color:${m.farbe};font-weight:700">${esc(m.kuerzel)}</div>
     <div class="lt"><b>${esc(m.name)}</b>
     <div style="height:4px;border-radius:2px;background:var(--line);margin-top:4px;overflow:hidden;max-width:200px"><i style="display:block;height:100%;width:${Math.max(3,u/maxMa*100)}%;background:${m.farbe}"></i></div></div>
     <div class="lr"><b class="num">${fmt(u)}</b><span>Umsatz</span></div></div>`}).join('')||'<div class="empty" style="padding:14px"><b>Keine Daten</b></div>'}</div>`:''}
  ${finSec.kunden&&topKun.length?`<div class="lbl">Top-Kunden</div>
   <div class="card">${topKun.map(([kid,u],i)=>{const k=kunde(kid);
    return `<div class="lrow" style="cursor:default">
-    <div class="av" style="background:var(--gray-bg);color:var(--ink2);font-weight:800">#${i+1}</div>
+    <div class="av" style="background:var(--gray-bg);color:var(--ink2);font-weight:700">#${i+1}</div>
     <div class="lt"><b>${esc(k?k.name:'—')}</b><span>${S.rechnungen.filter(r=>{const a=auftrag(r.auftragId);return a&&a.kundeId===kid}).length} Rechnungen</span></div>
     <div class="lr"><b class="num">${fmt(u)}</b></div></div>`}).join('')}</div>`:''}
  ${finSec.status?`<div class="lbl">Auftragsverteilung nach Status</div>
   <div class="card" style="padding:13px"><div style="display:flex;gap:8px;flex-wrap:wrap">
    ${STATI.map(([s,l,c])=>statCt[s]?`<div style="text-align:center;background:${c}12;border:1px solid ${c}30;border-radius:10px;padding:10px 13px">
-    <div style="font-size:20px;font-weight:800;color:${c}">${statCt[s]||0}</div>
+    <div style="font-size:20px;font-weight:700;color:${c}">${statCt[s]||0}</div>
     <div style="font-size:10px;color:var(--ink3);font-weight:600">${l}</div></div>`:'').join('')}</div></div>`:''}
  ${finSec.rechnung?`<div style="display:flex;align-items:center;gap:8px;margin:17px 0 9px"><span style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);flex:1">Rechnungen</span><button class="btn btn-2nd btn-sm" data-act="datev-export" style="padding:5px 10px;font-size:11px">DATEV CSV</button></div>
   <div class="card">${S.rechnungen.slice().reverse().slice(0,20).map(r=>{const a=auftrag(r.auftragId);const k=a?kunde(a.kundeId):null;
@@ -3583,7 +3584,7 @@ function vEinstellungen(){
   <div class="card" style="padding:15px"><div class="lbl" style="margin-top:0">Cloud-Backup — automatisch</div>
    <div class="kv"><span class="k">Status</span><span class="v" id="sync-status"></span></div>
    ${(S.settings.sync&&S.settings.sync.on)?`
-    <div class="kv"><span class="k">Backup-Code</span><span class="v" style="font-family:ui-monospace,monospace;letter-spacing:2px;font-weight:700">${esc(S.settings.sync.id)}</span></div>
+    <div class="kv"><span class="k">Backup-Code</span><span class="v" style="font-variant-numeric:tabular-nums;letter-spacing:2px;font-weight:700">${esc(S.settings.sync.id)}</span></div>
     <div style="font-size:10.5px;color:var(--ink3);margin:4px 0 10px;line-height:1.5">Jede Änderung wird Sekunden später automatisch gesichert. Code notieren — damit holst du auf einem neuen Gerät alles zurück.</div>
     <div class="row2"><button class="btn btn-2nd btn-sm" data-act="sync-now">Jetzt sichern</button>
      <button class="btn btn-2nd btn-sm" data-act="sync-tog">Ausschalten</button></div>`
@@ -3930,7 +3931,7 @@ ACT['sync-neu']=()=>{const c=syncCfg();c.id=genCode();c.on=true;c.base=0;closeSh
 ACT['sync-now']=()=>{toast('Sichere…');cloudPush()};
 ACT['sync-restore']=()=>{
  sheet('Mit anderem Gerät verbinden',`
-  <div class="fld"><label>Backup-Code des anderen Geräts (steht dort unter Einstellungen → Cloud-Backup)</label><input id="sy-code" style="text-transform:uppercase;font-family:ui-monospace,monospace;letter-spacing:2px" placeholder="z. B. K7NPQ2WXAB"></div>
+  <div class="fld"><label>Backup-Code des anderen Geräts (steht dort unter Einstellungen → Cloud-Backup)</label><input id="sy-code" style="text-transform:uppercase;font-variant-numeric:tabular-nums;letter-spacing:2px" placeholder="z. B. K7NPQ2WXAB"></div>
   <div style="font-size:11.5px;color:var(--ink3);line-height:1.5;margin-bottom:12px">Achtung: Was nur auf diesem Gerät eingetragen ist, wird durch den Stand des anderen Geräts ersetzt.</div>
   <button class="btn btn-main" style="width:100%" data-act="sync-restore-go">Wiederherstellen</button>`)};
 ACT['sync-restore-go']=async()=>{const code=($('#sy-code').value||'').trim().toUpperCase();
@@ -4076,7 +4077,7 @@ function vAnfragen(){
     <div data-act="anfrage-open" data-id="${x.id}" style="display:flex;align-items:flex-start;gap:11px;padding:12px 13px 10px;cursor:pointer">
      <div style="width:40px;height:40px;border-radius:12px;background:${kc}18;display:grid;place-items:center;color:${kc};flex-shrink:0">${KICON[x.kanal]||KICON.tel}</div>
      <div style="flex:1;min-width:0">
-      <div style="font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.betreff||orig.slice(0,40)||'Anfrage')}</div>
+      <div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.betreff||orig.slice(0,40)||'Anfrage')}</div>
       <div style="font-size:11px;color:var(--ink3);margin-top:2px">${esc(x.name||'Unbekannt')} · <span style="color:${kc};font-weight:600">${QKANAL[x.kanal]||''}</span></div>
       ${orig?`<div style="font-size:11px;font-style:italic;color:var(--ink3);line-height:1.4;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">„${esc(orig.slice(0,100))}"</div>`:''}
      </div>
@@ -4310,9 +4311,9 @@ function vAnfrage(id){
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
    <div style="width:36px;height:36px;border-radius:50%;background:${kc}18;color:${kc};display:grid;place-items:center;flex-shrink:0">${KICON[x.kanal]||KICON.tel}</div>
    <div style="flex:1;min-width:0">
-    <div style="font-size:13px;font-weight:650">${esc(x.name||'Unbekannt')}</div>
+    <div style="font-size:13px;font-weight:600">${esc(x.name||'Unbekannt')}</div>
     <div style="font-size:10.5px;color:var(--ink3)">${QKANAL[x.kanal]||''} · ${dtLabel(x.ts)}</div></div>
-   ${x.origUrl?`<a href="${esc(x.origUrl)}" target="_blank" rel="noopener" style="font-size:10px;color:${kc};font-weight:650;text-decoration:none;padding:5px 9px;border:1.5px solid ${kc}40;border-radius:8px;flex-shrink:0">${x.kanal==='ab'||x.kanal==='tel'?'Anhören':'Original öffnen'}</a>`:''}
+   ${x.origUrl?`<a href="${esc(x.origUrl)}" target="_blank" rel="noopener" style="font-size:10px;color:${kc};font-weight:600;text-decoration:none;padding:5px 9px;border:1.5px solid ${kc}40;border-radius:8px;flex-shrink:0">${x.kanal==='ab'||x.kanal==='tel'?'Anhören':'Original öffnen'}</a>`:''}
   </div>
   <div style="font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word;color:var(--ink)">${esc(x.original||'—')}</div>
  </div>`;
@@ -4673,7 +4674,7 @@ function vKampagnen(){
  <div class="lbl">Empfänger · ${emp.length}${sent?' · '+sent+' bereits gesendet':''}</div>
  <div class="card stag">${emp.length?emp.map(({k,f})=>`
   <div class="lrow" style="cursor:default">
-   <div class="av" style="background:var(--blue-bg);color:var(--blue);font-weight:800">${esc(k.name.slice(0,2).toUpperCase())}</div>
+   <div class="av" style="background:var(--blue-bg);color:var(--blue);font-weight:700">${esc(k.name.slice(0,2).toUpperCase())}</div>
    <div class="lt"><b>${esc(k.name)}</b><span>${f?esc(f.kennz)+' · ':''}${esc(k.tel||k.email)}${!k.tel&&k.email?' · E-Mail':''}</span></div>
    ${kampSent[k.id]?'<span class="tag t-green">gesendet</span>'
     :k.tel?`<button class="btn btn-sm" style="background:var(--green);color:#fff;flex-shrink:0" data-act="kamp-wa" data-id="${k.id}">Senden</button>`
@@ -4885,7 +4886,7 @@ function vTeam(){
  const inner=`
  <div class="card stag">${S.mitarbeiter.length?S.mitarbeiter.map(m=>`
   <div class="lrow" data-act="team-open" data-id="${m.id}">
-   <div class="av" style="background:${m.farbe}14;color:${m.farbe};font-weight:800">${esc(m.kuerzel)}</div>
+   <div class="av" style="background:${m.farbe}14;color:${m.farbe};font-weight:700">${esc(m.kuerzel)}</div>
    <div class="lt"><b>${esc(m.name)}${m.aktiv?'':' <span class="tag t-gray">inaktiv</span>'}</b>
     <span class="num">${hhmm(hrs[m.id]||0)} Std · 7 Tage${cnt[m.id]?' · '+cnt[m.id]+' offene Aufträge':''}</span></div>
    <span style="color:var(--ink3)">›</span></div>`).join('')
@@ -4945,7 +4946,7 @@ function vPersonal(){
    <div class="kpi"><b class="num">${kmThisYr.reduce((s,k)=>s+((Date.parse(k.bis)-Date.parse(k.von))/86400000+1),0)}</b><span>Krankheitstage ${yr}</span></div></div>
   <div class="lbl">Einträge · ${km.length}</div>
   <div class="card">${km.slice().reverse().slice(0,30).map(k=>{const m=mita(k.mid);
-   return `<div class="lrow" style="cursor:default"><div class="av" style="background:${m?m.farbe+'14':'var(--red-bg)'};color:${m?m.farbe:'var(--red)'};font-weight:800">${m?esc(m.kuerzel):'?'}</div>
+   return `<div class="lrow" style="cursor:default"><div class="av" style="background:${m?m.farbe+'14':'var(--red-bg)'};color:${m?m.farbe:'var(--red)'};font-weight:700">${m?esc(m.kuerzel):'?'}</div>
     <div class="lt"><b>${m?esc(m.name):'—'}</b><span>${k.von} – ${k.bis}${k.notiz?' · '+esc(k.notiz):''}</span></div>
     <button style="color:var(--red);padding:8px;font-size:14px" data-act="km-del" data-id="${k.id}">${xIco(13)}</button></div>`}).join('')||
    '<div class="empty" style="padding:16px"><b>Keine Einträge</b>Füge Krankmeldungen mit + hinzu.</div>'}</div>`;
@@ -4956,7 +4957,7 @@ function vPersonal(){
   <div class="lbl">Urlaub · ${urlaub.length}</div>
   <div class="card">${urlaub.slice().reverse().slice(0,30).map(u=>{const m=mita(u.mid);
    const ok=u.bis<now,aktiv=u.von<=now&&u.bis>=now;
-   return `<div class="lrow" style="cursor:default"><div class="av" style="background:${m?m.farbe+'14':'var(--gray-bg)'};color:${m?m.farbe:'var(--ink2)'};font-weight:800">${m?esc(m.kuerzel):'?'}</div>
+   return `<div class="lrow" style="cursor:default"><div class="av" style="background:${m?m.farbe+'14':'var(--gray-bg)'};color:${m?m.farbe:'var(--ink2)'};font-weight:700">${m?esc(m.kuerzel):'?'}</div>
     <div class="lt"><b>${m?esc(m.name):'—'}</b><span>${u.von} – ${u.bis}${u.notiz?' · '+esc(u.notiz):''}</span></div>
     <span class="tag ${ok?'t-gray':aktiv?'t-amber':'t-blue'}">${ok?'vergangen':aktiv?'läuft':'geplant'}</span>
     <button style="color:var(--red);padding:8px;font-size:14px;margin-left:4px" data-act="url-del" data-id="${u.id}">${xIco(13)}</button></div>`}).join('')||
@@ -4965,7 +4966,7 @@ function vPersonal(){
   body=`<div class="lbl">Stunden nach Mitarbeiter · ${yr}</div>
   <div class="card">${ma.map(m=>{const h=maHrsYr[m.id]||0;const hw=hrs[m.id]||0;
    const ords=S.auftraege.filter(a=>a.mitarbeiterId===m.id&&a.status!=='abgeholt').length;
-   return `<div class="lrow" style="cursor:default"><div class="av" style="background:${m.farbe}14;color:${m.farbe};font-weight:800">${esc(m.kuerzel)}</div>
+   return `<div class="lrow" style="cursor:default"><div class="av" style="background:${m.farbe}14;color:${m.farbe};font-weight:700">${esc(m.kuerzel)}</div>
     <div class="lt"><b>${esc(m.name)}</b>
     <span>${hhmm(h)} Std. ${yr} · letzte 7 Tage: ${hhmm(hw)}</span></div>
     <div class="lr"><b class="num">${ords}</b><span>offene Auftr.</span></div></div>`}).join('')||
@@ -5172,7 +5173,7 @@ function vStatus(){const id=route.id||'';
  if(!d)return box(`<div class="empty" style="margin-top:24vh"><b>${stView.err==='weg'?'Link nicht mehr gültig':'Keine Verbindung'}</b>${stView.err==='weg'?'Dieser Link ist abgelaufen. Bitte rufen Sie Ihre Werkstatt an.':'Bitte prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.'}</div>`);
  const [stL,stT]=ST_TXT[d.st]||[d.st,''];const stp=['offen','arbeit','fertig','abgeholt'],cur=stp.indexOf(d.st==='teile'||d.st==='teileda'?'arbeit':d.st);
  const tel=(d.tel||'').replace(/[^\d+]/g,'');
- return box(`<div style="text-align:center;margin-bottom:18px"><div style="font-size:20px;font-weight:800;letter-spacing:-.02em">${esc(d.ws||'Ihre Werkstatt')}</div>
+ return box(`<div style="text-align:center;margin-bottom:18px"><div style="font-size:20px;font-weight:700;letter-spacing:-.02em">${esc(d.ws||'Ihre Werkstatt')}</div>
   ${d.adr?`<div style="font-size:12.5px;color:var(--ink3);margin-top:2px">${esc(d.adr)}</div>`:''}</div>
   <div class="card stl-card" style="padding:18px">
    <div style="font-size:12px;color:var(--ink3)">${esc([d.fz,d.kz].filter(Boolean).join(' · ')||'Ihr Fahrzeug')}</div>
@@ -5185,7 +5186,7 @@ function vStatus(){const id=route.id||'';
   </div>
   ${(d.fr||[]).map(r=>{const ant=(()=>{try{return localStorage.getItem('mc_fr_'+r.fid)}catch(e){return null}})();
    return`<div class="card stl-fr" style="padding:18px;margin-top:14px"><div style="font-size:12px;color:var(--ink3)">Ihre Freigabe wird benötigt</div>
-   <div style="font-size:17px;font-weight:750;margin:2px 0 8px">${esc(r.name)}</div>
+   <div style="font-size:17px;font-weight:700;margin:2px 0 8px">${esc(r.name)}</div>
    ${r.bef?`<div style="font-size:14px;line-height:1.5;white-space:pre-wrap;margin-bottom:8px">${esc(r.bef)}</div>`:''}
    ${(r.fotos||[]).length?`<div class="stl-fotos">${r.fotos.map(src=>`<img src="${src}" alt="Foto">`).join('')}</div>`:''}
    ${(r.pos||[]).map(([t,ct])=>`<div class="kv"><span class="k">${esc(t)}</span><span class="v num">${fmt(ct)}</span></div>`).join('')}
@@ -5225,11 +5226,11 @@ function vBuchen(){
  return`<div style="min-height:100%;background:var(--bg);padding:calc(var(--sat,0px) + 20px) 16px calc(40px + var(--sab,0px));font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif">
   <div style="max-width:480px;margin:0 auto">
    <div style="text-align:center;margin-bottom:22px;padding-top:8px">
-    <div style="font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:3px">${esc(fi.name||'Werkstatt')}</div>
+    <div style="font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:3px">${esc(fi.name||'Werkstatt')}</div>
     <div style="font-size:12.5px;color:var(--ink2)">${[fi.adresse,fi.tel,fi.email].filter(Boolean).map(esc).join(' · ')}</div>
    </div>
    <div class="card" style="padding:18px">
-    <div style="font-size:16px;font-weight:750;margin-bottom:3px">Online-Terminanfrage</div>
+    <div style="font-size:16px;font-weight:700;margin-bottom:3px">Online-Terminanfrage</div>
     <div style="font-size:12px;color:var(--ink2);margin-bottom:14px;line-height:1.5">Wir bestätigen Ihren Wunschtermin persönlich — per Anruf oder WhatsApp.</div>
     <div class="fld"><label>Worum geht es? *</label><div class="bk-kat">${BUCH_KAT.map(([v,l])=>`<label><input type="radio" name="bk-kat" value="${v}"> ${l}</label>`).join('')}</div></div>
     <div class="fld"><label>Vor- und Nachname *</label><input id="bk-name" autocomplete="name" placeholder="Max Mustermann"></div>
@@ -5260,7 +5261,7 @@ function vOnboarding(){
    <div style="text-align:center;margin-bottom:26px">
     <div style="width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#3E5A73,#6E879C);display:grid;place-items:center;margin:0 auto 16px;box-shadow:0 10px 30px rgba(10,95,255,.35)">
      <svg viewBox="0 0 24 24" style="width:42px;height:42px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11"/><path d="M4 11h16a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-1a2 2 0 1 1-4 0H9a2 2 0 1 1-4 0H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/></svg></div>
-    <div style="font-size:26px;font-weight:800;letter-spacing:-.03em">mehanicar</div>
+    <div style="font-size:26px;font-weight:700;letter-spacing:-.03em">mehanicar</div>
     <div style="font-size:13px;color:var(--ink2);margin-top:5px;line-height:1.5">Die komplette Werkstatt in einer App.<br>Aufträge · Kunden · Rechnungen · KI-Anfragen</div>
    </div>
    <div class="card" style="padding:17px">
@@ -5383,7 +5384,7 @@ ACT['buchen-send']=async el=>{
    <div style="max-width:340px">
     <div style="width:70px;height:70px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center;margin:0 auto 18px;border:2px solid rgba(14,143,78,.25)">
      <svg viewBox="0 0 24 24" style="width:34px;height:34px;stroke:var(--green);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><polyline points="20 6 9 17 4 12"/></svg></div>
-    <div style="font-size:21px;font-weight:800;margin-bottom:8px">Anfrage erhalten!</div>
+    <div style="font-size:21px;font-weight:700;margin-bottom:8px">Anfrage erhalten!</div>
     <div style="font-size:13px;color:var(--ink2);line-height:1.6;margin-bottom:16px">Ihre Terminanfrage ist bei uns eingegangen. Wir melden uns persönlich bei <b>${esc(name)}</b> unter <b>${esc(tel)}</b>.</div>
     <div style="font-size:12px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--ink2)">Wunschtermin: ${dat} ${uhr}</div>
    </div></div>`;};
@@ -5413,7 +5414,7 @@ ACT['datev-export']=()=>{
 function renderErrScreen(err){
  const app=$('#app');if(!app)return;
  app.innerHTML=`<div style="min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:24px;background:#F2F2F7;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;text-align:center">
-  <div style="font-size:17px;font-weight:800;margin-bottom:8px;color:#16161A">Etwas ist schiefgelaufen</div>
+  <div style="font-size:17px;font-weight:700;margin-bottom:8px;color:#16161A">Etwas ist schiefgelaufen</div>
   <div style="font-size:12.5px;color:#6B6B73;line-height:1.6;margin-bottom:16px">Bitte mache einen Screenshot dieser Meldung und schicke ihn — damit lässt sich der Fehler gezielt beheben.</div>
   <div style="font-size:10.5px;font-family:ui-monospace,monospace;color:#B53A3A;background:#fff;border:1px solid rgba(224,53,59,.3);border-radius:10px;padding:11px;text-align:left;word-break:break-word;max-height:180px;overflow-y:auto">${String((err&&(err.stack||err.message))||err).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</div>
   <button style="margin-top:16px;padding:11px;border-radius:10px;background:#3E5A73;color:#fff;font-weight:700;font-size:13px" onclick="localStorage.removeItem('${KEY}');location.reload()">Zurücksetzen und neu laden</button>
@@ -5664,7 +5665,7 @@ try{
 }catch(err){
  console.error('START-FEHLER:',err);
  document.body.innerHTML='<div style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px;background:#F2F2F7;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;text-align:center">'
-  +'<div style="font-size:17px;font-weight:800;margin-bottom:8px;color:#16161A">App konnte nicht starten</div>'
+  +'<div style="font-size:17px;font-weight:700;margin-bottom:8px;color:#16161A">App konnte nicht starten</div>'
   +'<div style="font-size:12.5px;color:#6B6B73;line-height:1.6;margin-bottom:16px">Bitte Screenshot senden, damit der Fehler behoben werden kann.</div>'
   +'<div style="font-size:10.5px;font-family:ui-monospace,monospace;color:#B53A3A;background:#fff;border:1px solid rgba(224,53,59,.3);border-radius:10px;padding:11px;text-align:left;word-break:break-word">'
   +String((err&&(err.stack||err.message))||err).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))+'</div>'
