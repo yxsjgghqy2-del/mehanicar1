@@ -282,6 +282,8 @@ function migrate2(){
  S.meta=S.meta||{changes:0,lastBackup:null};
  if(!S.meta.since)S.meta.since=Date.now(); /* für Backup-Erinnerung: seit wann wird die App genutzt */
  if(!S.apDb||!S.apDb.length)S.apDb=AP_SEED.map(([bez,aw])=>({bez,aw}));
+ /* Fehlerspeicher ist eine normale Arbeitsposition im Problem-Ordner (Inhaber 28.11.2026), keine eigene Kachel */
+ if(!S.apDb.some(e=>/^fehlerspeicher/i.test(e.bez)))S.apDb.push({bez:'Fehlerspeicher auslesen und löschen',aw:0});
  (S.apDb||[]).forEach(e=>{if(e.byMarke===undefined)e.byMarke={}});
  if(S.settings.awTeiler===undefined)S.settings.awTeiler=1;
  if(S.settings.designV3===undefined){S.settings.designV3=true;S.settings.theme='dark'}
@@ -384,9 +386,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.09';
+const APP_VER='3.10';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.10',d:'2026-11-28',p:['Kalkulation: „Kundenaussage“ statt „Was sagt der Kunde?“; kein Prüfbericht-Feld mehr – Prüfungen als Positionen mit Notiz darunter (z. B. Batteriespannung: 12 V)','Gesamtpreis schwebt nicht mehr mit, er steht am Ende','Fehlerspeicher keine eigene Kachel mehr – als Arbeitsposition im Problem-Ordner']},
  {v:'3.09',d:'2026-11-28',p:['Auftrag → Kalkulation: Netto, MwSt, Brutto, Anzahlung und „Noch offen“ stehen jetzt am Ende, unter den Paketen']},
  {v:'3.08',d:'2026-11-28',p:['Ganze App typografisch auf die Apple-Schrift abgestimmt: Apple-Schriftstärken und -größen, keine Mini-Schrift mehr, Fahrgestellnummern in derselben Schrift']},
  {v:'3.07',d:'2026-11-28',p:['Auftrag sieht jetzt aus wie der freigegebene Entwurf: große Nummer oben, Infos auf Knopfdruck (ⓘ), ruhige iPhone-Listen','Hinweis-Karten (Annahme, abgelehnt, Teile bestellen) stehen im passenden Reiter, Status-Auswahl im aufgeklappten Verlauf']},
@@ -1769,11 +1772,11 @@ function lsHtml(a){
    <span class="wb-pk-n"><b>${esc(pk.name)}</b><small>${esc(klassName(pk))}${lk?' · abgerechnet':''}${lk?'':pkFreiTxt(a,pk)}${(()=>{const u=['diag','abh','erw'].map(ph=>wbRahmen(pk,ph)).filter(r=>r&&r.ueber);return u.length?' · <span class="wb-erw">Freigabe überschritten</span>':''})()}</small></span>
    <b class="num">${fmt(pakNetto(pk))}</b><span class="ls-chev" aria-hidden="true"></span></div>
    ${open?`<div class="wb-b-in">
-    ${voll?`<div class="wb-h"><span>Beanstandung</span></div>${txtFeld(pk,'problem','',lk,'+ Was sagt der Kunde?')}
+    ${voll?`<div class="wb-h"><span>Kundenaussage</span></div>${txtFeld(pk,'problem','',lk,'+ Kundenaussage')}
     <div class="wb-h"><span>Diagnose</span>${wbChip(a,pk,'diag',lk)}</div>
     ${diag.map(x=>zeile(pk,x,lk)).join('')}
     ${diag.length?`<div class="wb-z wb-zs"><span>Summe Diagnose</span><span class="wb-dots"></span><b class="num">${fmt(wbSum(diag))}</b></div>`:''}
-    <div class="wb-sub"><div class="wb-sub-h">Prüfung</div>${txtFeld(pk,'pruefung','',lk,'+ Was wurde geprüft? Messwerte …')}</div>
+    ${pk.pruefung?`<div class="wb-sub"><div class="wb-sub-h">Prüfung</div>${txtFeld(pk,'pruefung','',lk,'')}</div>`:''}
     ${add(lk,`<button data-act="ls-kat" ${b(' data-ph="diag"')}>+ Diagnose-Position</button>`)}
     <div class="wb-h"><span>Befund</span></div>
     ${bef.map(x=>befZ(x,pk,lk)).join('')||(lk?'':`<div class="wb-leer" data-act="add-befund" ${b()} role="button" tabindex="0">+ Was wurde festgestellt?</div>`)}
@@ -1800,7 +1803,7 @@ function lsHtml(a){
   <div class="wb-selbar-b"><button data-act="wb-mv" data-dir="-1" data-oid="${a.id}"${nSel?'':' disabled'} aria-label="Nach oben">↑</button><button data-act="wb-mv" data-dir="1" data-oid="${a.id}"${nSel?'':' disabled'} aria-label="Nach unten">↓</button>
   <button data-act="wb-move" data-oid="${a.id}"${nSel?'':' disabled'}>Verschieben</button><button data-act="wb-rkz" data-oid="${a.id}"${nSel?'':' disabled'}>RKZ</button><button data-act="wb-del" data-oid="${a.id}"${nSel?'':' disabled'}>Löschen</button></div></div>`
   :`<button class="wb-selstart" data-act="wb-sel" data-oid="${a.id}">Positionen auswählen · verschieben · RKZ ändern</button>`;
- return`<div class="ls">${sel?'':tlKarte(a)}${a.pakete.length?leiste:''}${a.pakete.map(bericht).join('')}${a.pakete.length&&!sel?fsHtml(a):''}
+ return`<div class="ls">${sel?'':tlKarte(a)}${a.pakete.length?leiste:''}${a.pakete.map(bericht).join('')}
   ${sel?'':`<button class="ls-neu" data-act="fund-neu" data-oid="${a.id}">+ Während der Arbeit festgestellt</button><button class="ls-neu" data-act="pak-new" data-oid="${a.id}" data-k="tb">+ Kundenanliegen</button>`}
   ${(S.settings.kleinmat||{}).aktiv&&a.kmAus?`<button class="ls-opt" data-act="km-tog" data-oid="${a.id}">Kleinmaterial-Pauschale wieder einschalten</button>`:''}
   <div class="ls-sum"><div class="ls-sum-z"><span>Arbeit <b class="num">${fmt(K.lohn)}</b></span><span>Teile <b class="num">${fmt(K.teileVk)}</b></span><span>Gewinn <b class="num ls-gw">${fmt(K.gewinn)}</b> · ${K.marge} %</span>${K.rabOrd?`<span>Rabatt <b class="num">− ${fmt(K.rabOrd)}</b></span>`:''}</div>
@@ -1873,7 +1876,7 @@ ACT['fund-ok']=el=>{const a=auftrag(el.dataset.oid),t=$('#fu-t').value.trim();if
  (pakOpen[a.id]=pakOpen[a.id]||new Set()).add(pk.id);
  a.komm.push({id:'m'+uid(),kanal:'sys',ts:Date.now(),txt:'Während der Arbeit festgestellt („'+pk.name+'“): '+t+' – Freigabe beim Kunden einholen.',preisCt:null,vorherCt:null,nachherCt:null,bezug:pk.id,status:'best',orig:null});
  save();closeSheet();render();toast('Als Erweiterung eingetragen – Freigabe ausstehend')};
-const WB_FELD={problem:['Beanstandung','Was sagt der Kunde? Möglichst wörtlich.','z. B. Motorkontrollleuchte leuchtet, Auto ruckelt beim Beschleunigen'],pruefung:['Prüfung','Was wurde geprüft? Messwerte, Fehlercodes …','z. B. Fehlerspeicher: P0302 Zündaussetzer Zyl. 2\nKompression Zyl. 1–4 je 12 bar']};
+const WB_FELD={problem:['Kundenaussage','Möglichst wörtlich.','z. B. Motorkontrollleuchte leuchtet, Auto ruckelt beim Beschleunigen'],pruefung:['Prüfung','Was wurde geprüft? Messwerte, Fehlercodes …','z. B. Fehlerspeicher: P0302 Zündaussetzer Zyl. 2\nKompression Zyl. 1–4 je 12 bar']};
 ACT['wb-text']=el=>{const a=auftrag(el.dataset.oid),pk=a.pakete.find(p=>p.id===el.dataset.pid),f=el.dataset.f,[t,l,ph]=WB_FELD[f];
  sheet(t,`<div class="fld"><label>${l}</label><textarea id="wb-t" rows="6" placeholder="${esc(ph)}">${esc(pk[f]||'')}</textarea></div>
   <button class="btn btn-main" style="width:100%" data-act="wb-text-ok" data-oid="${a.id}" data-pid="${pk.id}" data-f="${f}">Speichern</button>`);
@@ -1970,7 +1973,7 @@ function vAnnahme(id){const a=auftrag(id);if(!a)return shell('<div class="empty"
  const inner=`<div class="dl">
   ${lk?`<div class="dl-fertig">Annahme abgeschlossen am ${dtLabel(d.done)} · ${nOk} i.O. · ${nX} n.i.O.</div>`:''}
   <div class="dl-sec"><div class="dl-h">Beanstandung / Kundenwunsch</div>
-   <textarea class="dl-ta" rows="4" data-f="dlg-txt" data-oid="${a.id}" placeholder="Was sagt der Kunde? Mit dem Kunden besprechen und ergänzen."${lk?' disabled':''}>${esc(d.txt||'')}</textarea>
+   <textarea class="dl-ta" rows="4" data-f="dlg-txt" data-oid="${a.id}" placeholder="Kundenaussage – mit dem Kunden besprechen und ergänzen."${lk?' disabled':''}>${esc(d.txt||'')}</textarea>
    <div class="dl-row3"><label>Kilometerstand<input inputmode="numeric" data-f="dlg-km" data-oid="${a.id}" value="${esc(String(d.km||''))}"${lk?' disabled':''}></label>
    <label>Tank<select data-f="dlg-tank" data-oid="${a.id}"${lk?' disabled':''}>${['','0','25','50','75','100'].map(v=>`<option value="${v}"${String(d.tank)===v?' selected':''}>${v===''?'–':v==='0'?'Reserve':v+' %'}</option>`).join('')}</select></label>
    <label>Diagnose freigegeben bis €<input inputmode="decimal" data-f="dlg-frei" data-oid="${a.id}" value="${d.frei?fmtIn(d.frei):''}"${lk?' disabled':''}></label></div>
