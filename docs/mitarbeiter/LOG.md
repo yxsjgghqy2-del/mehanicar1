@@ -2,6 +2,11 @@
 
 Neueste Einträge oben.
 
+## 28.11.2026 (Auftrag Inhaber) — 2.98 Aufteilung wie apple.com
+- **Inhaber:** Screenshots apple.com (Handy) – „Versuche mal dieses Design bzw. die Anordnung wie bei Apple.com“.
+- **Gebaut:** Schmale Leiste oben (Schraubenschlüssel-Logo → Planung, Lupe, Menü ☰ mit rotem Punkt bei neuen Anfragen); Tab-Leiste unten entfällt. Menü über den ganzen Bildschirm: Hauptbereiche groß und fett (28 px), Nebenpunkte (aus „Mehr“) kleiner darunter, Einträge gleiten nacheinander herein, Menü wächst aus seinem Knopf, Esc/✕ schließt. Unterseiten mit Zurück unverändert. Umschalter in Einstellungen → Navigation („Menü oben“ / „Leiste unten“). SW v100.
+- **Test:** Smoke-Test grün, neuer Ablauf „Menü oben“; Screenshots hell/dunkel.
+
 ## 15.11.2026 (Auftrag Inhaber) — 2.97 Bewegung: Karte wird Seite
 - **Inhaber:** Video-Screenshots („The card becomes the page“, „Back goes back“, „Menus start at their button“, „Don't cut“) – „Animation bitte einfügen, auch dieses simple Design gefällt mir sehr“.
 - **Gebaut:** View Transitions (iOS ab 18): `karteZuSeite(src,fn)` – angetippte Zeile/Karte wächst zur Seite (Aufträge, Planung, Kunden, Wischzeilen, „Jetzt wichtig“); `seiteZuKarte(id,fn)` bei „Zurück“ aus Auftrag/Kunde/Fahrzeug/Anfrage – Seite schrumpft auf ihre Zeile. Suche wächst aus der Lupe (clip-path), „Fertig“/Esc schrumpft zurück. Bei „Bewegung reduzieren“ oder ohne Unterstützung ohne Animation. Tab-Wechsel wie bisher. SW v99.
