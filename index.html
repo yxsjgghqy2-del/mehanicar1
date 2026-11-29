@@ -398,9 +398,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.17';
+const APP_VER='3.18';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.18',d:'2026-11-29',p:['Alle Seiten – auch die Kalkulation – mit derselben Schrift und demselben ruhigen Stil wie die Planung: keine GROSSBUCHSTABEN-Überschriften mehr, einheitliche Größen']},
  {v:'3.17',d:'2026-11-29',p:['Positionen mit Wischen nach links löschen (mit „Rückgängig“)','Infos zur Position als kleine Symbole – antippen zeigt eine Vorschau (interne Notiz, Anhänge, Rabatt, wer zahlt, Tabelle, Alternative)','AW-Teiler steht jetzt standardmäßig auf 12']},
  {v:'3.16',d:'2026-11-29',p:['Auftrag: Tipp auf „Kalkulation“ öffnet die Kalkulation direkt im Vollbild']},
  {v:'3.15',d:'2026-11-28',p:['„Während der Reparatur festgestellt“ ist jetzt ein eigenes Paket (Diagnose, Befund, Abhilfe/Reparatur, eigene Freigabe) – im Ordner der ursprünglichen Beanstandung','Befundaufstellung am Ende des Auftrags und auf dem Ausdruck: alle Befunde mit Abhilfe und ob durchgeführt oder vom Kunden abgelehnt']},
@@ -5566,7 +5567,7 @@ function renderInner(){
  const V={planung:vPlanung,auftraege:vAuftraege,auftrag:()=>vAuftrag(route.id),kalk:()=>vKalk(route.id),annahme:()=>vAnnahme(route.id),kunden:vKunden,kunde:()=>vKunde(route.id),
   fahrzeuge:vFahrzeuge,fahrzeug:()=>vFahrzeug(route.id),lager:vLager,anfragen:vAnfragen,anfrage:()=>vAnfrage(route.id),kalender:vKalender,status:vStatus,bestellungen:vBestellungen,kampagnen:vKampagnen,team:vTeam,personal:vPersonal,mehr:vMehr,finanzen:vFinanzen,einstellungen:vEinstellungen,termine:vTermine,buchen:vBuchen,impressum:vImpressum,datenschutz:vDatenschutz,apdb:vApDb,pakvorlagen:vPakVorlagen};
  if(!S.settings.onboarded&&!['buchen','impressum','datenschutz','status'].includes(route.v)){app.innerHTML=vOnboarding();return}
- document.body.classList.add('ios');document.body.classList.toggle('r-kalk',route.v==='kalk');document.body.classList.toggle('r-auftrag',route.v==='auftrag');
+ document.body.classList.add('ios');document.body.classList.remove('r-kalk'); /* seit 3.18: Kalkulation hat dieselbe Schrift wie alle Seiten */document.body.classList.toggle('r-auftrag',route.v==='auftrag');
  app.innerHTML=(V[route.v]||vPlanung)();
  if(route.v==='buchen')setTimeout(()=>{try{bkSlotsZeigen()}catch(e){}},0);
  linkLabels(app);hilfeEinklappen(app);wbWischen(app);
