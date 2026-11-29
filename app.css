@@ -1610,3 +1610,9 @@ body.ios .wb-h{border-bottom-width:.5px}
 /* Kalkulation-Kopf wie Unterseiten */
 body.ios .hdr.ctx-kalk h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
 body.ios .hdr.ctx-kalk .eyebrow{font-size:13px;color:var(--ink2)}
+/* Unterseiten: hinein von rechts, zurück nach rechts (wie iOS) – wenn keine Karte zum Zurückschrumpfen da ist */
+.tsPush .hdr,.tsPush #main{animation:tsPushIn .34s cubic-bezier(.32,.72,0,1) both}
+.tsPop .hdr,.tsPop #main{animation:tsPopIn .34s cubic-bezier(.32,.72,0,1) both}
+@keyframes tsPushIn{from{transform:translateX(32%);opacity:.4}}
+@keyframes tsPopIn{from{transform:translateX(-24%);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.tsPush .hdr,.tsPush #main,.tsPop .hdr,.tsPop #main{animation:none}}

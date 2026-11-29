@@ -13,6 +13,11 @@ Neueste Einträge oben.
 - **Test:** Smoke-Test grün (390/1280), neuer Ablauf „Live-Pfad/Reiter“ (aufklappen, Filter, Reiter, Wunsch anlegen); Screenshots hell/dunkel/Desktop.
 - **Offen:** Ältere Verlaufseinträge haben noch keinen Namen („System“). Protokoll-Vorlagen (z. B. Bremsenprüfstand mit Feldern) wären ein nächster Schritt.
 
+## 29.11.2026 (Auftrag Inhaber) — 3.19 Zurück-Animation überall
+- **Inhaber:** Animation beim Verlassen der Kalkulation wie beim Hineingehen – muss für die ganze App gelten.
+- **Gebaut:** `karteZuSeite` merkt sich die Herkunft als Selektor (`route._zurueck` via `selFuer`); `ACT.back` schrumpft jede so geöffnete Seite genau dorthin zurück (`seiteZuKarte(id,fn,sel)`, nur wenn das Ziel sichtbar ist). Kalkulation (Reiter und „Positionen im Vollbild bearbeiten“) nutzt das. Alle übrigen Unterseiten ohne Herkunfts-Karte: hinein von rechts (`tsPush`), zurück nach rechts (`tsPop`) wie iOS. Tabs/Menü unverändert. SW v121.
+- **Test:** Smoke-Test „Zurück-Animation“ (Kalkulation rein/raus, Push/Pop), Breiten-Prüfung wartet Animation ab – grün; Einzelbilder geprüft.
+
 ## 29.11.2026 (Auftrag Inhaber) — 3.18 Einheitliche Schrift wie Planung
 - **Inhaber:** Jede Seite wie die Planungsseite, was Schrift und Stil betrifft (nicht die Anordnung).
 - **Gebaut:** Ausnahme für die Kalkulationsseite (`body.r-kalk`) aufgehoben – iOS-Stil gilt überall. Alle Großbuchstaben-Überschriften mit Sperrschrift (`.lbl`, `.wb-h`, `.dl-h`, `.kgt`, `.day-h`, `.fd-h`, …) → normale Schreibweise 15/600; kleine Beschriftungen (`.fld label`, Eyebrow, Tabellenköpfe) 13/500; Inline-Großbuchstaben in App/Blättern ebenso (Eingabefelder wie FIN ausgenommen). Kalkulation-Kopf 22/700. Druck unverändert. SW v120.
