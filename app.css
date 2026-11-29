@@ -1577,3 +1577,25 @@ body.ios .atabs{margin:0 -16px 6px;padding:8px 16px 10px}
 .bfa-t span{font-size:13px;color:var(--ink2)}
 .bfa-t small{font-size:12px;color:var(--ink3)}
 .bfa-z .tag{flex-shrink:0;margin-top:2px}
+/* Info-Symbole an Positionen + Vorschau */
+.pi-row{display:inline-flex;gap:2px;vertical-align:middle;margin:-10px 0 -10px -4px}
+.pi-ic{position:relative;width:34px;height:34px;display:inline-grid;place-items:center;border-radius:8px;color:var(--ink2)}
+.pi-ic::after{content:"";position:absolute;inset:-5px 0}
+.pi-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pi-ic i{position:absolute;top:3px;right:1px;font-style:normal;font-size:10px;font-weight:700;color:var(--ink2)}
+.pi-ic:active{background:var(--gray-bg)}
+.pinfo{position:fixed;z-index:90;background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px 8px;box-shadow:0 12px 36px rgba(0,0,0,.22),0 0 0 .5px var(--line);animation:piAuf .26s cubic-bezier(.32,.72,0,1) both}
+@keyframes piAuf{from{opacity:0;transform:scale(.85)}}
+.pi-t{font-size:13px;color:var(--ink2);margin-bottom:4px}
+.pi-v{font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.pi-v.kurz{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pi-an{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.pi-an img,.pi-an video{width:76px;height:76px;object-fit:cover;border-radius:8px}
+.pi-k{display:flex;justify-content:flex-end;gap:4px;margin-top:6px}
+.pi-k button{min-height:40px;padding:0 10px;color:var(--blue);font-size:15px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.pinfo{animation:none}}
+/* Wischen zum Löschen */
+.wb-pos{position:relative;overflow:hidden}
+.wb-pos.sw-on>*:not(.wb-swdel){transform:translateX(var(--sx,0))}
+.wb-pos.sw-anim>*:not(.wb-swdel){transition:transform .22s cubic-bezier(.32,.72,0,1)}
+.wb-swdel{position:absolute;top:0;right:0;bottom:0;width:88px;color:var(--card);font-weight:600;font-size:15px;background:var(--red)}
+.wb-pos:not(.sw-on) .wb-swdel{display:none}

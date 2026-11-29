@@ -882,6 +882,20 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       const r = { vollbild: route.v === 'kalk' && route.id === a.id }; nav('planung'); return r; });
     if (!kv2.vollbild) errs.push('Kalkulation-Reiter öffnet kein Vollbild');
   }
+  // Positions-Infos als Symbole mit Vorschau; AW-Teiler-Standard 12
+  {
+    const pi = await page.evaluate(async () => {
+      const w = () => new Promise(x => setTimeout(x, 100)), snap = JSON.stringify(S.auftraege);
+      const a = S.auftraege.find(o => o.pakete.length && !o.pakete[0].abger) , pk = a.pakete[0], x = pk.pos.find(p => p.typ === 'arbeit');
+      x.notizIntern = 'Spezialwerkzeug nötig – beim Kollegen leihen. '.repeat(4); x.rab = { typ: 'pct', wert: 10 };
+      calcMode[a.id] = 'liste'; pakOpen[a.id] = new Set([pk.id]); nav('kalk', a.id); await w();
+      const ic = document.querySelector(`.pi-ic[data-xid="${x.id}"][data-k="notiz"]`); const r = { symbole: !!ic && !!document.querySelector(`.pi-ic[data-xid="${x.id}"][data-k="rab"]`) };
+      ic.click(); await w(); const pv = document.getElementById('pinfo'); r.vorschau = !!pv && /Spezialwerkzeug/.test(pv.textContent) && !!pv.querySelector('.pi-v.kurz');
+      pv.querySelector('.pi-mehr').click(); await w(); r.erweitert = !pv.querySelector('.pi-v.kurz'); r.routeBleibt = route.v === 'kalk' && !document.getElementById('sheetbg'); piZu();
+      r.teiler = S.settings.awTeiler === 12 || S.settings.awTeilerGesetzt === true;
+      S.auftraege = JSON.parse(snap); save(); nav('planung'); return r; });
+    if (Object.values(pi).some(v => !v)) errs.push('Positions-Infos: ' + JSON.stringify(pi));
+  }
   // Geräte-Abgleich: Vergleichslogik und Einschalt-Frage
   {
     const sy = await page.evaluate(async () => {
