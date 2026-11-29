@@ -13,6 +13,11 @@ Neueste Einträge oben.
 - **Test:** Smoke-Test grün (390/1280), neuer Ablauf „Live-Pfad/Reiter“ (aufklappen, Filter, Reiter, Wunsch anlegen); Screenshots hell/dunkel/Desktop.
 - **Offen:** Ältere Verlaufseinträge haben noch keinen Namen („System“). Protokoll-Vorlagen (z. B. Bremsenprüfstand mit Feldern) wären ein nächster Schritt.
 
+## 29.11.2026 (Auftrag Inhaber) — 3.18 Einheitliche Schrift wie Planung
+- **Inhaber:** Jede Seite wie die Planungsseite, was Schrift und Stil betrifft (nicht die Anordnung).
+- **Gebaut:** Ausnahme für die Kalkulationsseite (`body.r-kalk`) aufgehoben – iOS-Stil gilt überall. Alle Großbuchstaben-Überschriften mit Sperrschrift (`.lbl`, `.wb-h`, `.dl-h`, `.kgt`, `.day-h`, `.fd-h`, …) → normale Schreibweise 15/600; kleine Beschriftungen (`.fld label`, Eyebrow, Tabellenköpfe) 13/500; Inline-Großbuchstaben in App/Blättern ebenso (Eingabefelder wie FIN ausgenommen). Kalkulation-Kopf 22/700. Druck unverändert. SW v120.
+- **Test:** Smoke-Test grün; Screenshots Kalkulation/Anfragen/Einstellungen/Auftrag.
+
 ## 29.11.2026 (Auftrag Inhaber) — 3.17 Wischen zum Löschen, Info-Symbole, AW-Teiler 12
 - **Gebaut:** `wbWischen()` (nur Touch-Geräte): Position nach links wischen zeigt „Löschen“ (88 px), weit wischen löscht sofort; immer `mitRueckgaengig`. Klick nach Wischen wird abgefangen. Info-Symbole an Positionen (`posInfos/posInfoIcons`): interne Notiz, Anhänge (mit Anzahl), Rabatt, wer zahlt, Tabelle, Alternative – Antippen öffnet Vorschau-Blase am Symbol (3 Zeilen, „Mehr“ erweitert, „Bearbeiten“ öffnet Position). AW-Teiler Standard 12 (einmalige Umstellung von 1 → 12, solange nicht selbst geändert; `awTeilerGesetzt`). SW v119.
 - **Test:** Smoke-Test „Positions-Infos“ grün; Wischen mit simuliertem Touch-Gerät geprüft (Löschen + Rückgängig).

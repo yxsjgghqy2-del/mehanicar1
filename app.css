@@ -1599,3 +1599,14 @@ body.ios .atabs{margin:0 -16px 6px;padding:8px 16px 10px}
 .wb-pos.sw-anim>*:not(.wb-swdel){transition:transform .22s cubic-bezier(.32,.72,0,1)}
 .wb-swdel{position:absolute;top:0;right:0;bottom:0;width:88px;color:var(--card);font-weight:600;font-size:15px;background:var(--red)}
 .wb-pos:not(.sw-on) .wb-swdel{display:none}
+/* ============ Einheitliche Schrift wie die Planung (Inhaber 29.11.2026) – gilt für alle Seiten inkl. Kalkulation ============
+   Keine Großbuchstaben-Überschriften mit Sperrschrift mehr: Abschnittstitel 15/600, kleine Beschriftungen 13/500. Druck bleibt unverändert. */
+body.ios .lbl,body.ios .grp-h,body.ios .day-h,body.ios .fd-h,body.ios .fix-h .t,body.ios .wb-h>span:first-child,body.ios .wb-sub-h,body.ios .dl-h,body.ios .kgt,body.ios .gs-gt,body.ios .sp-sub,body.ios .as-k-lbl,body.ios .ls-lab,body.ios .pin-tag{
+ text-transform:none!important;letter-spacing:normal!important;font-size:15px!important;font-weight:600!important}
+body.ios .lbl,body.ios .grp-h,body.ios .wb-h>span:first-child,body.ios .wb-sub-h,body.ios .dl-h,body.ios .kgt,body.ios .sp-sub,body.ios .as-k-lbl{color:var(--ink)!important}
+body.ios .fld label,body.ios .hdr .eyebrow,body.ios .kk-grid div,body.ios table.kt th,body.ios .kt-autotag{text-transform:none!important;letter-spacing:normal!important;font-size:13px!important;font-weight:500!important}
+:where(#app,.sheet-bg,.amenu,.confirm-bg,.gs-bg) [style*="text-transform:uppercase"]:not(input){text-transform:none!important;letter-spacing:normal!important}
+body.ios .wb-h{border-bottom-width:.5px}
+/* Kalkulation-Kopf wie Unterseiten */
+body.ios .hdr.ctx-kalk h1{font-size:22px;font-weight:700;letter-spacing:-.3px}
+body.ios .hdr.ctx-kalk .eyebrow{font-size:13px;color:var(--ink2)}
