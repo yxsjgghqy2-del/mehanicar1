@@ -816,7 +816,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
   // Wie eine App: kein seitliches Verschieben im Inhalt (auch nicht um 2 px)
   {
     const sw = await page.evaluate(async () => {
-      const w = () => new Promise(x => setTimeout(x, 120)), bad = [];
+      const w = () => new Promise(x => setTimeout(x, 450)), bad = []; // nach Ende der Hineingleit-Animation messen
       const chk = l => { const m = document.getElementById('main'); if (m && m.scrollWidth > m.clientWidth + 1 && getComputedStyle(m).overflowX !== 'hidden') bad.push(l + ':' + m.scrollWidth + '/' + m.clientWidth);
         const el = [...document.querySelectorAll('#main > *')].find(e => e.getBoundingClientRect().right > innerWidth + 1); if (el) bad.push(l + ' zu breit: ' + (el.className || el.tagName)); };
       for (const v of ['planung', 'auftraege', 'kunden', 'einstellungen']) { nav(v); await w(); chk(v); }
@@ -895,6 +895,18 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       r.teiler = S.settings.awTeiler === 12 || S.settings.awTeilerGesetzt === true;
       S.auftraege = JSON.parse(snap); save(); nav('planung'); return r; });
     if (Object.values(pi).some(v => !v)) errs.push('Positions-Infos: ' + JSON.stringify(pi));
+  }
+  // Zurück wie rein: Kalkulation schrumpft zurück auf den Reiter; Unterseiten gleiten
+  {
+    const zb = await page.evaluate(async () => {
+      const w = ms => new Promise(x => setTimeout(x, ms)); const a = S.auftraege.find(o => o.pakete.length);
+      nav('auftrag', a.id); await w(120); document.querySelector('.atabs [data-t="kalk"]').click(); await w(700);
+      const r = { rein: route.v === 'kalk', ziel: route._zurueck === '[data-act="auf-tab"][data-t="kalk"]' };
+      document.querySelector('.hdr [data-act="back"]').click(); await w(700); r.raus = route.v === 'auftrag';
+      nav('planung'); await w(100); nav('einstellungen'); r.push = document.getElementById('app').classList.contains('tsPush');
+      await w(450); ACT.back(); r.pop = document.getElementById('app').classList.contains('tsPop') || route.v === 'planung';
+      await w(450); nav('planung'); return r; });
+    if (Object.values(zb).some(v => !v)) errs.push('Zurück-Animation: ' + JSON.stringify(zb));
   }
   // Geräte-Abgleich: Vergleichslogik und Einschalt-Frage
   {

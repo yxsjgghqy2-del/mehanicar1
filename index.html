@@ -398,9 +398,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.18';
+const APP_VER='3.19';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.19',d:'2026-11-29',p:['Zurück-Animation überall: Was aus einem Knopf oder einer Karte aufgeht (z. B. die Kalkulation), schrumpft beim Zurückgehen genau dorthin zurück','Alle anderen Unterseiten gleiten wie beim iPhone von rechts herein und beim Zurückgehen nach rechts hinaus']},
  {v:'3.18',d:'2026-11-29',p:['Alle Seiten – auch die Kalkulation – mit derselben Schrift und demselben ruhigen Stil wie die Planung: keine GROSSBUCHSTABEN-Überschriften mehr, einheitliche Größen']},
  {v:'3.17',d:'2026-11-29',p:['Positionen mit Wischen nach links löschen (mit „Rückgängig“)','Infos zur Position als kleine Symbole – antippen zeigt eine Vorschau (interne Notiz, Anhänge, Rabatt, wer zahlt, Tabelle, Alternative)','AW-Teiler steht jetzt standardmäßig auf 12']},
  {v:'3.16',d:'2026-11-29',p:['Auftrag: Tipp auf „Kalkulation“ öffnet die Kalkulation direkt im Vollbild']},
@@ -600,22 +601,25 @@ function kmSync(a){if(!a||!a.pakete||a.status==='abgeholt'||a.freigabe||a.sig)re
 function kmSyncAlle(){if(typeof S==='undefined'||!S||!S.auftraege)return;S.auftraege.forEach(kmSync)}
 
 /* ============ 4. SHELL, ROUTER, KOMPONENTEN ============ */
-let route={v:'planung'},navSlideDir=0,skipNextSlide=false,riseNext=false;
+let route={v:'planung'},navSlideDir=0,skipNextSlide=false,riseNext=false,inVT=false,navPush=false,navPop=false;
 /* Bewegung statt harter Schnitt (Inhaber 15.11.2026, Vorbild „The card becomes the page“):
    Vorwärts wächst die angetippte Karte zur ganzen Seite, „Zurück“ schrumpft die Seite wieder auf ihre Karte.
    View Transitions (iOS ab 18); ohne Unterstützung oder bei „Bewegung reduzieren“ ganz normal ohne Animation. */
 const uebergangAn=()=>!!document.startViewTransition&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* Merkt sich, woher eine Seite geöffnet wurde (route._zurueck) – „Zurück“ schrumpft sie genau dorthin (Inhaber 29.11.2026: rein wie raus, überall) */
+function selFuer(el){const q=el&&el.matches&&el.matches('[data-act],[data-open]')?el:(el&&el.querySelector?el.querySelector('[data-open],[data-act]'):null);if(!q)return null;
+ return['data-act','data-open','data-v','data-id','data-t','data-oid','data-pid'].filter(a=>q.hasAttribute(a)).map(a=>`[${a}="${CSS.escape(q.getAttribute(a))}"]`).join('')||null}
 function karteZuSeite(src,fn){
- const app=$('#app');if(!uebergangAn()||!src||!app||$('#sheetbg')){fn();return}
+ const app=$('#app');const sel=selFuer(src);if(!uebergangAn()||!src||!app||$('#sheetbg')){fn();if(sel)route._zurueck=sel;return}
  src.style.viewTransitionName='karte';
- try{const t=document.startViewTransition(()=>{src.style.viewTransitionName='';fn();app.style.viewTransitionName='karte'});
+ try{const t=document.startViewTransition(()=>{src.style.viewTransitionName='';inVT=true;try{fn()}finally{inVT=false}if(sel)route._zurueck=sel;app.style.viewTransitionName='karte'});
   t.finished.finally(()=>{app.style.viewTransitionName=''})}catch(e){src.style.viewTransitionName='';fn()}}
-function seiteZuKarte(id,fn){
+function seiteZuKarte(id,fn,sel){
  const app=$('#app');if(!uebergangAn()||!app||$('#sheetbg')){fn();return}
  app.style.viewTransitionName='karte';let ziel=null;const h=document.documentElement;h.classList.add('vt-zurueck');
- try{const t=document.startViewTransition(()=>{app.style.viewTransitionName='';fn();
-   ziel=id?document.querySelector(`[data-open="${id}"],[data-act="open"][data-id="${id}"]`):null;
-   if(ziel){ziel=ziel.closest('.sw,.lrow')||ziel;ziel.style.viewTransitionName='karte'}});
+ try{const t=document.startViewTransition(()=>{app.style.viewTransitionName='';inVT=true;try{fn()}finally{inVT=false}
+   ziel=(sel&&document.querySelector(sel))||(id?document.querySelector(`[data-open="${id}"],[data-act="open"][data-id="${id}"]`):null);
+   if(ziel){ziel=ziel.closest('.sw,.lrow')||ziel;const r=ziel.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)ziel=null;else ziel.style.viewTransitionName='karte'}});
   t.finished.finally(()=>{if(ziel)ziel.style.viewTransitionName='';h.classList.remove('vt-zurueck')})}catch(e){app.style.viewTransitionName='';h.classList.remove('vt-zurueck');fn()}}
 function nav(v,id){
  try{if(v!==route.v||id!==route.id){wbSel.oid=null;wbSel.ids.clear()}}catch(e){}
@@ -623,6 +627,8 @@ function nav(v,id){
  const tabs=NAVITEMS.map(n=>n[0]);
  const fi=tabs.indexOf(prev.v),ti=tabs.indexOf(v);
  navSlideDir=(fi>=0&&ti>=0&&fi!==ti)?(ti>fi?1:-1):0;
+ /* Unterseiten ohne eigene Morph-Bewegung gleiten wie beim iPhone von rechts herein */
+ if(!inVT&&!navPop&&ti<0&&v!==prev.v&&!riseNext)navPush=true;
  route={v,id,_from:prev};window.scrollTo(0,0);render()
 }
 const NAVITEMS=[['planung','Planung',IC.plan],['auftraege','Aufträge',IC.order],['kunden','Kunden',IC.people],['termine','Termine',IC.plan],['anfragen','Anfragen',IC.inbox],['mehr','Mehr',IC.more]];
@@ -836,7 +842,8 @@ const ACT={},FSET={};
 ACT.nav=el=>nav(el.dataset.v==='mehr'?'mehr':el.dataset.v);
 ACT.back=()=>{if(['auftrag','kalk'].includes(route.v)){const a=auftrag(route.id);if(a&&tlOffen(a).length&&!tlGefragt.has(a.id)){tlGefragt.add(a.id);return ACT['tl-best']({dataset:{oid:a.id}})}}
  const weg=()=>{if(route._from&&route._from.v&&route._from.v!==route.v){const f=route._from;route={v:f.v,id:f.id};window.scrollTo(0,0);render()}else if(route.v==='kalk')nav('auftrag',route.id);else nav(route.v==='auftrag'?'auftraege':route.v==='kunde'?'kunden':route.v==='fahrzeug'?'fahrzeuge':'planung')};
- if(['auftrag','kunde','fahrzeug','anfrage'].includes(route.v))seiteZuKarte(route.id,weg);else weg()};
+ const sel=route._zurueck;
+ if(sel||['auftrag','kunde','fahrzeug','anfrage'].includes(route.v))seiteZuKarte(route.id,weg,sel);else{navPop=true;weg()}};
 ACT['sheet-close']=()=>closeSheet();
 ACT.open=el=>{const src=el.closest('.lrow,.sw,.card,.kpi')||el;karteZuSeite(src,()=>nav(el.dataset.v,el.dataset.id))};
 ACT['badge-tog']=async()=>{
@@ -2245,7 +2252,7 @@ function vKalk(id){
  return shell(inner,{title:'Kalkulation',eyebrow:esc(f.kennz||a.nr),back:1,hideNav:true,ctx:'kalk',
   side:`<button class="btn kv-fertig" data-act="back">Fertig</button>`});
 }
-ACT['kalk-voll']=el=>{if(calcMode[el.dataset.oid]==='over'||(calcMode[el.dataset.oid]==='tab'&&innerWidth<700))calcMode[el.dataset.oid]='liste';nav('kalk',el.dataset.oid)};
+ACT['kalk-voll']=el=>{if(el&&el.nodeType===1&&!inVT)return karteZuSeite(el,()=>ACT['kalk-voll']({dataset:{oid:el.dataset.oid}}));if(calcMode[el.dataset.oid]==='over'||(calcMode[el.dataset.oid]==='tab'&&innerWidth<700))calcMode[el.dataset.oid]='liste';nav('kalk',el.dataset.oid)};
 function fotoTile(a,fo){return `<div class="foto">${fo.isFile?`<a class="foto-datei" href="${fo.data}" download="${esc(fo.name||'Datei')}">${esc(fo.name||'Datei')}</a>`:fo.isVideo?`<video src="${fo.data}" muted playsinline style="width:100%;height:100%;object-fit:cover" controls></video>`:`<img src="${fo.data}" alt="">`}<span class="loc">${esc(fo.label)}</span>
  <button class="fx" data-act="foto-del" data-oid="${a.id}" data-fid="${fo.id}">${xIco(13)}</button></div>`}
 function camTile(a,pid){return `<div class="foto cam" data-act="add-foto-btn" data-oid="${a.id}" data-pid="${pid}">+</div>`}
@@ -5577,11 +5584,13 @@ function renderInner(){
  if(riseNext){
   app.classList.add('tsUp');
   setTimeout(()=>app.classList.remove('tsUp'),420);
+ }else if((navPush||navPop)&&uebergangAn()){
+  const c=navPop?'tsPop':'tsPush';app.classList.add(c);setTimeout(()=>app.classList.remove(c),360);
  }else if(navSlideDir!==0&&!skipNextSlide){
   app.classList.add(navSlideDir>0?'tsR':'tsL');
   setTimeout(()=>app.classList.remove('tsR','tsL'),300);
  }
- navSlideDir=0;skipNextSlide=false;riseNext=false;
+ navSlideDir=0;skipNextSlide=false;riseNext=false;navPush=false;navPop=false;
  /* Header schrumpft beim Scrollen */
  (()=>{const m=$('#main'),h=$('.hdr');if(!m||!h)return;
   m.addEventListener('scroll',()=>{const min=m.scrollTop>44;
