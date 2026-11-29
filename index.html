@@ -173,7 +173,7 @@ function seed(){
   {id:'q3',ts:now-86400000*3,kanal:'ig',name:'markus.hu63',tel:'',betreff:'Klimaservice',original:'Hi, macht ihr auch Klimaservice? Golf 6, kühlt kaum noch. Was würde das kosten?',origUrl:'',notiz:'Über Instagram-DM',status:'gewonnen',prio:'niedrig',grund:'Standardanliegen.',kiQuelle:null,antwort:'',wertCt:15000,followUp:null,auftragId:null,wonTs:now-86400000*3}];
  const BU={a1:1,a2:2,a4:1,a5:3};A.forEach(a=>{a.buehne=BU[a.id]||null;a.reviewSent=false});
  return {version:2,demo:true,
-  settings:{awCt:12500,stundensatzCt:12500,awTeiler:1,mwst:19,nextRe:101,nextAu:49,nextBe:1,buehnen:3,theme:'auto',onboarded:false,ki:{endpoint:'/api/analyse',model:'claude-haiku-4-5-20251001'},
+  settings:{awCt:1042,stundensatzCt:12500,awTeiler:12,awTeilerGesetzt:true,mwst:19,nextRe:101,nextAu:49,nextBe:1,buehnen:3,theme:'auto',onboarded:false,ki:{endpoint:'/api/analyse',model:'claude-haiku-4-5-20251001'},
    firma:{name:'mehanicar Kfz-Meisterwerkstatt',inhaber:'Samed',adresse:'Musterstraße 1, 63450 Hanau',tel:'+49 6181 000000',email:'info@mehanicar.de',iban:'DE00 0000 0000 0000 0000 00',ustid:'DE000000000',web:'mehanicar.de',reviewUrl:''}},
   kunden:K,fahrzeuge:F,lager:L,auftraege:A,rechnungen:[],anfragen:Q,radarDone:{},bestellungen:[],kampagnen:[],mitarbeiter:[{id:'m1',name:'Samed',kuerzel:'SM',farbe:'#3E5A73',aktiv:true}],termine:[],krankmeldungen:[],urlaub:[],meta:{changes:0,lastBackup:null}};
 }
@@ -295,7 +295,9 @@ function migrate2(){
  /* Fehlerspeicher ist eine normale Arbeitsposition im Problem-Ordner (Inhaber 28.11.2026), keine eigene Kachel */
  if(!S.apDb.some(e=>/^fehlerspeicher/i.test(e.bez)))S.apDb.push({bez:'Fehlerspeicher auslesen und löschen',aw:0});
  (S.apDb||[]).forEach(e=>{if(e.byMarke===undefined)e.byMarke={}});
- if(S.settings.awTeiler===undefined)S.settings.awTeiler=1;
+ if(S.settings.awTeiler===undefined)S.settings.awTeiler=12;
+ /* AW-Teiler Standard 12 (Inhaber 29.11.2026) – gilt, bis der Inhaber ihn selbst ändert */
+ if(!S.settings.awTeilerGesetzt){if(S.settings.awTeiler===1){S.settings.awTeiler=12;S.settings.awCt=Math.round((S.settings.stundensatzCt||0)/12)}S.settings.awTeilerGesetzt=true}
  if(S.settings.designV3===undefined){S.settings.designV3=true;S.settings.theme='dark'}
  if(S.settings.designV4===undefined){S.settings.designV4=true;S.settings.theme='light'}
  if(S.settings.designV5===undefined){S.settings.designV5=true;S.settings.theme='dark'}
@@ -396,9 +398,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.16';
+const APP_VER='3.17';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.17',d:'2026-11-29',p:['Positionen mit Wischen nach links löschen (mit „Rückgängig“)','Infos zur Position als kleine Symbole – antippen zeigt eine Vorschau (interne Notiz, Anhänge, Rabatt, wer zahlt, Tabelle, Alternative)','AW-Teiler steht jetzt standardmäßig auf 12']},
  {v:'3.16',d:'2026-11-29',p:['Auftrag: Tipp auf „Kalkulation“ öffnet die Kalkulation direkt im Vollbild']},
  {v:'3.15',d:'2026-11-28',p:['„Während der Reparatur festgestellt“ ist jetzt ein eigenes Paket (Diagnose, Befund, Abhilfe/Reparatur, eigene Freigabe) – im Ordner der ursprünglichen Beanstandung','Befundaufstellung am Ende des Auftrags und auf dem Ausdruck: alle Befunde mit Abhilfe und ob durchgeführt oder vom Kunden abgelehnt']},
  {v:'3.14',d:'2026-11-28',p:['Kleinmaterial: Reiniger, Schmierstoff & Co. eintragen (auf die Zeile tippen)','Liegt das Material über der Pauschale, kommt eine kurze Meldung – nach Bestätigung wird die Position erweitert']},
@@ -1774,6 +1777,23 @@ function befundListe(a){return a.pakete.flatMap(pk=>pk.pos.filter(x=>x.typ==='be
 function befundAufstellung(a,druck){const l=befundListe(a);if(!l.length)return'';
  if(druck)return`<div style="margin-top:14px;font-size:10.5px"><b>Befundaufstellung</b><table style="width:100%;border-collapse:collapse;margin-top:4px">${l.map(({x,st})=>`<tr><td style="padding:3px 0;border-bottom:1px solid #eee">${esc(x.bez)}${x.abhilfe?'<br><span style="color:#555">Abhilfe: '+esc(x.abhilfe)+'</span>':''}</td><td style="padding:3px 0;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${BF_STAND[st][0]}</td></tr>`).join('')}</table></div>`;
  return`<div class="bfa"><div class="bfa-h">Befundaufstellung</div>${l.map(({pk,x,st})=>`<div class="bfa-z"><div class="bfa-t"><b>${esc(x.bez)}</b>${x.abhilfe?`<span>Abhilfe: ${esc(x.abhilfe)}</span>`:''}<small>${esc(pk.name)}</small></div><span class="tag ${BF_STAND[st][1]}">${BF_STAND[st][0]}</span></div>`).join('')}</div>`}
+/* Infos zur Position als kleine Symbole (Inhaber 29.11.2026): interne Notiz, Anhänge, Rabatt, wer zahlt, Tabelle, Alternative.
+   Antippen zeigt eine kurze Vorschau, die sich erweitern lässt; „Bearbeiten“ öffnet die Position. */
+const PI_IC={notiz:'<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/>',anh:'<path d="M16 7l-7.5 7.5a2.1 2.1 0 003 3L19 10a3.5 3.5 0 00-5-5l-7.5 7.5a5 5 0 007 7L20 13"/>',
+ rab:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/>',rkz:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',
+ tab:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/>',alt:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>'};
+function posInfos(a,pk,x){const r=[],an=a.fotos.filter(fo=>fo.posId===x.id);
+ if(x.notizIntern)r.push({k:'notiz',t:'Interne Notiz',v:x.notizIntern});
+ if(an.length)r.push({k:'anh',t:an.length+' Anhang'+(an.length>1?'e':''),n:an.length,an});
+ if(x.rab&&x.rab.wert)r.push({k:'rab',t:'Rabatt',v:x.rab.typ==='pct'?pct1(x.rab.wert)+' % Rabatt':fmt(x.rab.wert)+' Rabatt'});
+ if(x.zahler&&x.zahler!==(pk.zahler||'kunde'))r.push({k:'rkz',t:'Wer zahlt',v:x.zahler==='son'&&x.zahlerTxt?x.zahlerTxt:ZAHLER[x.zahler]||x.zahler});
+ if(x.tabelle)r.push({k:'tab',t:'Tabelle',tab:x.tabelle});
+ if(x.typ==='teil'&&x.alt)r.push({k:'alt',t:'Alternative',v:x.alt.bez+' · '+fmt(Math.round(x.alt.vkCt*(x.menge||1)))});
+ return r}
+function posInfoIcons(a,pk,x){const l=posInfos(a,pk,x);if(!l.length)return'';
+ return`<span class="pi-row">${l.map(i=>`<button type="button" class="pi-ic" data-act="pos-info" data-k="${i.k}" data-oid="${a.id}" data-pid="${pk.id}" data-xid="${x.id}" aria-label="${esc(i.t)} anzeigen"><svg viewBox="0 0 24 24" aria-hidden="true">${PI_IC[i.k]}</svg>${i.n>1?`<i>${i.n}</i>`:''}</button>`).join('')}</span>`}
+function piZu(){const p=$('#pinfo');if(p)p.remove()}
+document.addEventListener('pointerdown',e=>{const p=$('#pinfo');if(p&&!p.contains(e.target)&&!e.target.closest('.pi-ic'))piZu()},true);
 function lsHtml(a){
  if(!pakOpen[a.id]){pakOpen[a.id]=new Set();const f=a.pakete.find(p=>!p.abger);if(f)pakOpen[a.id].add(f.id)}
  const K=ordKalk(a);
@@ -1786,11 +1806,9 @@ function lsHtml(a){
    if(tl.length)m.push(tl.map(t=>esc(t.bez)+((t.menge||1)!==1?' '+pct1(t.menge)+'×':'')).join(', '));else m.push('<span style="color:var(--blue)">+ Material eintragen</span>')}
   else if(A){if(x.aw)m.push(pct1(x.aw)+' AW');if(x.art&&x.art!=='mech')m.push(esc(artName(x.art)))}
   else m.push((x.menge||1)!==1?x.menge+' Stk':'Teil');
-  {const n=a.fotos.filter(fo=>fo.posId===x.id).length;if(n)m.push(n+' Anhang'+(n>1?'e':''))}
   if(spezOf(x)&&spezOffen({pakete:[{pos:[x]}]}).length)m.push('<span class="wb-erw">Abschluss offen</span>');
-  if(x.zahler&&x.zahler!==(pk.zahler||'kunde'))m.push('RKZ: '+(x.zahler==='son'&&x.zahlerTxt?esc(x.zahlerTxt):ZAHLER[x.zahler]||x.zahler));
   if(x.ext&&x.phase!=='erw')m.push('<span class="wb-erw">Erweiterung</span>');
-  if(x.typ==='teil'&&x.alt)m.push('Alternative: '+esc(x.alt.bez)+' '+fmt(Math.round(x.alt.vkCt*(x.menge||1))));
+  const ic=lk||sel?'':posInfoIcons(a,pk,x);if(ic)m.push(ic);
   return`<div class="wb-pos${x.auto?' wb-auto':''}${selCls(x)}"${act(pk,x,lk)}><div class="wb-z">${hak(x,lk)}<span class="wb-b">${esc(x.bez)}</span><span class="wb-dots"></span><b class="num">${fmt(posNetto(x))}</b></div>
    ${m.length?`<div class="wb-m">${m.join(' · ')}</div>`:''}${x.notizKunde?`<div class="wb-d">${esc(x.notizKunde)}</div>`:''}${x.tabelle?`<div class="wb-d mt-box">${mtZeig(x.tabelle)}</div>`:''}</div>`};
  const txtFeld=(pk,f,ph,lk,leer)=>{const v=pk[f]||'';const at=lk?'':` data-act="wb-text" data-oid="${a.id}" data-pid="${pk.id}" data-f="${f}" role="button" tabindex="0"`;
@@ -2693,6 +2711,30 @@ ACT['km-teil-weg']=el=>{const a=auftrag(el.dataset.oid);a.kmTeile=(a.kmTeile||[]
 /* Nach Freigabe rechnet kmSync nicht mehr nach – dann die Position hier direkt nachziehen (gilt als vom Inhaber bestätigt) */
 function kmLocked(a){if(!(a.freigabe||a.sig))return;const x=a.pakete.flatMap(pk=>pk.pos).find(p=>p.auto==='km');if(!x)return;const p=kmBetrag(a),v=kmSumme(a);x.vkCt=a.kmErw&&v>p?v:p}
 ACT['km-tog']=el=>{const a=auftrag(el.dataset.oid);a.kmAus=!a.kmAus;save();render();toast(a.kmAus?'Pauschale für diesen Auftrag aus':'Pauschale wieder an')};
+ACT['pos-info']=el=>{piZu();const a=auftrag(el.dataset.oid),pk=a&&a.pakete.find(p=>p.id===el.dataset.pid),x=pk&&pk.pos.find(p=>p.id===el.dataset.xid);if(!x)return;
+ const i=posInfos(a,pk,x).find(q=>q.k===el.dataset.k);if(!i)return;const lang=(i.v||'').length>90;
+ const w=document.createElement('div');w.id='pinfo';w.className='pinfo';w.setAttribute('role','dialog');w.setAttribute('aria-label',i.t);
+ w.innerHTML=`<div class="pi-t">${esc(i.t)}</div>${i.v?`<div class="pi-v${lang?' kurz':''}">${esc(i.v)}</div>`:''}${i.tab?mtZeig(i.tab):''}
+  ${i.an?`<div class="pi-an">${i.an.slice(0,6).map(fo=>fo.isFile?`<a class="ps-an-f" href="${fo.data}" download="${esc(fo.name||'Datei')}">${esc(fo.name||'Datei')}</a>`:fo.isVideo?`<video src="${fo.data}" muted playsinline></video>`:`<img src="${fo.data}" alt="">`).join('')}</div>`:''}
+  <div class="pi-k">${lang?`<button type="button" class="pi-mehr">Mehr</button>`:''}<button type="button" data-act="pos-edit" data-oid="${a.id}" data-pid="${pk.id}" data-xid="${x.id}">Bearbeiten</button></div>`;
+ document.body.appendChild(w);const r=el.getBoundingClientRect(),W=Math.min(300,innerWidth-24);w.style.width=W+'px';
+ const left=Math.max(12,Math.min(innerWidth-W-12,r.left+r.width/2-W/2));w.style.left=left+'px';
+ const unten=r.bottom+w.offsetHeight+12<innerHeight;w.style.top=(unten?r.bottom+8:Math.max(12,r.top-w.offsetHeight-8))+'px';
+ w.style.transformOrigin=(r.left+r.width/2-left)+'px '+(unten?'0':'100%');
+ const m=w.querySelector('.pi-mehr');if(m)m.onclick=()=>{w.querySelector('.pi-v').classList.remove('kurz');m.remove()};
+ w.querySelectorAll('[data-act="pos-edit"]').forEach(b=>b.addEventListener('click',()=>setTimeout(piZu,0)))};
+/* Positionen mit Wischen nach links löschen (Inhaber 29.11.2026): kurz wischen zeigt „Löschen“, weit wischen löscht sofort – immer mit „Rückgängig“ */
+function wbWischen(root){if(!root||!('ontouchstart' in window||navigator.maxTouchPoints>0))return;
+ root.querySelectorAll('.wb-pos[data-act="pos-edit"]').forEach(row=>{if(row._sw)return;row._sw=1;let x0=0,y0=0,dx=0,an=null,offen=false;
+  const setz=v=>{row.style.setProperty('--sx',v+'px');row.classList.toggle('sw-on',v<0)};
+  row.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;an=null;row.classList.remove('sw-anim')},{passive:true});
+  row.addEventListener('touchmove',e=>{const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;if(an===null&&(Math.abs(mx)>8||Math.abs(my)>8))an=Math.abs(mx)>Math.abs(my)&&(mx<0||offen);
+   if(!an)return;dx=Math.min(0,(offen?-88:0)+mx);setz(dx)},{passive:true});
+  row.addEventListener('touchend',()=>{if(!an)return;row._noClick=true;setTimeout(()=>{row._noClick=false},350);row.classList.add('sw-anim');
+   if(dx<-row.offsetWidth*.55){setz(-row.offsetWidth);setTimeout(()=>ACT['pos-del']({dataset:row.dataset}),180);return}
+   offen=dx<-44;setz(offen?-88:0);if(offen&&!row.querySelector('.wb-swdel')){const b=document.createElement('button');b.type='button';b.className='wb-swdel';b.textContent='Löschen';
+    b.addEventListener('click',e=>{e.stopPropagation();ACT['pos-del']({dataset:row.dataset})});row.appendChild(b)}})})}
+document.addEventListener('click',e=>{const r=e.target.closest('.wb-pos');if(r&&r._noClick&&!e.target.closest('.wb-swdel')){e.stopPropagation();e.preventDefault()}},true);
 ACT['pos-del']=el=>{const a=auftrag(el.dataset.oid),pk=a.pakete.find(p=>p.id===el.dataset.pid),x=pk.pos.find(p=>p.id===el.dataset.xid);
  mitRueckgaengig('„'+x.bez+'“ gelöscht',()=>{
   if(x.lagerId&&x.best==='lager'){const l=lagerT(x.lagerId);if(l)l.bestand+=(x.menge||1)}
@@ -3709,7 +3751,7 @@ function vEinstellungen(){
 }
 FSET['set-aw']=el=>{S.settings.awCt=parseEuro(el.value);save()};
 FSET['set-stundensatz']=el=>{S.settings.stundensatzCt=parseEuro(el.value);S.settings.awCt=Math.round(S.settings.stundensatzCt/(S.settings.awTeiler||1));save();render()};
-FSET['set-teiler']=el=>{let t=parseFloat(String(el.value||'').replace(',','.'));if(!(t>0))t=1;S.settings.awTeiler=t;S.settings.awCt=Math.round((S.settings.stundensatzCt||0)/t);save();render()};
+FSET['set-teiler']=el=>{let t=parseFloat(String(el.value||'').replace(',','.'));if(!(t>0))t=12;S.settings.awTeiler=t;S.settings.awTeilerGesetzt=true;S.settings.awCt=Math.round((S.settings.stundensatzCt||0)/t);save();render()};
 FSET['auf-bis']=el=>{const st=S.settings.aufschlag.staffel,i=+el.dataset.i;st[i].bis=Math.max(1,parseEuro(el.value)||st[i].bis);
  for(let j=1;j<st.length;j++)if(st[j].bis!=null&&st[j].bis<=st[j-1].bis)st[j].bis=st[j-1].bis+100;save();render()};
 FSET['auf-pct']=el=>{const v=parseInt(el.value);S.settings.aufschlag.staffel[+el.dataset.i].pct=Math.max(0,Math.min(500,isNaN(v)?0:v));save();render()};
@@ -5527,7 +5569,7 @@ function renderInner(){
  document.body.classList.add('ios');document.body.classList.toggle('r-kalk',route.v==='kalk');document.body.classList.toggle('r-auftrag',route.v==='auftrag');
  app.innerHTML=(V[route.v]||vPlanung)();
  if(route.v==='buchen')setTimeout(()=>{try{bkSlotsZeigen()}catch(e){}},0);
- linkLabels(app);hilfeEinklappen(app);
+ linkLabels(app);hilfeEinklappen(app);wbWischen(app);
  setTimeout(()=>{try{rahmenCheck()}catch(e){}},0);
  syncWakeLock();
  syncBadge();

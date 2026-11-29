@@ -13,6 +13,10 @@ Neueste Einträge oben.
 - **Test:** Smoke-Test grün (390/1280), neuer Ablauf „Live-Pfad/Reiter“ (aufklappen, Filter, Reiter, Wunsch anlegen); Screenshots hell/dunkel/Desktop.
 - **Offen:** Ältere Verlaufseinträge haben noch keinen Namen („System“). Protokoll-Vorlagen (z. B. Bremsenprüfstand mit Feldern) wären ein nächster Schritt.
 
+## 29.11.2026 (Auftrag Inhaber) — 3.17 Wischen zum Löschen, Info-Symbole, AW-Teiler 12
+- **Gebaut:** `wbWischen()` (nur Touch-Geräte): Position nach links wischen zeigt „Löschen“ (88 px), weit wischen löscht sofort; immer `mitRueckgaengig`. Klick nach Wischen wird abgefangen. Info-Symbole an Positionen (`posInfos/posInfoIcons`): interne Notiz, Anhänge (mit Anzahl), Rabatt, wer zahlt, Tabelle, Alternative – Antippen öffnet Vorschau-Blase am Symbol (3 Zeilen, „Mehr“ erweitert, „Bearbeiten“ öffnet Position). AW-Teiler Standard 12 (einmalige Umstellung von 1 → 12, solange nicht selbst geändert; `awTeilerGesetzt`). SW v119.
+- **Test:** Smoke-Test „Positions-Infos“ grün; Wischen mit simuliertem Touch-Gerät geprüft (Löschen + Rückgängig).
+
 ## 29.11.2026 (Auftrag Inhaber) — 3.16 Kalkulation direkt im Vollbild
 - **Gebaut:** Reiter „Kalkulation“ im Auftrag öffnet direkt die Vollbild-Kalkulation (Reiter wächst zur Seite, `karteZuSeite`). Startreiter im Auftrag ist jetzt „Werkstatt“ (gespeicherter Reiter „kalk“ wird zu „werk“). Smoke-Test: neuer Ablauf + Tests der eingebetteten Kalkulation laufen mit `aufTab='kalk'`. SW v118.
 
