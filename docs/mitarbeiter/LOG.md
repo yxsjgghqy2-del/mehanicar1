@@ -13,6 +13,9 @@ Neueste Einträge oben.
 - **Test:** Smoke-Test grün (390/1280), neuer Ablauf „Live-Pfad/Reiter“ (aufklappen, Filter, Reiter, Wunsch anlegen); Screenshots hell/dunkel/Desktop.
 - **Offen:** Ältere Verlaufseinträge haben noch keinen Namen („System“). Protokoll-Vorlagen (z. B. Bremsenprüfstand mit Feldern) wären ein nächster Schritt.
 
+## 29.11.2026 (Auftrag Inhaber) — 3.16 Kalkulation direkt im Vollbild
+- **Gebaut:** Reiter „Kalkulation“ im Auftrag öffnet direkt die Vollbild-Kalkulation (Reiter wächst zur Seite, `karteZuSeite`). Startreiter im Auftrag ist jetzt „Werkstatt“ (gespeicherter Reiter „kalk“ wird zu „werk“). Smoke-Test: neuer Ablauf + Tests der eingebetteten Kalkulation laufen mit `aufTab='kalk'`. SW v118.
+
 ## 28.11.2026 (Auftrag Inhaber) — 3.15 Fund als eigenes Paket im Ordner + Befundaufstellung
 - **Inhaber:** „Während der Arbeit festgestellt“ wie technische Beanstandung behandeln, „Während der Reparatur festgestellt“ nennen, als eigenes Paket, aber im Ordner der ersten TBS lassen (Diagnose · Befund/Abhilfe · Abhilfe/Reparatur). Alle Befunde zusätzlich am Ende in einer Befundaufstellung (Befund, Abhilfe, durchgeführt / vom Kunden abgelehnt).
 - **Gebaut:** `fundPaket()` legt ein Unterpaket an (`parentId`, Art „Während der Reparatur festgestellt“, `ext`, `ablauf`, Befund als erste Zeile); Darstellung im Ordner des Eltern-Pakets (`.wb-kinder`, oranger Strich links), eigene Freigabe/Freigabe-Link wie jedes Paket. Migration: alte Phase-`erw`-Abschnitte → Unterpaket (inkl. Freigabe/Anfrage). Überschrift „Abhilfe / Reparatur“. `befundAufstellung()` am Ende des Berichts und auf Rechnung/KVA; Stand aus `x.nein`/Kundenablehnung, abgerechnet/fertig, sonst offen. SW v117.

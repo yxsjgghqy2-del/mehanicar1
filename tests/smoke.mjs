@@ -48,7 +48,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
   page.on('requestfailed', r => { if (process.env.NETLOG) console.log('   Netz fehlgeschlagen: ' + r.url().slice(0, 120)); });
   page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   await page.goto(URL);
-  await page.evaluate(() => { S.settings.onboarded = true; save(); render(); });
+  await page.evaluate(() => { S.settings.onboarded = true; aufTab = 'kalk'; save(); render(); }); // Tests prüfen auch die Kalkulation in der Auftragsseite (Nutzer öffnet sie im Vollbild)
   for (const v of VIEWS) {
     await page.evaluate(v => { try { nav(v); } catch (e) { throw new Error('nav(' + v + '): ' + e.message); } }, v).catch(e => errs.push(e.message));
     await page.waitForTimeout(120);
@@ -873,6 +873,14 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       r.erweitert = a.kmErw === true && pos().vkCt === kmSumme(a) && kmSumme(a) > pausch;
       closeSheet(); S.auftraege = JSON.parse(snap); S.settings.kleinmat = JSON.parse(alt); save(); nav('planung'); return r; });
     if (Object.values(km).some(v => !v)) errs.push('Kleinmaterial: ' + JSON.stringify(km));
+  }
+  // Auftrag: Reiter „Kalkulation“ öffnet direkt das Vollbild
+  {
+    const kv2 = await page.evaluate(async () => {
+      const a = S.auftraege.find(o => o.pakete.length); nav('auftrag', a.id); await new Promise(x => setTimeout(x, 100));
+      document.querySelector('.atabs [data-t="kalk"]').click(); await new Promise(x => setTimeout(x, 700));
+      const r = { vollbild: route.v === 'kalk' && route.id === a.id }; nav('planung'); return r; });
+    if (!kv2.vollbild) errs.push('Kalkulation-Reiter öffnet kein Vollbild');
   }
   // Geräte-Abgleich: Vergleichslogik und Einschalt-Frage
   {

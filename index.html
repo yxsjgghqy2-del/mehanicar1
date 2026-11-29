@@ -396,9 +396,10 @@ const kunde=id=>S.kunden.find(k=>k.id===id);
 const fzg=id=>S.fahrzeuge.find(f=>f.id===id);
 const auftrag=id=>S.auftraege.find(a=>a.id===id);
 const lagerT=id=>S.lager.find(l=>l.id===id);
-const APP_VER='3.15';
+const APP_VER='3.16';
 /* Was ist neu — neueste Version oben, 1–3 Punkte in Alltagssprache */
 const WHATSNEW=[
+ {v:'3.16',d:'2026-11-29',p:['Auftrag: Tipp auf „Kalkulation“ öffnet die Kalkulation direkt im Vollbild']},
  {v:'3.15',d:'2026-11-28',p:['„Während der Reparatur festgestellt“ ist jetzt ein eigenes Paket (Diagnose, Befund, Abhilfe/Reparatur, eigene Freigabe) – im Ordner der ursprünglichen Beanstandung','Befundaufstellung am Ende des Auftrags und auf dem Ausdruck: alle Befunde mit Abhilfe und ob durchgeführt oder vom Kunden abgelehnt']},
  {v:'3.14',d:'2026-11-28',p:['Kleinmaterial: Reiniger, Schmierstoff & Co. eintragen (auf die Zeile tippen)','Liegt das Material über der Pauschale, kommt eine kurze Meldung – nach Bestätigung wird die Position erweitert']},
  {v:'3.13',d:'2026-11-28',p:['Kundenanliegen bearbeiten: Stift-Knopf direkt oben am Ordner (statt ganz unten)','Kundenaussage erscheint nur, wenn sie ausgefüllt ist – eintragen über den Stift','Positionen: kleine Tabelle für Messwerte in der Beschreibung (Spalten, Zeilen, Werte)']},
@@ -1638,7 +1639,7 @@ function vAuftrag(id){
 }
 /* ---- Auftrag 3.06 (Inhaber 28.11.): Live-Pfad mit Verlauf + vier Reiter ---- */
 const AUF_TABS=[['kalk','Kalkulation'],['werk','Werkstatt'],['ann','Annahme'],['lager','Lager']];
-let aufTab=(()=>{try{const t=localStorage.getItem('mc-auftab');return AUF_TABS.some(x=>x[0]===t)?t:'kalk'}catch(e){return'kalk'}})();
+let aufTab=(()=>{try{const t=localStorage.getItem('mc-auftab');return AUF_TABS.some(x=>x[0]===t)&&t!=='kalk'?t:'werk'}catch(e){return'werk'}})();
 const liveOpen={},liveFil={};
 const WU_VON={ann:'Annahme',kunde:'Kunde',werk:'Werkstatt'};
 const maName=id=>{const m=(S.mitarbeiter||[]).find(x=>x.id===id);return m?m.name:''};
@@ -1695,7 +1696,10 @@ ACT['live-fil']=el=>{const id=el.dataset.oid,c=$('#live-'+id);liveFil[id]=el.dat
  c.querySelectorAll('.lfil button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===el.dataset.v))};
 ACT['lev-tog']=el=>el.classList.toggle('x');
 ACT['ah-info']=el=>{const h=el.closest('.ahero'),o=!h.classList.contains('open');h.classList.toggle('open',o);el.setAttribute('aria-expanded',o);hap()};
-ACT['auf-tab']=el=>{aufTab=el.dataset.t;try{localStorage.setItem('mc-auftab',aufTab)}catch(e){}
+ACT['auf-tab']=el=>{
+ /* Kalkulation öffnet direkt im Vollbild (Inhaber 29.11.2026) – der Reiter wächst zur Seite */
+ if(el.dataset.t==='kalk'&&route.v==='auftrag'){const oid=route.id;karteZuSeite(el,()=>ACT['kalk-voll']({dataset:{oid}}));return}
+ aufTab=el.dataset.t;try{localStorage.setItem('mc-auftab',aufTab)}catch(e){}
  document.querySelectorAll('.atabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===aufTab));
  document.querySelectorAll('.apane').forEach(p=>{const on=p.dataset.pane===aufTab;p.hidden=!on;if(on){p.classList.remove('ain');void p.offsetWidth;p.classList.add('ain')}});
  const m=$('#main'),t=$('.atabs');if(m&&t&&m.scrollTop>t.offsetTop-8)m.scrollTop=t.offsetTop-8;hap()};
